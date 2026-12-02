@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @RestController
-@RequestMapping("/api/event-types")
+@RequestMapping("/events/event-types")
 public class EventTypeController {
 
     private final EventTypeRepository eventTypeRepository;

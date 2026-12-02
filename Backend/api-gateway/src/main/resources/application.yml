@@ -24,6 +24,13 @@ spring:
               predicates:
                 - Path=/api/pictograms/**,/api/boards/**
 
+            - id: communication-service-docs
+              uri: lb://COMMUNICATION-SERVICE
+              predicates:
+                - Path=/v3/api-docs/communication-service
+              filters:
+                - RewritePath=/v3/api-docs/communication-service, /v3/api-docs
+
             - id: event-service
               uri: lb://EVENT-SERVER
               predicates:
@@ -41,6 +48,11 @@ eureka:
   instance:
     hostname: localhost
     instance-id: ${spring.application.name}:${server.port}
+
+logging:
+  level:
+    org.springframework.cloud.gateway: DEBUG
+    reactor.netty.http.client: DEBUG
 
 management:
   endpoints:

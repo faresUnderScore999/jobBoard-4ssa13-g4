@@ -1,0 +1,75 @@
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.2.0)
+
+2026-11-30T18:00:12.832+01:00  INFO 25948 --- [cours-service] [           main] c.e.c.CoursServiceApplication            : Starting CoursServiceApplication v0.0.1-SNAPSHOT using Java 25.0.5.1 with PID 25948 (C:\Users\user\Desktop\web_destribue\course-eval-service\jobBoard-4ssa13-g4\Backend\cours-service\target\cours-service-0.0.1-SNAPSHOT.jar started by user in C:\Users\user\Desktop\web_destribue\course-eval-service\jobBoard-4ssa13-g4\Backend\cours-service)
+2026-11-30T18:00:12.836+01:00  INFO 25948 --- [cours-service] [           main] c.e.c.CoursServiceApplication            : No active profile set, falling back to 1 default profile: "default"
+2026-11-30T18:00:15.648+01:00  INFO 25948 --- [cours-service] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data MongoDB repositories in DEFAULT mode.
+2026-11-30T18:00:16.102+01:00  INFO 25948 --- [cours-service] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 426 ms. Found 6 MongoDB repository interfaces.
+2026-11-30T18:00:17.280+01:00  INFO 25948 --- [cours-service] [           main] o.s.cloud.context.scope.GenericScope     : BeanFactory id=30489849-f5b4-3cbf-99bd-0c402d59de71
+2026-11-30T18:00:18.622+01:00  INFO 25948 --- [cours-service] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 0 (http)
+2026-11-30T18:00:18.664+01:00  INFO 25948 --- [cours-service] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-11-30T18:00:18.666+01:00  INFO 25948 --- [cours-service] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-11-30T18:00:18.802+01:00  INFO 25948 --- [cours-service] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 5875 ms
+2026-11-30T18:00:19.990+01:00  INFO 25948 --- [cours-service] [           main] org.mongodb.driver.client                : MongoClient with metadata {"driver": {"name": "mongo-java-driver|spring-boot|sync", "version": "5.13.0"}, "os": {"type": "Windows", "name": "Windows 11", "architecture": "amd64", "version": "10.0"}, "platform": "Java/Oracle Corporation/25.0.5.1+4-LTS-20"} created with settings MongoClientSettings{readPreference=primary, writeConcern=WriteConcern{w=null, wTimeout=null ms, journal=null}, retryWrites=true, retryReads=true, maxAdaptiveRetries=null, enableOverloadRetargeting=false, readConcern=ReadConcern{level=null}, credential=null, transportSettings=null, commandListeners=[io.micrometer.core.instrument.binder.mongodb.MongoMetricsCommandListener@b428830], codecRegistry=ProvidersCodecRegistry{codecProviders=[ValueCodecProvider{}, BsonValueCodecProvider{}, DBRefCodecProvider{}, DBObjectCodecProvider{}, DocumentCodecProvider{}, CollectionCodecProvider{}, IterableCodecProvider{}, MapCodecProvider{}, GeoJsonCodecProvider{}, GridFSFileCodecProvider{}, Jsr310CodecProvider{}, JsonObjectCodecProvider{}, BsonCodecProvider{}, com.mongodb.client.model.mql.ExpressionCodecProvider@5b7308aa, com.mongodb.Jep395RecordCodecProvider@42aa1324, com.mongodb.KotlinCodecProvider@6164e137, EnumCodecProvider{}]}, loggerSettings=LoggerSettings{maxDocumentLength=1000}, clusterSettings={hosts=[localhost:27017], srvServiceName=mongodb, mode=SINGLE, requiredClusterType=UNKNOWN, requiredReplicaSetName='null', serverSelector='null', clusterListeners='[]', serverSelectionTimeout='30000 ms', localThreshold='15 ms'}, socketSettings=SocketSettings{connectTimeoutMS=10000, readTimeoutMS=0, receiveBufferSize=0, proxySettings=ProxySettings{host=null, port=null, username=<hidden>, password=<hidden>}}, heartbeatSocketSettings=SocketSettings{connectTimeoutMS=10000, readTimeoutMS=10000, receiveBufferSize=0, proxySettings=ProxySettings{host=null, port=null, username=<hidden>, password=<hidden>}}, connectionPoolSettings=ConnectionPoolSettings{maxSize=100, minSize=0, maxWaitTimeMS=120000, maxConnectionLifeTimeMS=0, maxConnectionIdleTimeMS=0, maintenanceInitialDelayMS=0, maintenanceFrequencyMS=60000, connectionPoolListeners=[io.micrometer.core.instrument.binder.mongodb.MongoMetricsConnectionPoolListener@7ef8e623], maxConnecting=2}, serverSettings=ServerSettings{heartbeatFrequencyMS=10000, minHeartbeatFrequencyMS=500, serverMonitoringMode=AUTO, serverListeners='[]', serverMonitorListeners='[]'}, sslSettings=SslSettings{enabled=false, invalidHostNameAllowed=false, context=null}, applicationName='null', compressorList=[], uuidRepresentation=UNSPECIFIED, serverApi=null, autoEncryptionSettings=null, dnsClient=null, inetAddressResolver=null, contextProvider=null, timeoutMS=null}
+2026-11-30T18:00:20.015+01:00  INFO 25948 --- [cours-service] [localhost:27017] org.mongodb.driver.cluster               : Exception in monitor thread while connecting to server localhost:27017
+
+com.mongodb.MongoSocketOpenException: Exception opening socket
+	at com.mongodb.internal.connection.SocketStream.open(SocketStream.java:92) ~[mongodb-driver-core-5.13.0.jar!/:na]
+	at com.mongodb.internal.connection.InternalStreamConnection.open(InternalStreamConnection.java:236) ~[mongodb-driver-core-5.13.0.jar!/:na]
+	at com.mongodb.internal.connection.DefaultServerMonitor$ServerMonitor.setupNewConnectionAndGetInitialDescription(DefaultServerMonitor.java:282) ~[mongodb-driver-core-5.13.0.jar!/:na]
+	at com.mongodb.internal.connection.DefaultServerMonitor$ServerMonitor.lookupServerDescription(DefaultServerMonitor.java:253) ~[mongodb-driver-core-5.13.0.jar!/:na]
+	at com.mongodb.internal.connection.DefaultServerMonitor$ServerMonitor.run(DefaultServerMonitor.java:203) ~[mongodb-driver-core-5.13.0.jar!/:na]
+Caused by: java.net.ConnectException: Connection refused: getsockopt
+	at java.base/sun.nio.ch.Net.pollConnect(Native Method) ~[na:na]
+	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:639) ~[na:na]
+	at java.base/sun.nio.ch.NioSocketImpl.timedFinishConnect(NioSocketImpl.java:543) ~[na:na]
+	at java.base/sun.nio.ch.NioSocketImpl.connect(NioSocketImpl.java:594) ~[na:na]
+	at java.base/java.net.SocksSocketImpl.connect(SocksSocketImpl.java:307) ~[na:na]
+	at java.base/java.net.Socket.connect(Socket.java:659) ~[na:na]
+	at com.mongodb.internal.connection.SocketStreamHelper.initialize(SocketStreamHelper.java:76) ~[mongodb-driver-core-5.13.0.jar!/:na]
+	at com.mongodb.internal.connection.SocketStream.initializeSocket(SocketStream.java:122) ~[mongodb-driver-core-5.13.0.jar!/:na]
+	at com.mongodb.internal.connection.SocketStream.open(SocketStream.java:84) ~[mongodb-driver-core-5.13.0.jar!/:na]
+	... 4 common frames omitted
+
+2026-11-30T18:00:21.486+01:00  INFO 25948 --- [cours-service] [           main] o.s.cloud.commons.util.InetUtils         : Cannot determine local hostname
+2026-11-30T18:00:25.020+01:00  INFO 25948 --- [cours-service] [           main] o.s.cloud.commons.util.InetUtils         : Cannot determine local hostname
+2026-11-30T18:00:25.334+01:00  INFO 25948 --- [cours-service] [           main] DiscoveryClientOptionalArgsConfiguration : Eureka HTTP Client uses RestClient.
+2026-11-30T18:00:25.895+01:00  WARN 25948 --- [cours-service] [           main] iguration$LoadBalancerCaffeineWarnLogger : Spring Cloud LoadBalancer is currently working with the default cache. While this cache implementation is useful for development and tests, it's recommended to use Caffeine cache in production.You can switch to using Caffeine cache, by adding it and org.springframework.cache.caffeine.CaffeineCacheManager to the classpath.
+2026-11-30T18:00:25.943+01:00  INFO 25948 --- [cours-service] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 2 endpoints beneath base path '/actuator'
+2026-11-30T18:00:26.175+01:00  INFO 25948 --- [cours-service] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 55079 (http) with context path '/'
+2026-11-30T18:00:26.178+01:00  INFO 25948 --- [cours-service] [           main] .s.c.n.e.s.EurekaAutoServiceRegistration : Updating port to 55079
+2026-11-30T18:00:26.195+01:00  INFO 25948 --- [cours-service] [           main] o.s.c.n.eureka.InstanceInfoFactory       : Setting initial instance status as: STARTING
+2026-11-30T18:00:26.264+01:00  INFO 25948 --- [cours-service] [           main] com.netflix.discovery.DiscoveryClient    : Initializing Eureka in region us-east-1
+2026-11-30T18:00:26.271+01:00  INFO 25948 --- [cours-service] [           main] c.n.d.s.r.aws.ConfigClusterResolver      : Resolving eureka endpoints via configuration
+2026-11-30T18:00:26.298+01:00  INFO 25948 --- [cours-service] [           main] com.netflix.discovery.DiscoveryClient    : Disable delta property : false
+2026-11-30T18:00:26.299+01:00  INFO 25948 --- [cours-service] [           main] com.netflix.discovery.DiscoveryClient    : Single vip registry refresh property : null
+2026-11-30T18:00:26.300+01:00  INFO 25948 --- [cours-service] [           main] com.netflix.discovery.DiscoveryClient    : Force full registry fetch : false
+2026-11-30T18:00:26.301+01:00  INFO 25948 --- [cours-service] [           main] com.netflix.discovery.DiscoveryClient    : Application is null : false
+2026-11-30T18:00:26.302+01:00  INFO 25948 --- [cours-service] [           main] com.netflix.discovery.DiscoveryClient    : Registered Applications size is zero : true
+2026-11-30T18:00:26.304+01:00  INFO 25948 --- [cours-service] [           main] com.netflix.discovery.DiscoveryClient    : Application version is -1: true
+2026-11-30T18:00:26.305+01:00  INFO 25948 --- [cours-service] [           main] com.netflix.discovery.DiscoveryClient    : Getting all instance registry info from the eureka server
+2026-11-30T18:00:27.391+01:00  INFO 25948 --- [cours-service] [           main] com.netflix.discovery.DiscoveryClient    : The response status is 200
+2026-11-30T18:00:27.397+01:00  INFO 25948 --- [cours-service] [           main] com.netflix.discovery.DiscoveryClient    : Starting heartbeat executor: renew interval is: 30
+2026-11-30T18:00:27.402+01:00  INFO 25948 --- [cours-service] [           main] c.n.discovery.InstanceInfoReplicator     : InstanceInfoReplicator onDemand update allowed rate per min is 4
+2026-11-30T18:00:27.406+01:00  INFO 25948 --- [cours-service] [           main] com.netflix.discovery.DiscoveryClient    : Discovery Client initialized at timestamp 1796058027404 with initial instances count: 0
+2026-11-30T18:00:27.414+01:00  INFO 25948 --- [cours-service] [           main] o.s.c.n.e.s.EurekaServiceRegistry        : Registering application COURS-SERVICE with eureka with status UP
+2026-11-30T18:00:27.416+01:00  INFO 25948 --- [cours-service] [           main] com.netflix.discovery.DiscoveryClient    : Saw local status change event StatusChangeEvent [timestamp=1796058027416, current=UP, previous=STARTING]
+2026-11-30T18:00:27.419+01:00  INFO 25948 --- [cours-service] [foReplicator-%d] com.netflix.discovery.DiscoveryClient    : DiscoveryClient_COURS-SERVICE/localhost:cours-service:0: registering service...
+2026-11-30T18:00:27.494+01:00  INFO 25948 --- [cours-service] [foReplicator-%d] com.netflix.discovery.DiscoveryClient    : DiscoveryClient_COURS-SERVICE/localhost:cours-service:0 - registration status: 204
+2026-11-30T18:00:28.439+01:00  INFO 25948 --- [cours-service] [           main] o.s.cloud.commons.util.InetUtils         : Cannot determine local hostname
+2026-11-30T18:00:28.572+01:00  INFO 25948 --- [cours-service] [           main] c.e.c.CoursServiceApplication            : Started CoursServiceApplication in 17.505 seconds (process running for 18.391)
+2026-11-30T18:00:57.399+01:00  INFO 25948 --- [cours-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Disable delta property : false
+2026-11-30T18:00:57.400+01:00  INFO 25948 --- [cours-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Single vip registry refresh property : null
+2026-11-30T18:00:57.401+01:00  INFO 25948 --- [cours-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Force full registry fetch : false
+2026-11-30T18:00:57.402+01:00  INFO 25948 --- [cours-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Application is null : false
+2026-11-30T18:00:57.403+01:00  INFO 25948 --- [cours-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Registered Applications size is zero : true
+2026-11-30T18:00:57.404+01:00  INFO 25948 --- [cours-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Application version is -1: false
+2026-11-30T18:00:57.404+01:00  INFO 25948 --- [cours-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Getting all instance registry info from the eureka server
+2026-11-30T18:00:57.489+01:00  INFO 25948 --- [cours-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : The response status is 200

@@ -1,0 +1,9 @@
+# Build artifacts
+target/
+*.class
+
+# Logs
+logs/
+
+# OS
+.DS_Store

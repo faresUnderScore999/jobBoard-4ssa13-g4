@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @RestController
-@RequestMapping("/api/registrations")
+@RequestMapping("/events/registrations")
 public class RegistrationController {
 
     private final RegistrationRepository registrationRepository;

@@ -2,7 +2,7 @@
 
 `game-service` is a Spring Boot microservice of the **AutismCare** platform. It manages mini-games, game levels, play sessions, and rewards for children.
 
-- **Base path:** all endpoints are prefixed with `/api`
+- **Base path:** all endpoints are prefixed with `/games`
 - **Service registration:** registers with Netflix Eureka (`http://localhost:8761/eureka/` and `http://localhost:8762/eureka/`)
 - **Database:** PostgreSQL (Neon) via Spring Data JPA, `ddl-auto=update`
 - **Actuator:** `/actuator/health` and `/actuator/info` exposed
@@ -12,10 +12,10 @@
 ## Table of Contents
 
 1. [Health / Info](#health--info)
-2. [Games (`/api/games`)](#games-apigames)
-3. [Levels (`/api/levels`)](#levels-apilevels)
-4. [Rewards (`/api/rewards`)](#rewards-apirewards)
-5. [Sessions (`/api/sessions`)](#sessions-apisessions)
+2. [Games (`/games/games`)](#games-apigames)
+3. [Levels (`/games/levels`)](#levels-apilevels)
+4. [Rewards (`/games/rewards`)](#rewards-apirewards)
+5. [Sessions (`/games/sessions`)](#sessions-apisessions)
 6. [Data Models](#data-models)
 7. [Status Codes](#status-codes)
 8. [Running the Service](#running-the-service)
@@ -28,26 +28,26 @@
 |--------|----------|-------------|--------|
 | `GET` | `/actuator/health` | Service health | `200` |
 | `GET` | `/actuator/info` | Application info (name, description, version) | `200` |
-| `GET` | `/api/ping` | Simple liveness check ("game-service is up") | `200` |
+| `GET` | `/games/ping` | Simple liveness check ("game-service is up") | `200` |
 
 ---
-## Games (`/api/games`)
+## Games (`/games/games`)
 
 CRUD operations for games, plus navigation to related levels and sessions.
 
 | Method | Endpoint | Description | Status |
 |--------|----------|-------------|--------|
-| `GET` | `/api/games` | List all games | `200` |
-| `GET` | `/api/games/{id}` | Get a game by ID | `200`, `404` |
-| `POST` | `/api/games` | Create a new game | `201`, `400` |
-| `PUT` | `/api/games/{id}` | Update an existing game | `200`, `400`, `404` |
-| `DELETE` | `/api/games/{id}` | Delete a game by ID | `204`, `404` |
-| `GET` | `/api/games/{gameId}/levels` | List all levels of a game | `200`, `404` |
-| `GET` | `/api/games/{gameId}/sessions` | List all sessions of a game | `200`, `404` |
+| `GET` | `/games/games` | List all games | `200` |
+| `GET` | `/games/games/{id}` | Get a game by ID | `200`, `404` |
+| `POST` | `/games/games` | Create a new game | `201`, `400` |
+| `PUT` | `/games/games/{id}` | Update an existing game | `200`, `400`, `404` |
+| `DELETE` | `/games/games/{id}` | Delete a game by ID | `204`, `404` |
+| `GET` | `/games/games/{gameId}/levels` | List all levels of a game | `200`, `404` |
+| `GET` | `/games/games/{gameId}/sessions` | List all sessions of a game | `200`, `404` |
 
 ### Examples
 
-**List games** — `GET /api/games`
+**List games** — `GET /games/games`
 
 Response (`200`):
 ```json
@@ -67,7 +67,7 @@ Response (`200`):
 ]
 ```
 
-**Get a game** — `GET /api/games/1`
+**Get a game** — `GET /games/games/1`
 
 Response (`200`):
 ```json
@@ -79,7 +79,7 @@ Response (`200`):
 }
 ```
 
-**Create a game** — `POST /api/games`
+**Create a game** — `POST /games/games`
 
 Request body:
 ```json
@@ -100,7 +100,7 @@ Response (`201`):
 }
 ```
 
-**Update a game** — `PUT /api/games/3`
+**Update a game** — `PUT /games/games/3`
 
 Request body:
 ```json
@@ -114,11 +114,11 @@ Request body:
 
 Response (`200`): the updated `Game` object.
 
-**Delete a game** — `DELETE /api/games/3`
+**Delete a game** — `DELETE /games/games/3`
 
 Response: `204 No Content` (empty body).
 
-**List levels of a game** — `GET /api/games/1/levels`
+**List levels of a game** — `GET /games/games/1/levels`
 
 Response (`200`):
 ```json
@@ -131,7 +131,7 @@ Response (`200`):
 ]
 ```
 
-**List sessions of a game** — `GET /api/games/1/sessions`
+**List sessions of a game** — `GET /games/games/1/sessions`
 
 Response (`200`):
 ```json
@@ -146,21 +146,21 @@ Response (`200`):
   }
 ]
 ```
-## Levels (`/api/levels`)
+## Levels (`/games/levels`)
 
 CRUD operations for game levels.
 
 | Method | Endpoint | Description | Status |
 |--------|----------|-------------|--------|
-| `GET` | `/api/levels` | List all levels (optional `?gameId=` filter) | `200` |
-| `GET` | `/api/levels/{id}` | Get a level by ID | `200`, `404` |
-| `POST` | `/api/levels` | Create a new level | `201`, `400` |
-| `PUT` | `/api/levels/{id}` | Update an existing level | `200`, `400`, `404` |
-| `DELETE` | `/api/levels/{id}` | Delete a level by ID | `204`, `404` |
+| `GET` | `/games/levels` | List all levels (optional `?gameId=` filter) | `200` |
+| `GET` | `/games/levels/{id}` | Get a level by ID | `200`, `404` |
+| `POST` | `/games/levels` | Create a new level | `201`, `400` |
+| `PUT` | `/games/levels/{id}` | Update an existing level | `200`, `400`, `404` |
+| `DELETE` | `/games/levels/{id}` | Delete a level by ID | `204`, `404` |
 
 ### Examples
 
-**List all levels** — `GET /api/levels`
+**List all levels** — `GET /games/levels`
 
 Response (`200`):
 ```json
@@ -171,7 +171,7 @@ Response (`200`):
 ]
 ```
 
-**Filter levels by game** — `GET /api/levels?gameId=1`
+**Filter levels by game** — `GET /games/levels?gameId=1`
 
 Response (`200`):
 ```json
@@ -181,7 +181,7 @@ Response (`200`):
 ]
 ```
 
-**Create a level** — `POST /api/levels`
+**Create a level** — `POST /games/levels`
 
 Request body:
 ```json
@@ -200,21 +200,21 @@ Response (`201`):
 }
 ```
 
-## Rewards (`/api/rewards`)
+## Rewards (`/games/rewards`)
 
 CRUD operations for rewards (badges/achievements unlocked by scores).
 
 | Method | Endpoint | Description | Status |
 |--------|----------|-------------|--------|
-| `GET` | `/api/rewards` | List all rewards | `200` |
-| `GET` | `/api/rewards/{id}` | Get a reward by ID | `200`, `404` |
-| `POST` | `/api/rewards` | Create a new reward | `201`, `400` |
-| `PUT` | `/api/rewards/{id}` | Update an existing reward | `200`, `400`, `404` |
-| `DELETE` | `/api/rewards/{id}` | Delete a reward by ID | `204`, `404` |
+| `GET` | `/games/rewards` | List all rewards | `200` |
+| `GET` | `/games/rewards/{id}` | Get a reward by ID | `200`, `404` |
+| `POST` | `/games/rewards` | Create a new reward | `201`, `400` |
+| `PUT` | `/games/rewards/{id}` | Update an existing reward | `200`, `400`, `404` |
+| `DELETE` | `/games/rewards/{id}` | Delete a reward by ID | `204`, `404` |
 
 ### Examples
 
-**List rewards** — `GET /api/rewards`
+**List rewards** — `GET /games/rewards`
 
 Response (`200`):
 ```json
@@ -225,7 +225,7 @@ Response (`200`):
 ]
 ```
 
-**Create a reward** — `POST /api/rewards`
+**Create a reward** — `POST /games/rewards`
 
 Request body:
 ```json
@@ -243,21 +243,21 @@ Response (`201`):
   "threshold": 2000
 }
 ```
-## Sessions (`/api/sessions`)
+## Sessions (`/games/sessions`)
 
 CRUD operations for play sessions (a recorded game with a child's score).
 
 | Method | Endpoint | Description | Status |
 |--------|----------|-------------|--------|
-| `GET` | `/api/sessions` | List all sessions (optional `?gameId=` filter) | `200` |
-| `GET` | `/api/sessions/{id}` | Get a session by ID | `200`, `404` |
-| `POST` | `/api/sessions` | Record a new play session | `201`, `400`, `404` |
-| `PUT` | `/api/sessions/{id}` | Update an existing session | `200`, `400`, `404` |
-| `DELETE` | `/api/sessions/{id}` | Delete a session by ID | `204`, `404` |
+| `GET` | `/games/sessions` | List all sessions (optional `?gameId=` filter) | `200` |
+| `GET` | `/games/sessions/{id}` | Get a session by ID | `200`, `404` |
+| `POST` | `/games/sessions` | Record a new play session | `201`, `400`, `404` |
+| `PUT` | `/games/sessions/{id}` | Update an existing session | `200`, `400`, `404` |
+| `DELETE` | `/games/sessions/{id}` | Delete a session by ID | `204`, `404` |
 
 ### Examples
 
-**List all sessions** — `GET /api/sessions`
+**List all sessions** — `GET /games/sessions`
 
 Response (`200`):
 ```json
@@ -273,7 +273,7 @@ Response (`200`):
 ]
 ```
 
-**Filter sessions by game** — `GET /api/sessions?gameId=1`
+**Filter sessions by game** — `GET /games/sessions?gameId=1`
 
 Response (`200`):
 ```json
@@ -289,7 +289,7 @@ Response (`200`):
 ]
 ```
 
-**Record a session** — `POST /api/sessions`
+**Record a session** — `POST /games/sessions`
 
 Request body:
 ```json

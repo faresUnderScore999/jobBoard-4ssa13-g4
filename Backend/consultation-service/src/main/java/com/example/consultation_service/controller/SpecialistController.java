@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/consultations/specialists")
+@RequestMapping("/consultations/specialists")
 public class SpecialistController {
 
     private final SpecialistService specialistService;

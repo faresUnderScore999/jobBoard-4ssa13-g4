@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/consultations/appointments")
+@RequestMapping("/consultations/appointments")
 public class AppointmentController {
 
     private final AppointmentService appointmentService;

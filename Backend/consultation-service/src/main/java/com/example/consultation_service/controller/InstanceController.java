@@ -6,7 +6,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/consultations")
+@RequestMapping("/consultations")
 public class InstanceController {
 
     private final Environment environment;

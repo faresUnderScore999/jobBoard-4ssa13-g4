@@ -36,86 +36,383 @@
 
  :: Spring Boot ::                (v4.2.0)
 
-2026-12-04T13:09:33.833+01:00  INFO 325449 --- [eureka-server] [           main] c.e.e.EurekaServerApplication            : Starting EurekaServerApplication using Java 25.0.4.1 with PID 325449 (/home/yamaha/Desktop/jobBoard-4ssa13-g4/Backend/eureka-server/target/classes started by yamaha in /home/yamaha/Desktop/jobBoard-4ssa13-g4/Backend/eureka-server)
-2026-12-04T13:09:33.836+01:00  INFO 325449 --- [eureka-server] [           main] c.e.e.EurekaServerApplication            : The following 1 profile is active: "peer2"
-2026-12-04T13:09:34.667+01:00  INFO 325449 --- [eureka-server] [           main] o.s.cloud.context.scope.GenericScope     : BeanFactory id=58529f26-af9c-34a8-a01a-af23324a7bfb
-2026-12-04T13:09:34.881+01:00  INFO 325449 --- [eureka-server] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8762 (http)
-2026-12-04T13:09:34.891+01:00  INFO 325449 --- [eureka-server] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
-2026-12-04T13:09:34.891+01:00  INFO 325449 --- [eureka-server] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]
-2026-12-04T13:09:34.930+01:00  INFO 325449 --- [eureka-server] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 1038 ms
-2026-12-04T13:09:35.586+01:00  INFO 325449 --- [eureka-server] [           main] c.n.d.provider.DiscoveryJerseyProvider   : Using JSON encoding codec LegacyJacksonJson
-2026-12-04T13:09:35.586+01:00  INFO 325449 --- [eureka-server] [           main] c.n.d.provider.DiscoveryJerseyProvider   : Using JSON decoding codec LegacyJacksonJson
+2026-12-04T15:41:47.766+01:00  INFO 150219 --- [eureka-server] [           main] c.e.e.EurekaServerApplication            : Starting EurekaServerApplication using Java 25.0.4.1 with PID 150219 (/home/yamaha/Desktop/jobBoard-4ssa13-g4/Backend/eureka-server/target/classes started by yamaha in /home/yamaha/Desktop/jobBoard-4ssa13-g4/Backend/eureka-server)
+2026-12-04T15:41:47.768+01:00  INFO 150219 --- [eureka-server] [           main] c.e.e.EurekaServerApplication            : The following 1 profile is active: "peer2"
+2026-12-04T15:41:48.484+01:00  INFO 150219 --- [eureka-server] [           main] o.s.cloud.context.scope.GenericScope     : BeanFactory id=58529f26-af9c-34a8-a01a-af23324a7bfb
+2026-12-04T15:41:48.686+01:00  INFO 150219 --- [eureka-server] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8762 (http)
+2026-12-04T15:41:48.697+01:00  INFO 150219 --- [eureka-server] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-04T15:41:48.697+01:00  INFO 150219 --- [eureka-server] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-12-04T15:41:48.730+01:00  INFO 150219 --- [eureka-server] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 925 ms
+2026-12-04T15:41:49.306+01:00  INFO 150219 --- [eureka-server] [           main] c.n.d.provider.DiscoveryJerseyProvider   : Using JSON encoding codec LegacyJacksonJson
+2026-12-04T15:41:49.306+01:00  INFO 150219 --- [eureka-server] [           main] c.n.d.provider.DiscoveryJerseyProvider   : Using JSON decoding codec LegacyJacksonJson
 WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
 WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.thoughtworks.xstream.converters.reflection.SunUnsafeReflectionProvider (file:/home/yamaha/.m2/repository/com/thoughtworks/xstream/xstream/1.4.21/xstream-1.4.21.jar)
 WARNING: Please consider reporting this to the maintainers of class com.thoughtworks.xstream.converters.reflection.SunUnsafeReflectionProvider
 WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
-2026-12-04T13:09:35.772+01:00  INFO 325449 --- [eureka-server] [           main] c.n.d.provider.DiscoveryJerseyProvider   : Using XML encoding codec XStreamXml
-2026-12-04T13:09:35.772+01:00  INFO 325449 --- [eureka-server] [           main] c.n.d.provider.DiscoveryJerseyProvider   : Using XML decoding codec XStreamXml
-2026-12-04T13:09:35.942+01:00  INFO 325449 --- [eureka-server] [           main] o.s.v.b.OptionalValidatorFactoryBean     : Failed to set up a Bean Validation provider: jakarta.validation.NoProviderFoundException: Unable to create a Configuration, because no Jakarta Validation provider could be found. Add a provider like Hibernate Validator (RI) to your classpath.
-2026-12-04T13:09:36.460+01:00  WARN 325449 --- [eureka-server] [           main] iguration$LoadBalancerCaffeineWarnLogger : Spring Cloud LoadBalancer is currently working with the default cache. While this cache implementation is useful for development and tests, it's recommended to use Caffeine cache in production.You can switch to using Caffeine cache, by adding it and org.springframework.cache.caffeine.CaffeineCacheManager to the classpath.
-2026-12-04T13:09:36.477+01:00  INFO 325449 --- [eureka-server] [           main] o.s.c.n.eureka.InstanceInfoFactory       : Setting initial instance status as: STARTING
-2026-12-04T13:09:36.490+01:00  INFO 325449 --- [eureka-server] [           main] com.netflix.discovery.DiscoveryClient    : Initializing Eureka in region us-east-1
-2026-12-04T13:09:36.498+01:00  INFO 325449 --- [eureka-server] [           main] c.n.d.provider.DiscoveryJerseyProvider   : Using JSON encoding codec LegacyJacksonJson
-2026-12-04T13:09:36.499+01:00  INFO 325449 --- [eureka-server] [           main] c.n.d.provider.DiscoveryJerseyProvider   : Using JSON decoding codec LegacyJacksonJson
-2026-12-04T13:09:36.499+01:00  INFO 325449 --- [eureka-server] [           main] c.n.d.provider.DiscoveryJerseyProvider   : Using XML encoding codec XStreamXml
-2026-12-04T13:09:36.499+01:00  INFO 325449 --- [eureka-server] [           main] c.n.d.provider.DiscoveryJerseyProvider   : Using XML decoding codec XStreamXml
-2026-12-04T13:09:36.506+01:00  INFO 325449 --- [eureka-server] [           main] c.n.d.s.r.aws.ConfigClusterResolver      : Resolving eureka endpoints via configuration
-2026-12-04T13:09:36.512+01:00  INFO 325449 --- [eureka-server] [           main] com.netflix.discovery.DiscoveryClient    : Disable delta property : false
-2026-12-04T13:09:36.512+01:00  INFO 325449 --- [eureka-server] [           main] com.netflix.discovery.DiscoveryClient    : Single vip registry refresh property : null
-2026-12-04T13:09:36.512+01:00  INFO 325449 --- [eureka-server] [           main] com.netflix.discovery.DiscoveryClient    : Force full registry fetch : false
-2026-12-04T13:09:36.512+01:00  INFO 325449 --- [eureka-server] [           main] com.netflix.discovery.DiscoveryClient    : Application is null : false
-2026-12-04T13:09:36.512+01:00  INFO 325449 --- [eureka-server] [           main] com.netflix.discovery.DiscoveryClient    : Registered Applications size is zero : true
-2026-12-04T13:09:36.512+01:00  INFO 325449 --- [eureka-server] [           main] com.netflix.discovery.DiscoveryClient    : Application version is -1: true
-2026-12-04T13:09:36.513+01:00  INFO 325449 --- [eureka-server] [           main] com.netflix.discovery.DiscoveryClient    : Getting all instance registry info from the eureka server
-2026-12-04T13:09:36.670+01:00  INFO 325449 --- [eureka-server] [           main] com.netflix.discovery.DiscoveryClient    : The response status is 200
-2026-12-04T13:09:36.671+01:00  INFO 325449 --- [eureka-server] [           main] com.netflix.discovery.DiscoveryClient    : Starting heartbeat executor: renew interval is: 30
-2026-12-04T13:09:36.672+01:00  INFO 325449 --- [eureka-server] [           main] c.n.discovery.InstanceInfoReplicator     : InstanceInfoReplicator onDemand update allowed rate per min is 4
-2026-12-04T13:09:36.673+01:00  INFO 325449 --- [eureka-server] [           main] com.netflix.discovery.DiscoveryClient    : Discovery Client initialized at timestamp 1796386176673 with initial instances count: 0
-2026-12-04T13:09:36.699+01:00  INFO 325449 --- [eureka-server] [           main] c.n.eureka.DefaultEurekaServerContext    : Initializing ...
-2026-12-04T13:09:36.700+01:00  INFO 325449 --- [eureka-server] [           main] c.n.eureka.cluster.PeerEurekaNodes       : Adding new peer nodes [http://localhost:8761/eureka/]
-2026-12-04T13:09:36.763+01:00  INFO 325449 --- [eureka-server] [           main] c.n.d.provider.DiscoveryJerseyProvider   : Using JSON encoding codec LegacyJacksonJson
-2026-12-04T13:09:36.763+01:00  INFO 325449 --- [eureka-server] [           main] c.n.d.provider.DiscoveryJerseyProvider   : Using JSON decoding codec LegacyJacksonJson
-2026-12-04T13:09:36.763+01:00  INFO 325449 --- [eureka-server] [           main] c.n.d.provider.DiscoveryJerseyProvider   : Using XML encoding codec XStreamXml
-2026-12-04T13:09:36.763+01:00  INFO 325449 --- [eureka-server] [           main] c.n.d.provider.DiscoveryJerseyProvider   : Using XML decoding codec XStreamXml
-2026-12-04T13:09:36.781+01:00  INFO 325449 --- [eureka-server] [           main] c.n.eureka.cluster.PeerEurekaNodes       : Replica node URL:  http://localhost:8761/eureka/
-2026-12-04T13:09:36.789+01:00  INFO 325449 --- [eureka-server] [           main] c.n.e.registry.AbstractInstanceRegistry  : Finished initializing remote region registries. All known remote regions: []
-2026-12-04T13:09:36.789+01:00  INFO 325449 --- [eureka-server] [           main] c.n.eureka.DefaultEurekaServerContext    : Initialized
-2026-12-04T13:09:36.803+01:00  INFO 325449 --- [eureka-server] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
-2026-12-04T13:09:36.890+01:00  INFO 325449 --- [eureka-server] [           main] o.s.c.n.e.s.EurekaServiceRegistry        : Registering application EUREKA-SERVER with eureka with status UP
-2026-12-04T13:09:36.891+01:00  INFO 325449 --- [eureka-server] [           main] com.netflix.discovery.DiscoveryClient    : Saw local status change event StatusChangeEvent [timestamp=1796386176891, current=UP, previous=STARTING]
-2026-12-04T13:09:36.894+01:00  INFO 325449 --- [eureka-server] [foReplicator-%d] com.netflix.discovery.DiscoveryClient    : DiscoveryClient_EUREKA-SERVER/192.168.1.20:eureka-server:8762: registering service...
-2026-12-04T13:09:36.905+01:00  INFO 325449 --- [eureka-server] [       Thread-9] o.s.c.n.e.server.EurekaServerBootstrap   : isAws returned false
-2026-12-04T13:09:36.932+01:00  INFO 325449 --- [eureka-server] [       Thread-9] o.s.c.n.e.server.EurekaServerBootstrap   : Initialized server context
-2026-12-04T13:09:36.920+01:00  INFO 325449 --- [eureka-server] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8762 (http) with context path '/'
-2026-12-04T13:09:36.934+01:00  INFO 325449 --- [eureka-server] [           main] .s.c.n.e.s.EurekaAutoServiceRegistration : Updating port to 8762
-2026-12-04T13:09:36.949+01:00  INFO 325449 --- [eureka-server] [           main] c.e.e.EurekaServerApplication            : Started EurekaServerApplication in 3.524 seconds (process running for 3.957)
-2026-12-04T13:09:37.093+01:00  INFO 325449 --- [eureka-server] [foReplicator-%d] com.netflix.discovery.DiscoveryClient    : DiscoveryClient_EUREKA-SERVER/192.168.1.20:eureka-server:8762 - registration status: 204
-2026-12-04T13:09:37.737+01:00  INFO 325449 --- [eureka-server] [nio-8762-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
-2026-12-04T13:09:37.737+01:00  INFO 325449 --- [eureka-server] [nio-8762-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
-2026-12-04T13:09:37.739+01:00  INFO 325449 --- [eureka-server] [nio-8762-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 2 ms
-2026-12-04T13:09:37.833+01:00  INFO 325449 --- [eureka-server] [nio-8762-exec-1] c.n.e.registry.AbstractInstanceRegistry  : Registered instance EUREKA-SERVER/192.168.1.20:eureka-server:8762 with status UP (replication=true)
-2026-12-04T13:09:46.937+01:00  INFO 325449 --- [eureka-server] [nio-8762-exec-2] c.n.e.registry.AbstractInstanceRegistry  : Registered instance GATEWAY/192.168.1.20:gateway:8085 with status UP (replication=true)
-2026-12-04T13:09:59.306+01:00  WARN 325449 --- [eureka-server] [nio-8762-exec-4] c.n.e.registry.AbstractInstanceRegistry  : DS: Registry: lease doesn't exist, registering resource: EUREKA-SERVER - 192.168.1.20:eureka-server:8761
-2026-12-04T13:09:59.306+01:00  WARN 325449 --- [eureka-server] [nio-8762-exec-4] c.n.eureka.resources.InstanceResource    : Not Found (Renew): EUREKA-SERVER - 192.168.1.20:eureka-server:8761
-2026-12-04T13:09:59.488+01:00  INFO 325449 --- [eureka-server] [nio-8762-exec-5] c.n.e.registry.AbstractInstanceRegistry  : Registered instance EUREKA-SERVER/192.168.1.20:eureka-server:8761 with status UP (replication=false)
-2026-12-04T13:10:00.660+01:00  INFO 325449 --- [eureka-server] [nio-8762-exec-7] c.n.e.registry.AbstractInstanceRegistry  : Registered instance GAME-SERVICE/192.168.1.20:game-service:0 with status UP (replication=true)
-2026-12-04T13:10:06.672+01:00  INFO 325449 --- [eureka-server] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Disable delta property : false
-2026-12-04T13:10:06.672+01:00  INFO 325449 --- [eureka-server] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Single vip registry refresh property : null
-2026-12-04T13:10:06.672+01:00  INFO 325449 --- [eureka-server] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Force full registry fetch : false
-2026-12-04T13:10:06.672+01:00  INFO 325449 --- [eureka-server] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Application is null : false
-2026-12-04T13:10:06.672+01:00  INFO 325449 --- [eureka-server] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Registered Applications size is zero : true
-2026-12-04T13:10:06.673+01:00  INFO 325449 --- [eureka-server] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Application version is -1: false
-2026-12-04T13:10:06.673+01:00  INFO 325449 --- [eureka-server] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Getting all instance registry info from the eureka server
-2026-12-04T13:10:06.684+01:00  INFO 325449 --- [eureka-server] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : The response status is 200
-2026-12-04T13:10:06.935+01:00  INFO 325449 --- [eureka-server] [       Thread-9] c.n.e.registry.AbstractInstanceRegistry  : Registered instance GATEWAY/192.168.1.20:gateway:8085 with status UP (replication=true)
-2026-12-04T13:10:06.936+01:00  INFO 325449 --- [eureka-server] [       Thread-9] c.n.e.registry.AbstractInstanceRegistry  : Registered instance EUREKA-SERVER/192.168.1.20:eureka-server:8762 with status UP (replication=true)
-2026-12-04T13:10:06.939+01:00  INFO 325449 --- [eureka-server] [       Thread-9] c.n.e.r.PeerAwareInstanceRegistryImpl    : Got 2 instances from neighboring DS node
-2026-12-04T13:10:06.939+01:00  INFO 325449 --- [eureka-server] [       Thread-9] c.n.e.r.PeerAwareInstanceRegistryImpl    : Renew threshold is: 3
-2026-12-04T13:10:06.939+01:00  INFO 325449 --- [eureka-server] [       Thread-9] c.n.e.r.PeerAwareInstanceRegistryImpl    : Changing status to UP
-2026-12-04T13:10:06.940+01:00  INFO 325449 --- [eureka-server] [       Thread-9] e.s.EurekaServerInitializerConfiguration : Started Eureka Server
-2026-12-04T13:10:08.320+01:00  INFO 325449 --- [eureka-server] [nio-8762-exec-9] c.n.e.registry.AbstractInstanceRegistry  : Registered instance EVENT-SERVER/192.168.1.20:event-server:0 with status UP (replication=true)
-2026-12-04T13:10:13.371+01:00  INFO 325449 --- [eureka-server] [nio-8762-exec-1] c.n.e.registry.AbstractInstanceRegistry  : Registered instance CONSULTATION-SERVICE/consultation-service:058a647921f66b211f87ef5b00c27651 with status UP (replication=false)
-2026-12-04T13:10:13.647+01:00  INFO 325449 --- [eureka-server] [nio-8762-exec-3] c.n.e.registry.AbstractInstanceRegistry  : Registered instance COURS-SERVICE/192.168.1.20:cours-service:0 with status UP (replication=false)
-2026-12-04T13:10:46.849+01:00  INFO 325449 --- [eureka-server] [nio-8762-exec-5] c.n.e.registry.AbstractInstanceRegistry  : Registered instance COMMUNICATION-SERVICE/communication-service:8087 with status UP (replication=true)
-2026-12-04T13:11:06.940+01:00  INFO 325449 --- [eureka-server] [a-EvictionTimer] c.n.e.registry.AbstractInstanceRegistry  : Running the evict task with compensationTime 0ms
-2026-12-04T13:11:16.854+01:00  INFO 325449 --- [eureka-server] [nio-8762-exec-4] c.n.e.registry.AbstractInstanceRegistry  : Registered instance COMMUNICATION-SERVICE/communication-service:8087 with status DOWN (replication=true)
+2026-12-04T15:41:49.462+01:00  INFO 150219 --- [eureka-server] [           main] c.n.d.provider.DiscoveryJerseyProvider   : Using XML encoding codec XStreamXml
+2026-12-04T15:41:49.462+01:00  INFO 150219 --- [eureka-server] [           main] c.n.d.provider.DiscoveryJerseyProvider   : Using XML decoding codec XStreamXml
+2026-12-04T15:41:49.602+01:00  INFO 150219 --- [eureka-server] [           main] o.s.v.b.OptionalValidatorFactoryBean     : Failed to set up a Bean Validation provider: jakarta.validation.NoProviderFoundException: Unable to create a Configuration, because no Jakarta Validation provider could be found. Add a provider like Hibernate Validator (RI) to your classpath.
+2026-12-04T15:41:50.043+01:00  WARN 150219 --- [eureka-server] [           main] iguration$LoadBalancerCaffeineWarnLogger : Spring Cloud LoadBalancer is currently working with the default cache. While this cache implementation is useful for development and tests, it's recommended to use Caffeine cache in production.You can switch to using Caffeine cache, by adding it and org.springframework.cache.caffeine.CaffeineCacheManager to the classpath.
+2026-12-04T15:41:50.056+01:00  INFO 150219 --- [eureka-server] [           main] o.s.c.n.eureka.InstanceInfoFactory       : Setting initial instance status as: STARTING
+2026-12-04T15:41:50.077+01:00  INFO 150219 --- [eureka-server] [           main] com.netflix.discovery.DiscoveryClient    : Initializing Eureka in region us-east-1
+2026-12-04T15:41:50.084+01:00  INFO 150219 --- [eureka-server] [           main] c.n.d.provider.DiscoveryJerseyProvider   : Using JSON encoding codec LegacyJacksonJson
+2026-12-04T15:41:50.084+01:00  INFO 150219 --- [eureka-server] [           main] c.n.d.provider.DiscoveryJerseyProvider   : Using JSON decoding codec LegacyJacksonJson
+2026-12-04T15:41:50.084+01:00  INFO 150219 --- [eureka-server] [           main] c.n.d.provider.DiscoveryJerseyProvider   : Using XML encoding codec XStreamXml
+2026-12-04T15:41:50.084+01:00  INFO 150219 --- [eureka-server] [           main] c.n.d.provider.DiscoveryJerseyProvider   : Using XML decoding codec XStreamXml
+2026-12-04T15:41:50.090+01:00  INFO 150219 --- [eureka-server] [           main] c.n.d.s.r.aws.ConfigClusterResolver      : Resolving eureka endpoints via configuration
+2026-12-04T15:41:50.094+01:00  INFO 150219 --- [eureka-server] [           main] com.netflix.discovery.DiscoveryClient    : Disable delta property : false
+2026-12-04T15:41:50.095+01:00  INFO 150219 --- [eureka-server] [           main] com.netflix.discovery.DiscoveryClient    : Single vip registry refresh property : null
+2026-12-04T15:41:50.095+01:00  INFO 150219 --- [eureka-server] [           main] com.netflix.discovery.DiscoveryClient    : Force full registry fetch : false
+2026-12-04T15:41:50.095+01:00  INFO 150219 --- [eureka-server] [           main] com.netflix.discovery.DiscoveryClient    : Application is null : false
+2026-12-04T15:41:50.095+01:00  INFO 150219 --- [eureka-server] [           main] com.netflix.discovery.DiscoveryClient    : Registered Applications size is zero : true
+2026-12-04T15:41:50.095+01:00  INFO 150219 --- [eureka-server] [           main] com.netflix.discovery.DiscoveryClient    : Application version is -1: true
+2026-12-04T15:41:50.095+01:00  INFO 150219 --- [eureka-server] [           main] com.netflix.discovery.DiscoveryClient    : Getting all instance registry info from the eureka server
+2026-12-04T15:41:50.234+01:00  INFO 150219 --- [eureka-server] [           main] com.netflix.discovery.DiscoveryClient    : The response status is 200
+2026-12-04T15:41:50.235+01:00  INFO 150219 --- [eureka-server] [           main] com.netflix.discovery.DiscoveryClient    : Starting heartbeat executor: renew interval is: 30
+2026-12-04T15:41:50.236+01:00  INFO 150219 --- [eureka-server] [           main] c.n.discovery.InstanceInfoReplicator     : InstanceInfoReplicator onDemand update allowed rate per min is 4
+2026-12-04T15:41:50.237+01:00  INFO 150219 --- [eureka-server] [           main] com.netflix.discovery.DiscoveryClient    : Discovery Client initialized at timestamp 1796395310236 with initial instances count: 0
+2026-12-04T15:41:50.259+01:00  INFO 150219 --- [eureka-server] [           main] c.n.eureka.DefaultEurekaServerContext    : Initializing ...
+2026-12-04T15:41:50.260+01:00  INFO 150219 --- [eureka-server] [           main] c.n.eureka.cluster.PeerEurekaNodes       : Adding new peer nodes [http://localhost:8761/eureka/]
+2026-12-04T15:41:50.322+01:00  INFO 150219 --- [eureka-server] [           main] c.n.d.provider.DiscoveryJerseyProvider   : Using JSON encoding codec LegacyJacksonJson
+2026-12-04T15:41:50.322+01:00  INFO 150219 --- [eureka-server] [           main] c.n.d.provider.DiscoveryJerseyProvider   : Using JSON decoding codec LegacyJacksonJson
+2026-12-04T15:41:50.322+01:00  INFO 150219 --- [eureka-server] [           main] c.n.d.provider.DiscoveryJerseyProvider   : Using XML encoding codec XStreamXml
+2026-12-04T15:41:50.322+01:00  INFO 150219 --- [eureka-server] [           main] c.n.d.provider.DiscoveryJerseyProvider   : Using XML decoding codec XStreamXml
+2026-12-04T15:41:50.336+01:00  INFO 150219 --- [eureka-server] [           main] c.n.eureka.cluster.PeerEurekaNodes       : Replica node URL:  http://localhost:8761/eureka/
+2026-12-04T15:41:50.341+01:00  INFO 150219 --- [eureka-server] [           main] c.n.e.registry.AbstractInstanceRegistry  : Finished initializing remote region registries. All known remote regions: []
+2026-12-04T15:41:50.341+01:00  INFO 150219 --- [eureka-server] [           main] c.n.eureka.DefaultEurekaServerContext    : Initialized
+2026-12-04T15:41:50.349+01:00  INFO 150219 --- [eureka-server] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-12-04T15:41:50.381+01:00  INFO 150219 --- [eureka-server] [           main] o.s.c.n.e.s.EurekaServiceRegistry        : Registering application EUREKA-SERVER with eureka with status UP
+2026-12-04T15:41:50.382+01:00  INFO 150219 --- [eureka-server] [           main] com.netflix.discovery.DiscoveryClient    : Saw local status change event StatusChangeEvent [timestamp=1796395310382, current=UP, previous=STARTING]
+2026-12-04T15:41:50.383+01:00  INFO 150219 --- [eureka-server] [foReplicator-%d] com.netflix.discovery.DiscoveryClient    : DiscoveryClient_EUREKA-SERVER/192.168.1.20:eureka-server:8762: registering service...
+2026-12-04T15:41:50.391+01:00  INFO 150219 --- [eureka-server] [       Thread-9] o.s.c.n.e.server.EurekaServerBootstrap   : isAws returned false
+2026-12-04T15:41:50.391+01:00  INFO 150219 --- [eureka-server] [       Thread-9] o.s.c.n.e.server.EurekaServerBootstrap   : Initialized server context
+2026-12-04T15:41:50.393+01:00  INFO 150219 --- [eureka-server] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8762 (http) with context path '/'
+2026-12-04T15:41:50.394+01:00  INFO 150219 --- [eureka-server] [           main] .s.c.n.e.s.EurekaAutoServiceRegistration : Updating port to 8762
+2026-12-04T15:41:50.402+01:00  INFO 150219 --- [eureka-server] [           main] c.e.e.EurekaServerApplication            : Started EurekaServerApplication in 2.967 seconds (process running for 3.337)
+2026-12-04T15:41:50.484+01:00  INFO 150219 --- [eureka-server] [foReplicator-%d] com.netflix.discovery.DiscoveryClient    : DiscoveryClient_EUREKA-SERVER/192.168.1.20:eureka-server:8762 - registration status: 204
+2026-12-04T15:41:51.115+01:00  INFO 150219 --- [eureka-server] [nio-8762-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-04T15:41:51.115+01:00  INFO 150219 --- [eureka-server] [nio-8762-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-04T15:41:51.116+01:00  INFO 150219 --- [eureka-server] [nio-8762-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+2026-12-04T15:41:51.208+01:00  INFO 150219 --- [eureka-server] [nio-8762-exec-1] c.n.e.registry.AbstractInstanceRegistry  : Registered instance EUREKA-SERVER/192.168.1.20:eureka-server:8762 with status UP (replication=true)
+2026-12-04T15:41:57.035+01:00  INFO 150219 --- [eureka-server] [nio-8762-exec-2] c.n.e.registry.AbstractInstanceRegistry  : Registered instance GATEWAY/192.168.1.20:gateway:8085 with status UP (replication=true)
+2026-12-04T15:42:06.358+01:00  INFO 150219 --- [eureka-server] [nio-8762-exec-4] c.n.e.registry.AbstractInstanceRegistry  : Registered instance GAME-SERVICE/192.168.1.20:game-service:0 with status UP (replication=false)
+2026-12-04T15:42:12.016+01:00  INFO 150219 --- [eureka-server] [nio-8762-exec-5] c.n.e.registry.AbstractInstanceRegistry  : Registered instance EVENT-SERVER/event-server:dbee5c0e61580f2ca4a1fd1cf867148f with status UP (replication=true)
+2026-12-04T15:42:14.118+01:00  WARN 150219 --- [eureka-server] [nio-8762-exec-7] c.n.e.registry.AbstractInstanceRegistry  : DS: Registry: lease doesn't exist, registering resource: EUREKA-SERVER - 192.168.1.20:eureka-server:8761
+2026-12-04T15:42:14.119+01:00  WARN 150219 --- [eureka-server] [nio-8762-exec-7] c.n.eureka.resources.InstanceResource    : Not Found (Renew): EUREKA-SERVER - 192.168.1.20:eureka-server:8761
+2026-12-04T15:42:14.275+01:00  INFO 150219 --- [eureka-server] [nio-8762-exec-8] c.n.e.registry.AbstractInstanceRegistry  : Registered instance EUREKA-SERVER/192.168.1.20:eureka-server:8761 with status UP (replication=false)
+2026-12-04T15:42:18.294+01:00  INFO 150219 --- [eureka-server] [io-8762-exec-10] c.n.e.registry.AbstractInstanceRegistry  : Registered instance COURS-SERVICE/192.168.1.20:cours-service:0 with status UP (replication=false)
+2026-12-04T15:42:19.064+01:00  INFO 150219 --- [eureka-server] [nio-8762-exec-2] c.n.e.registry.AbstractInstanceRegistry  : Registered instance CONSULTATION-SERVICE/consultation-service:da484ade6519892dd00037b112828b1e with status UP (replication=false)
+2026-12-04T15:42:20.235+01:00  INFO 150219 --- [eureka-server] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Disable delta property : false
+2026-12-04T15:42:20.235+01:00  INFO 150219 --- [eureka-server] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Single vip registry refresh property : null
+2026-12-04T15:42:20.235+01:00  INFO 150219 --- [eureka-server] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Force full registry fetch : false
+2026-12-04T15:42:20.235+01:00  INFO 150219 --- [eureka-server] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Application is null : false
+2026-12-04T15:42:20.235+01:00  INFO 150219 --- [eureka-server] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Registered Applications size is zero : true
+2026-12-04T15:42:20.235+01:00  INFO 150219 --- [eureka-server] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Application version is -1: false
+2026-12-04T15:42:20.236+01:00  INFO 150219 --- [eureka-server] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Getting all instance registry info from the eureka server
+2026-12-04T15:42:20.240+01:00  INFO 150219 --- [eureka-server] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : The response status is 200
+2026-12-04T15:42:20.392+01:00  INFO 150219 --- [eureka-server] [       Thread-9] c.n.e.registry.AbstractInstanceRegistry  : Registered instance GATEWAY/192.168.1.20:gateway:8085 with status UP (replication=true)
+2026-12-04T15:42:20.392+01:00  INFO 150219 --- [eureka-server] [       Thread-9] c.n.e.registry.AbstractInstanceRegistry  : Registered instance EUREKA-SERVER/192.168.1.20:eureka-server:8762 with status UP (replication=true)
+2026-12-04T15:42:20.392+01:00  INFO 150219 --- [eureka-server] [       Thread-9] c.n.e.r.PeerAwareInstanceRegistryImpl    : Got 2 instances from neighboring DS node
+2026-12-04T15:42:20.393+01:00  INFO 150219 --- [eureka-server] [       Thread-9] c.n.e.r.PeerAwareInstanceRegistryImpl    : Renew threshold is: 3
+2026-12-04T15:42:20.393+01:00  INFO 150219 --- [eureka-server] [       Thread-9] c.n.e.r.PeerAwareInstanceRegistryImpl    : Changing status to UP
+2026-12-04T15:42:20.393+01:00  INFO 150219 --- [eureka-server] [       Thread-9] e.s.EurekaServerInitializerConfiguration : Started Eureka Server
+2026-12-04T15:42:53.696+01:00  INFO 150219 --- [eureka-server] [nio-8762-exec-6] c.n.e.registry.AbstractInstanceRegistry  : Registered instance COMMUNICATION-SERVICE/communication-service:8087 with status UP (replication=true)
+2026-12-04T15:43:07.117+01:00  INFO 150219 --- [eureka-server] [ionShutdownHook] o.s.c.n.e.s.EurekaServiceRegistry        : Unregistering application EUREKA-SERVER with eureka with status DOWN
+2026-12-04T15:43:07.117+01:00  INFO 150219 --- [eureka-server] [ionShutdownHook] com.netflix.discovery.DiscoveryClient    : Saw local status change event StatusChangeEvent [timestamp=1796395387117, current=DOWN, previous=UP]
+2026-12-04T15:43:07.119+01:00  INFO 150219 --- [eureka-server] [nio-8762-exec-9] c.n.e.registry.AbstractInstanceRegistry  : Registered instance COURS-SERVICE/192.168.1.20:cours-service:0 with status DOWN (replication=false)
+2026-12-04T15:43:07.120+01:00  INFO 150219 --- [eureka-server] [foReplicator-%d] com.netflix.discovery.DiscoveryClient    : DiscoveryClient_EUREKA-SERVER/192.168.1.20:eureka-server:8762: registering service...
+2026-12-04T15:43:07.126+01:00  INFO 150219 --- [eureka-server] [io-8762-exec-10] c.n.e.registry.AbstractInstanceRegistry  : Registered instance EUREKA-SERVER/192.168.1.20:eureka-server:8761 with status DOWN (replication=false)
+2026-12-04T15:43:07.130+01:00  INFO 150219 --- [eureka-server] [ionShutdownHook] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-04T15:43:07.138+01:00  INFO 150219 --- [eureka-server] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
+2026-12-04T15:43:07.142+01:00  INFO 150219 --- [eureka-server] [ionShutdownHook] o.s.c.n.e.server.EurekaServerBootstrap   : Shutting down Eureka Server..
+2026-12-04T15:43:07.144+01:00  INFO 150219 --- [eureka-server] [ionShutdownHook] c.n.eureka.DefaultEurekaServerContext    : Shutting down ...
+2026-12-04T15:43:07.135+01:00  INFO 150219 --- [eureka-server] [foReplicator-%d] c.n.d.s.t.d.RedirectingEurekaHttpClient  : Request execution error. endpoint=DefaultEndpoint{ serviceUrl='http://localhost:8761/eureka/} exception=java.net.ConnectException: Connection refused (connect failed)
+
+jakarta.ws.rs.ProcessingException: java.net.ConnectException: Connection refused (connect failed)
+	at org.glassfish.jersey.client.internal.HttpUrlConnector.apply(HttpUrlConnector.java:278) ~[jersey-client-4.0.3.jar:na]
+	at org.glassfish.jersey.client.ClientRuntime.invoke(ClientRuntime.java:301) ~[jersey-client-4.0.3.jar:na]
+	at org.glassfish.jersey.client.JerseyInvocation.lambda$invoke$0(JerseyInvocation.java:671) ~[jersey-client-4.0.3.jar:na]
+	at org.glassfish.jersey.client.JerseyInvocation.call(JerseyInvocation.java:706) ~[jersey-client-4.0.3.jar:na]
+	at org.glassfish.jersey.client.JerseyInvocation.lambda$runInScope$0(JerseyInvocation.java:700) ~[jersey-client-4.0.3.jar:na]
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:292) ~[jersey-common-4.0.3.jar:na]
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:274) ~[jersey-common-4.0.3.jar:na]
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:205) ~[jersey-common-4.0.3.jar:na]
+	at org.glassfish.jersey.process.internal.RequestScope.runInScope(RequestScope.java:391) ~[jersey-common-4.0.3.jar:na]
+	at org.glassfish.jersey.client.JerseyInvocation.runInScope(JerseyInvocation.java:700) ~[jersey-client-4.0.3.jar:na]
+	at org.glassfish.jersey.client.JerseyInvocation.invoke(JerseyInvocation.java:670) ~[jersey-client-4.0.3.jar:na]
+	at org.glassfish.jersey.client.JerseyInvocation$Builder.method(JerseyInvocation.java:436) ~[jersey-client-4.0.3.jar:na]
+	at org.glassfish.jersey.client.JerseyInvocation$Builder.post(JerseyInvocation.java:342) ~[jersey-client-4.0.3.jar:na]
+	at com.netflix.discovery.shared.transport.jersey3.AbstractJersey3EurekaHttpClient.register(AbstractJersey3EurekaHttpClient.java:99) ~[eureka-client-jersey3-2.0.6.jar:2.0.6]
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator$1.execute(EurekaHttpClientDecorator.java:59) ~[eureka-client-2.0.6.jar:2.0.6]
+	at com.netflix.discovery.shared.transport.decorator.MetricsCollectingEurekaHttpClient.execute(MetricsCollectingEurekaHttpClient.java:70) ~[eureka-client-2.0.6.jar:2.0.6]
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator.register(EurekaHttpClientDecorator.java:56) ~[eureka-client-2.0.6.jar:2.0.6]
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator$1.execute(EurekaHttpClientDecorator.java:59) ~[eureka-client-2.0.6.jar:2.0.6]
+	at com.netflix.discovery.shared.transport.decorator.RedirectingEurekaHttpClient.execute(RedirectingEurekaHttpClient.java:90) ~[eureka-client-2.0.6.jar:2.0.6]
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator.register(EurekaHttpClientDecorator.java:56) ~[eureka-client-2.0.6.jar:2.0.6]
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator$1.execute(EurekaHttpClientDecorator.java:59) ~[eureka-client-2.0.6.jar:2.0.6]
+	at com.netflix.discovery.shared.transport.decorator.RetryableEurekaHttpClient.execute(RetryableEurekaHttpClient.java:120) ~[eureka-client-2.0.6.jar:2.0.6]
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator.register(EurekaHttpClientDecorator.java:56) ~[eureka-client-2.0.6.jar:2.0.6]
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator$1.execute(EurekaHttpClientDecorator.java:59) ~[eureka-client-2.0.6.jar:2.0.6]
+	at com.netflix.discovery.shared.transport.decorator.SessionedEurekaHttpClient.execute(SessionedEurekaHttpClient.java:76) ~[eureka-client-2.0.6.jar:2.0.6]
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator.register(EurekaHttpClientDecorator.java:56) ~[eureka-client-2.0.6.jar:2.0.6]
+	at com.netflix.discovery.DiscoveryClient.register(DiscoveryClient.java:843) ~[eureka-client-2.0.6.jar:2.0.6]
+	at com.netflix.discovery.InstanceInfoReplicator.run(InstanceInfoReplicator.java:125) ~[eureka-client-2.0.6.jar:2.0.6]
+	at com.netflix.discovery.InstanceInfoReplicator$2.run(InstanceInfoReplicator.java:105) ~[eureka-client-2.0.6.jar:2.0.6]
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:545) ~[na:na]
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:328) ~[na:na]
+	at java.base/java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:309) ~[na:na]
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090) ~[na:na]
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614) ~[na:na]
+	at java.base/java.lang.Thread.run(Thread.java:1474) ~[na:na]
+Caused by: java.net.ConnectException: Connection refused (connect failed)
+	at java.base/sun.nio.ch.Net.pollConnect(Native Method) ~[na:na]
+	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:639) ~[na:na]
+	at java.base/sun.nio.ch.NioSocketImpl.timedFinishConnect(NioSocketImpl.java:543) ~[na:na]
+	at java.base/sun.nio.ch.NioSocketImpl.connect(NioSocketImpl.java:594) ~[na:na]
+	at java.base/java.net.Socket.connect(Socket.java:659) ~[na:na]
+	at java.base/sun.net.NetworkClient.doConnect(NetworkClient.java:161) ~[na:na]
+	at java.base/sun.net.www.http.HttpClient.openServer(HttpClient.java:524) ~[na:na]
+	at java.base/sun.net.www.http.HttpClient.openServer(HttpClient.java:612) ~[na:na]
+	at java.base/sun.net.www.http.HttpClient.parseHTTPHeader(HttpClient.java:924) ~[na:na]
+	at java.base/sun.net.www.http.HttpClient.parseHTTP(HttpClient.java:735) ~[na:na]
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.getInputStream0(HttpURLConnection.java:1402) ~[na:na]
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.getInputStream(HttpURLConnection.java:1305) ~[na:na]
+	at java.base/java.net.HttpURLConnection.getResponseCode(HttpURLConnection.java:493) ~[na:na]
+	at org.glassfish.jersey.client.internal.HttpUrlConnector._apply(HttpUrlConnector.java:464) ~[jersey-client-4.0.3.jar:na]
+	at org.glassfish.jersey.client.internal.HttpUrlConnector.apply(HttpUrlConnector.java:276) ~[jersey-client-4.0.3.jar:na]
+	... 34 common frames omitted
+
+2026-12-04T15:43:07.149+01:00  WARN 150219 --- [eureka-server] [foReplicator-%d] c.n.d.s.t.d.RetryableEurekaHttpClient    : Request execution failed with message: java.net.ConnectException: Connection refused (connect failed)
+2026-12-04T15:43:07.153+01:00 ERROR 150219 --- [eureka-server] [t-Conn-Cleaner2] c.n.d.s.t.j.EurekaJersey3ClientImpl      : Cannot clean connections
+
+java.lang.IllegalStateException: Client instance has been closed.
+	at org.glassfish.jersey.internal.guava.Preconditions.checkState(Preconditions.java:169) ~[jersey-common-4.0.3.jar:na]
+	at org.glassfish.jersey.client.JerseyClient.checkNotClosed(JerseyClient.java:248) ~[jersey-client-4.0.3.jar:na]
+	at org.glassfish.jersey.client.JerseyClient.getConfiguration(JerseyClient.java:363) ~[jersey-client-4.0.3.jar:na]
+	at org.glassfish.jersey.client.JerseyClient.getConfiguration(JerseyClient.java:54) ~[jersey-client-4.0.3.jar:na]
+	at com.netflix.discovery.shared.transport.jersey3.EurekaJersey3ClientImpl$ConnectionCleanerTask.run(EurekaJersey3ClientImpl.java:338) ~[eureka-client-jersey3-2.0.6.jar:2.0.6]
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:545) ~[na:na]
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:328) ~[na:na]
+	at java.base/java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:309) ~[na:na]
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090) ~[na:na]
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614) ~[na:na]
+	at java.base/java.lang.Thread.run(Thread.java:1474) ~[na:na]
+
+2026-12-04T15:43:07.153+01:00  INFO 150219 --- [eureka-server] [foReplicator-%d] c.n.d.s.t.d.RedirectingEurekaHttpClient  : Request execution error. endpoint=DefaultEndpoint{ serviceUrl='http://localhost:8761/eureka/}, exception=java.net.ConnectException: Connection refused (connect failed)
+
+jakarta.ws.rs.ProcessingException: java.net.ConnectException: Connection refused (connect failed)
+	at org.glassfish.jersey.client.internal.HttpUrlConnector.apply(HttpUrlConnector.java:278) ~[jersey-client-4.0.3.jar:na]
+	at org.glassfish.jersey.client.ClientRuntime.invoke(ClientRuntime.java:301) ~[jersey-client-4.0.3.jar:na]
+	at org.glassfish.jersey.client.JerseyInvocation.lambda$invoke$0(JerseyInvocation.java:671) ~[jersey-client-4.0.3.jar:na]
+	at org.glassfish.jersey.client.JerseyInvocation.call(JerseyInvocation.java:706) ~[jersey-client-4.0.3.jar:na]
+	at org.glassfish.jersey.client.JerseyInvocation.lambda$runInScope$0(JerseyInvocation.java:700) ~[jersey-client-4.0.3.jar:na]
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:292) ~[jersey-common-4.0.3.jar:na]
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:274) ~[jersey-common-4.0.3.jar:na]
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:205) ~[jersey-common-4.0.3.jar:na]
+	at org.glassfish.jersey.process.internal.RequestScope.runInScope(RequestScope.java:391) ~[jersey-common-4.0.3.jar:na]
+	at org.glassfish.jersey.client.JerseyInvocation.runInScope(JerseyInvocation.java:700) ~[jersey-client-4.0.3.jar:na]
+	at org.glassfish.jersey.client.JerseyInvocation.invoke(JerseyInvocation.java:670) ~[jersey-client-4.0.3.jar:na]
+	at org.glassfish.jersey.client.JerseyInvocation$Builder.method(JerseyInvocation.java:436) ~[jersey-client-4.0.3.jar:na]
+	at org.glassfish.jersey.client.JerseyInvocation$Builder.post(JerseyInvocation.java:342) ~[jersey-client-4.0.3.jar:na]
+	at com.netflix.discovery.shared.transport.jersey3.AbstractJersey3EurekaHttpClient.register(AbstractJersey3EurekaHttpClient.java:99) ~[eureka-client-jersey3-2.0.6.jar:2.0.6]
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator$1.execute(EurekaHttpClientDecorator.java:59) ~[eureka-client-2.0.6.jar:2.0.6]
+	at com.netflix.discovery.shared.transport.decorator.MetricsCollectingEurekaHttpClient.execute(MetricsCollectingEurekaHttpClient.java:70) ~[eureka-client-2.0.6.jar:2.0.6]
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator.register(EurekaHttpClientDecorator.java:56) ~[eureka-client-2.0.6.jar:2.0.6]
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator$1.execute(EurekaHttpClientDecorator.java:59) ~[eureka-client-2.0.6.jar:2.0.6]
+	at com.netflix.discovery.shared.transport.decorator.RedirectingEurekaHttpClient.executeOnNewServer(RedirectingEurekaHttpClient.java:120) ~[eureka-client-2.0.6.jar:2.0.6]
+	at com.netflix.discovery.shared.transport.decorator.RedirectingEurekaHttpClient.execute(RedirectingEurekaHttpClient.java:79) ~[eureka-client-2.0.6.jar:2.0.6]
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator.register(EurekaHttpClientDecorator.java:56) ~[eureka-client-2.0.6.jar:2.0.6]
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator$1.execute(EurekaHttpClientDecorator.java:59) ~[eureka-client-2.0.6.jar:2.0.6]
+	at com.netflix.discovery.shared.transport.decorator.RetryableEurekaHttpClient.execute(RetryableEurekaHttpClient.java:120) ~[eureka-client-2.0.6.jar:2.0.6]
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator.register(EurekaHttpClientDecorator.java:56) ~[eureka-client-2.0.6.jar:2.0.6]
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator$1.execute(EurekaHttpClientDecorator.java:59) ~[eureka-client-2.0.6.jar:2.0.6]
+	at com.netflix.discovery.shared.transport.decorator.SessionedEurekaHttpClient.execute(SessionedEurekaHttpClient.java:76) ~[eureka-client-2.0.6.jar:2.0.6]
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator.register(EurekaHttpClientDecorator.java:56) ~[eureka-client-2.0.6.jar:2.0.6]
+	at com.netflix.discovery.DiscoveryClient.register(DiscoveryClient.java:843) ~[eureka-client-2.0.6.jar:2.0.6]
+	at com.netflix.discovery.InstanceInfoReplicator.run(InstanceInfoReplicator.java:125) ~[eureka-client-2.0.6.jar:2.0.6]
+	at com.netflix.discovery.InstanceInfoReplicator$2.run(InstanceInfoReplicator.java:105) ~[eureka-client-2.0.6.jar:2.0.6]
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:545) ~[na:na]
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:328) ~[na:na]
+	at java.base/java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:309) ~[na:na]
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090) ~[na:na]
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614) ~[na:na]
+	at java.base/java.lang.Thread.run(Thread.java:1474) ~[na:na]
+Caused by: java.net.ConnectException: Connection refused (connect failed)
+	at java.base/sun.nio.ch.Net.pollConnect(Native Method) ~[na:na]
+	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:639) ~[na:na]
+	at java.base/sun.nio.ch.NioSocketImpl.timedFinishConnect(NioSocketImpl.java:543) ~[na:na]
+	at java.base/sun.nio.ch.NioSocketImpl.connect(NioSocketImpl.java:594) ~[na:na]
+	at java.base/java.net.Socket.connect(Socket.java:659) ~[na:na]
+	at java.base/sun.net.NetworkClient.doConnect(NetworkClient.java:161) ~[na:na]
+	at java.base/sun.net.www.http.HttpClient.openServer(HttpClient.java:524) ~[na:na]
+	at java.base/sun.net.www.http.HttpClient.openServer(HttpClient.java:612) ~[na:na]
+	at java.base/sun.net.www.http.HttpClient.<init>(HttpClient.java:284) ~[na:na]
+	at java.base/sun.net.www.http.HttpClient.New(HttpClient.java:388) ~[na:na]
+	at java.base/sun.net.www.http.HttpClient.New(HttpClient.java:415) ~[na:na]
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.setNewClient(HttpURLConnection.java:769) ~[na:na]
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.setNewClient(HttpURLConnection.java:757) ~[na:na]
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.writeRequests(HttpURLConnection.java:738) ~[na:na]
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.getInputStream0(HttpURLConnection.java:1400) ~[na:na]
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.getInputStream(HttpURLConnection.java:1305) ~[na:na]
+	at java.base/java.net.HttpURLConnection.getResponseCode(HttpURLConnection.java:493) ~[na:na]
+	at org.glassfish.jersey.client.internal.HttpUrlConnector._apply(HttpUrlConnector.java:464) ~[jersey-client-4.0.3.jar:na]
+	at org.glassfish.jersey.client.internal.HttpUrlConnector.apply(HttpUrlConnector.java:276) ~[jersey-client-4.0.3.jar:na]
+	... 35 common frames omitted
+
+2026-12-04T15:43:07.159+01:00  WARN 150219 --- [eureka-server] [foReplicator-%d] c.n.d.s.t.d.RetryableEurekaHttpClient    : Request execution failed with message: java.net.ConnectException: Connection refused (connect failed)
+2026-12-04T15:43:07.159+01:00  INFO 150219 --- [eureka-server] [ionShutdownHook] c.n.eureka.DefaultEurekaServerContext    : Shut down
+2026-12-04T15:43:07.159+01:00  WARN 150219 --- [eureka-server] [foReplicator-%d] com.netflix.discovery.DiscoveryClient    : DiscoveryClient_EUREKA-SERVER/192.168.1.20:eureka-server:8762 - registration failed Cannot execute request on any known server
+
+com.netflix.discovery.shared.transport.TransportException: Cannot execute request on any known server
+	at com.netflix.discovery.shared.transport.decorator.RetryableEurekaHttpClient.execute(RetryableEurekaHttpClient.java:112) ~[eureka-client-2.0.6.jar:2.0.6]
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator.register(EurekaHttpClientDecorator.java:56) ~[eureka-client-2.0.6.jar:2.0.6]
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator$1.execute(EurekaHttpClientDecorator.java:59) ~[eureka-client-2.0.6.jar:2.0.6]
+	at com.netflix.discovery.shared.transport.decorator.SessionedEurekaHttpClient.execute(SessionedEurekaHttpClient.java:76) ~[eureka-client-2.0.6.jar:2.0.6]
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator.register(EurekaHttpClientDecorator.java:56) ~[eureka-client-2.0.6.jar:2.0.6]
+	at com.netflix.discovery.DiscoveryClient.register(DiscoveryClient.java:843) ~[eureka-client-2.0.6.jar:2.0.6]
+	at com.netflix.discovery.InstanceInfoReplicator.run(InstanceInfoReplicator.java:125) ~[eureka-client-2.0.6.jar:2.0.6]
+	at com.netflix.discovery.InstanceInfoReplicator$2.run(InstanceInfoReplicator.java:105) ~[eureka-client-2.0.6.jar:2.0.6]
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:545) ~[na:na]
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:328) ~[na:na]
+	at java.base/java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:309) ~[na:na]
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090) ~[na:na]
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614) ~[na:na]
+	at java.base/java.lang.Thread.run(Thread.java:1474) ~[na:na]
+
+2026-12-04T15:43:07.159+01:00  INFO 150219 --- [eureka-server] [ionShutdownHook] o.s.c.n.e.server.EurekaServerBootstrap   : Eureka Service is now shutdown...
+2026-12-04T15:43:07.160+01:00  WARN 150219 --- [eureka-server] [foReplicator-%d] c.n.discovery.InstanceInfoReplicator     : There was a problem with the instance info replicator
+
+com.netflix.discovery.shared.transport.TransportException: Cannot execute request on any known server
+	at com.netflix.discovery.shared.transport.decorator.RetryableEurekaHttpClient.execute(RetryableEurekaHttpClient.java:112) ~[eureka-client-2.0.6.jar:2.0.6]
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator.register(EurekaHttpClientDecorator.java:56) ~[eureka-client-2.0.6.jar:2.0.6]
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator$1.execute(EurekaHttpClientDecorator.java:59) ~[eureka-client-2.0.6.jar:2.0.6]
+	at com.netflix.discovery.shared.transport.decorator.SessionedEurekaHttpClient.execute(SessionedEurekaHttpClient.java:76) ~[eureka-client-2.0.6.jar:2.0.6]
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator.register(EurekaHttpClientDecorator.java:56) ~[eureka-client-2.0.6.jar:2.0.6]
+	at com.netflix.discovery.DiscoveryClient.register(DiscoveryClient.java:843) ~[eureka-client-2.0.6.jar:2.0.6]
+	at com.netflix.discovery.InstanceInfoReplicator.run(InstanceInfoReplicator.java:125) ~[eureka-client-2.0.6.jar:2.0.6]
+	at com.netflix.discovery.InstanceInfoReplicator$2.run(InstanceInfoReplicator.java:105) ~[eureka-client-2.0.6.jar:2.0.6]
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:545) ~[na:na]
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:328) ~[na:na]
+	at java.base/java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:309) ~[na:na]
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090) ~[na:na]
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614) ~[na:na]
+	at java.base/java.lang.Thread.run(Thread.java:1474) ~[na:na]
+
+2026-12-04T15:43:07.160+01:00  INFO 150219 --- [eureka-server] [ionShutdownHook] c.n.eureka.DefaultEurekaServerContext    : Shutting down ...
+2026-12-04T15:43:07.160+01:00  INFO 150219 --- [eureka-server] [ionShutdownHook] c.n.eureka.DefaultEurekaServerContext    : Shut down
+2026-12-04T15:43:07.168+01:00  INFO 150219 --- [eureka-server] [ionShutdownHook] com.netflix.discovery.DiscoveryClient    : Shutting down DiscoveryClient ...
+2026-12-04T15:43:10.169+01:00  INFO 150219 --- [eureka-server] [ionShutdownHook] com.netflix.discovery.DiscoveryClient    : Unregistering ...
+2026-12-04T15:43:10.171+01:00  INFO 150219 --- [eureka-server] [ionShutdownHook] c.n.d.s.t.d.RedirectingEurekaHttpClient  : Request execution error. endpoint=DefaultEndpoint{ serviceUrl='http://localhost:8761/eureka/}, exception=java.net.ConnectException: Connection refused (connect failed)
+
+jakarta.ws.rs.ProcessingException: java.net.ConnectException: Connection refused (connect failed)
+	at org.glassfish.jersey.client.internal.HttpUrlConnector.apply(HttpUrlConnector.java:278) ~[jersey-client-4.0.3.jar:na]
+	at org.glassfish.jersey.client.ClientRuntime.invoke(ClientRuntime.java:301) ~[jersey-client-4.0.3.jar:na]
+	at org.glassfish.jersey.client.JerseyInvocation.lambda$invoke$0(JerseyInvocation.java:671) ~[jersey-client-4.0.3.jar:na]
+	at org.glassfish.jersey.client.JerseyInvocation.call(JerseyInvocation.java:706) ~[jersey-client-4.0.3.jar:na]
+	at org.glassfish.jersey.client.JerseyInvocation.lambda$runInScope$0(JerseyInvocation.java:700) ~[jersey-client-4.0.3.jar:na]
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:292) ~[jersey-common-4.0.3.jar:na]
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:274) ~[jersey-common-4.0.3.jar:na]
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:205) ~[jersey-common-4.0.3.jar:na]
+	at org.glassfish.jersey.process.internal.RequestScope.runInScope(RequestScope.java:391) ~[jersey-common-4.0.3.jar:na]
+	at org.glassfish.jersey.client.JerseyInvocation.runInScope(JerseyInvocation.java:700) ~[jersey-client-4.0.3.jar:na]
+	at org.glassfish.jersey.client.JerseyInvocation.invoke(JerseyInvocation.java:670) ~[jersey-client-4.0.3.jar:na]
+	at org.glassfish.jersey.client.JerseyInvocation$Builder.method(JerseyInvocation.java:410) ~[jersey-client-4.0.3.jar:na]
+	at org.glassfish.jersey.client.JerseyInvocation$Builder.delete(JerseyInvocation.java:359) ~[jersey-client-4.0.3.jar:na]
+	at com.netflix.discovery.shared.transport.jersey3.AbstractJersey3EurekaHttpClient.cancel(AbstractJersey3EurekaHttpClient.java:120) ~[eureka-client-jersey3-2.0.6.jar:2.0.6]
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator$2.execute(EurekaHttpClientDecorator.java:74) ~[eureka-client-2.0.6.jar:2.0.6]
+	at com.netflix.discovery.shared.transport.decorator.MetricsCollectingEurekaHttpClient.execute(MetricsCollectingEurekaHttpClient.java:70) ~[eureka-client-2.0.6.jar:2.0.6]
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator.cancel(EurekaHttpClientDecorator.java:71) ~[eureka-client-2.0.6.jar:2.0.6]
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator$2.execute(EurekaHttpClientDecorator.java:74) ~[eureka-client-2.0.6.jar:2.0.6]
+	at com.netflix.discovery.shared.transport.decorator.RedirectingEurekaHttpClient.executeOnNewServer(RedirectingEurekaHttpClient.java:120) ~[eureka-client-2.0.6.jar:2.0.6]
+	at com.netflix.discovery.shared.transport.decorator.RedirectingEurekaHttpClient.execute(RedirectingEurekaHttpClient.java:79) ~[eureka-client-2.0.6.jar:2.0.6]
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator.cancel(EurekaHttpClientDecorator.java:71) ~[eureka-client-2.0.6.jar:2.0.6]
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator$2.execute(EurekaHttpClientDecorator.java:74) ~[eureka-client-2.0.6.jar:2.0.6]
+	at com.netflix.discovery.shared.transport.decorator.RetryableEurekaHttpClient.execute(RetryableEurekaHttpClient.java:120) ~[eureka-client-2.0.6.jar:2.0.6]
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator.cancel(EurekaHttpClientDecorator.java:71) ~[eureka-client-2.0.6.jar:2.0.6]
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator$2.execute(EurekaHttpClientDecorator.java:74) ~[eureka-client-2.0.6.jar:2.0.6]
+	at com.netflix.discovery.shared.transport.decorator.SessionedEurekaHttpClient.execute(SessionedEurekaHttpClient.java:76) ~[eureka-client-2.0.6.jar:2.0.6]
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator.cancel(EurekaHttpClientDecorator.java:71) ~[eureka-client-2.0.6.jar:2.0.6]
+	at com.netflix.discovery.DiscoveryClient.unregister(DiscoveryClient.java:934) ~[eureka-client-2.0.6.jar:2.0.6]
+	at com.netflix.discovery.DiscoveryClient.shutdown(DiscoveryClient.java:915) ~[eureka-client-2.0.6.jar:2.0.6]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565) ~[na:na]
+	at org.springframework.beans.factory.annotation.InitDestroyAnnotationBeanPostProcessor$LifecycleMethod.invoke(InitDestroyAnnotationBeanPostProcessor.java:453) ~[spring-beans-7.1.0.jar:7.1.0]
+	at org.springframework.beans.factory.annotation.InitDestroyAnnotationBeanPostProcessor$LifecycleMetadata.invokeDestroyMethods(InitDestroyAnnotationBeanPostProcessor.java:411) ~[spring-beans-7.1.0.jar:7.1.0]
+	at org.springframework.beans.factory.annotation.InitDestroyAnnotationBeanPostProcessor.postProcessBeforeDestruction(InitDestroyAnnotationBeanPostProcessor.java:237) ~[spring-beans-7.1.0.jar:7.1.0]
+	at org.springframework.beans.factory.support.DisposableBeanAdapter.destroy(DisposableBeanAdapter.java:200) ~[spring-beans-7.1.0.jar:7.1.0]
+	at org.springframework.beans.factory.support.DisposableBeanAdapter.run(DisposableBeanAdapter.java:193) ~[spring-beans-7.1.0.jar:7.1.0]
+	at org.springframework.cloud.context.scope.GenericScope$BeanLifecycleWrapper.destroy(GenericScope.java:395) ~[spring-cloud-context-5.1.0.jar:5.1.0]
+	at org.springframework.cloud.context.scope.GenericScope.destroy(GenericScope.java:134) ~[spring-cloud-context-5.1.0.jar:5.1.0]
+	at org.springframework.beans.factory.support.DisposableBeanAdapter.destroy(DisposableBeanAdapter.java:209) ~[spring-beans-7.1.0.jar:7.1.0]
+	at org.springframework.beans.factory.support.DefaultSingletonBeanRegistry.destroyBean(DefaultSingletonBeanRegistry.java:795) ~[spring-beans-7.1.0.jar:7.1.0]
+	at org.springframework.beans.factory.support.DefaultSingletonBeanRegistry.destroySingleton(DefaultSingletonBeanRegistry.java:745) ~[spring-beans-7.1.0.jar:7.1.0]
+	at org.springframework.beans.factory.support.DefaultListableBeanFactory.destroySingleton(DefaultListableBeanFactory.java:1506) ~[spring-beans-7.1.0.jar:7.1.0]
+	at org.springframework.beans.factory.support.DefaultSingletonBeanRegistry.destroySingletons(DefaultSingletonBeanRegistry.java:704) ~[spring-beans-7.1.0.jar:7.1.0]
+	at org.springframework.beans.factory.support.DefaultListableBeanFactory.destroySingletons(DefaultListableBeanFactory.java:1499) ~[spring-beans-7.1.0.jar:7.1.0]
+	at org.springframework.context.support.AbstractApplicationContext.destroyBeans(AbstractApplicationContext.java:1247) ~[spring-context-7.1.0.jar:7.1.0]
+	at org.springframework.context.support.AbstractApplicationContext.doClose(AbstractApplicationContext.java:1208) ~[spring-context-7.1.0.jar:7.1.0]
+	at org.springframework.boot.web.server.servlet.context.ServletWebServerApplicationContext.doClose(ServletWebServerApplicationContext.java:164) ~[spring-boot-web-server-4.2.0.jar:4.2.0]
+	at org.springframework.context.support.AbstractApplicationContext.close(AbstractApplicationContext.java:1154) ~[spring-context-7.1.0.jar:7.1.0]
+	at org.springframework.boot.SpringApplicationShutdownHook.closeAndWait(SpringApplicationShutdownHook.java:135) ~[spring-boot-4.2.0.jar:4.2.0]
+	at java.base/java.lang.Iterable.forEach(Iterable.java:75) ~[na:na]
+	at org.springframework.boot.SpringApplicationShutdownHook.run(SpringApplicationShutdownHook.java:104) ~[spring-boot-4.2.0.jar:4.2.0]
+	at java.base/java.lang.Thread.run(Thread.java:1474) ~[na:na]
+Caused by: java.net.ConnectException: Connection refused (connect failed)
+	at java.base/sun.nio.ch.Net.pollConnect(Native Method) ~[na:na]
+	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:639) ~[na:na]
+	at java.base/sun.nio.ch.NioSocketImpl.timedFinishConnect(NioSocketImpl.java:543) ~[na:na]
+	at java.base/sun.nio.ch.NioSocketImpl.connect(NioSocketImpl.java:594) ~[na:na]
+	at java.base/java.net.Socket.connect(Socket.java:659) ~[na:na]
+	at java.base/sun.net.NetworkClient.doConnect(NetworkClient.java:161) ~[na:na]
+	at java.base/sun.net.www.http.HttpClient.openServer(HttpClient.java:524) ~[na:na]
+	at java.base/sun.net.www.http.HttpClient.openServer(HttpClient.java:612) ~[na:na]
+	at java.base/sun.net.www.http.HttpClient.<init>(HttpClient.java:284) ~[na:na]
+	at java.base/sun.net.www.http.HttpClient.New(HttpClient.java:388) ~[na:na]
+	at java.base/sun.net.www.http.HttpClient.New(HttpClient.java:401) ~[na:na]
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.getNewHttpClient(HttpURLConnection.java:1033) ~[na:na]
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.plainConnect0(HttpURLConnection.java:966) ~[na:na]
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.plainConnect(HttpURLConnection.java:902) ~[na:na]
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.connect(HttpURLConnection.java:875) ~[na:na]
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.getInputStream0(HttpURLConnection.java:1379) ~[na:na]
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.getInputStream(HttpURLConnection.java:1305) ~[na:na]
+	at java.base/java.net.HttpURLConnection.getResponseCode(HttpURLConnection.java:493) ~[na:na]
+	at org.glassfish.jersey.client.internal.HttpUrlConnector._apply(HttpUrlConnector.java:464) ~[jersey-client-4.0.3.jar:na]
+	at org.glassfish.jersey.client.internal.HttpUrlConnector.apply(HttpUrlConnector.java:276) ~[jersey-client-4.0.3.jar:na]
+	... 51 common frames omitted
+
+2026-12-04T15:43:10.172+01:00  WARN 150219 --- [eureka-server] [ionShutdownHook] c.n.d.s.t.d.RetryableEurekaHttpClient    : Request execution failed with message: java.net.ConnectException: Connection refused (connect failed)
+2026-12-04T15:43:10.172+01:00 ERROR 150219 --- [eureka-server] [ionShutdownHook] com.netflix.discovery.DiscoveryClient    : DiscoveryClient_EUREKA-SERVER/192.168.1.20:eureka-server:8762 - de-registration failedCannot execute request on any known server
+
+com.netflix.discovery.shared.transport.TransportException: Cannot execute request on any known server
+	at com.netflix.discovery.shared.transport.decorator.RetryableEurekaHttpClient.execute(RetryableEurekaHttpClient.java:112) ~[eureka-client-2.0.6.jar:2.0.6]
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator.cancel(EurekaHttpClientDecorator.java:71) ~[eureka-client-2.0.6.jar:2.0.6]
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator$2.execute(EurekaHttpClientDecorator.java:74) ~[eureka-client-2.0.6.jar:2.0.6]
+	at com.netflix.discovery.shared.transport.decorator.SessionedEurekaHttpClient.execute(SessionedEurekaHttpClient.java:76) ~[eureka-client-2.0.6.jar:2.0.6]
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator.cancel(EurekaHttpClientDecorator.java:71) ~[eureka-client-2.0.6.jar:2.0.6]
+	at com.netflix.discovery.DiscoveryClient.unregister(DiscoveryClient.java:934) ~[eureka-client-2.0.6.jar:2.0.6]
+	at com.netflix.discovery.DiscoveryClient.shutdown(DiscoveryClient.java:915) ~[eureka-client-2.0.6.jar:2.0.6]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565) ~[na:na]
+	at org.springframework.beans.factory.annotation.InitDestroyAnnotationBeanPostProcessor$LifecycleMethod.invoke(InitDestroyAnnotationBeanPostProcessor.java:453) ~[spring-beans-7.1.0.jar:7.1.0]
+	at org.springframework.beans.factory.annotation.InitDestroyAnnotationBeanPostProcessor$LifecycleMetadata.invokeDestroyMethods(InitDestroyAnnotationBeanPostProcessor.java:411) ~[spring-beans-7.1.0.jar:7.1.0]
+	at org.springframework.beans.factory.annotation.InitDestroyAnnotationBeanPostProcessor.postProcessBeforeDestruction(InitDestroyAnnotationBeanPostProcessor.java:237) ~[spring-beans-7.1.0.jar:7.1.0]
+	at org.springframework.beans.factory.support.DisposableBeanAdapter.destroy(DisposableBeanAdapter.java:200) ~[spring-beans-7.1.0.jar:7.1.0]
+	at org.springframework.beans.factory.support.DisposableBeanAdapter.run(DisposableBeanAdapter.java:193) ~[spring-beans-7.1.0.jar:7.1.0]
+	at org.springframework.cloud.context.scope.GenericScope$BeanLifecycleWrapper.destroy(GenericScope.java:395) ~[spring-cloud-context-5.1.0.jar:5.1.0]
+	at org.springframework.cloud.context.scope.GenericScope.destroy(GenericScope.java:134) ~[spring-cloud-context-5.1.0.jar:5.1.0]
+	at org.springframework.beans.factory.support.DisposableBeanAdapter.destroy(DisposableBeanAdapter.java:209) ~[spring-beans-7.1.0.jar:7.1.0]
+	at org.springframework.beans.factory.support.DefaultSingletonBeanRegistry.destroyBean(DefaultSingletonBeanRegistry.java:795) ~[spring-beans-7.1.0.jar:7.1.0]
+	at org.springframework.beans.factory.support.DefaultSingletonBeanRegistry.destroySingleton(DefaultSingletonBeanRegistry.java:745) ~[spring-beans-7.1.0.jar:7.1.0]
+	at org.springframework.beans.factory.support.DefaultListableBeanFactory.destroySingleton(DefaultListableBeanFactory.java:1506) ~[spring-beans-7.1.0.jar:7.1.0]
+	at org.springframework.beans.factory.support.DefaultSingletonBeanRegistry.destroySingletons(DefaultSingletonBeanRegistry.java:704) ~[spring-beans-7.1.0.jar:7.1.0]
+	at org.springframework.beans.factory.support.DefaultListableBeanFactory.destroySingletons(DefaultListableBeanFactory.java:1499) ~[spring-beans-7.1.0.jar:7.1.0]
+	at org.springframework.context.support.AbstractApplicationContext.destroyBeans(AbstractApplicationContext.java:1247) ~[spring-context-7.1.0.jar:7.1.0]
+	at org.springframework.context.support.AbstractApplicationContext.doClose(AbstractApplicationContext.java:1208) ~[spring-context-7.1.0.jar:7.1.0]
+	at org.springframework.boot.web.server.servlet.context.ServletWebServerApplicationContext.doClose(ServletWebServerApplicationContext.java:164) ~[spring-boot-web-server-4.2.0.jar:4.2.0]
+	at org.springframework.context.support.AbstractApplicationContext.close(AbstractApplicationContext.java:1154) ~[spring-context-7.1.0.jar:7.1.0]
+	at org.springframework.boot.SpringApplicationShutdownHook.closeAndWait(SpringApplicationShutdownHook.java:135) ~[spring-boot-4.2.0.jar:4.2.0]
+	at java.base/java.lang.Iterable.forEach(Iterable.java:75) ~[na:na]
+	at org.springframework.boot.SpringApplicationShutdownHook.run(SpringApplicationShutdownHook.java:104) ~[spring-boot-4.2.0.jar:4.2.0]
+	at java.base/java.lang.Thread.run(Thread.java:1474) ~[na:na]
+
+2026-12-04T15:43:10.173+01:00  INFO 150219 --- [eureka-server] [ionShutdownHook] com.netflix.discovery.DiscoveryClient    : Completed shut down of DiscoveryClient

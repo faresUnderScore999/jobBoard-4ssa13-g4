@@ -3,12 +3,15 @@
 # start-backend.sh
 #
 # Starts the Job Board backend stack:
-#   1. Frees TCP ports 8761 and 8762 (kills any process listening on them).
-#   2. Starts Eureka Peer 1  (profile peer1, port 8761)
-#   3. Starts Eureka Peer 2  (profile peer2, port 8762)
-#   4. Waits until both Eureka ports are LISTEN.
-#   5. Starts game-server (game-service), event-server, consultation-server.
-#   6. Reports success/failure for every component and exits non-zero if
+#   1. Builds every service with ./mvnw clean package -DskipTests so the
+#      running code is always up to date with the source.
+#   2. Frees TCP ports 8761 and 8762 (kills any process listening on them).
+#   3. Starts Eureka Peer 1  (profile peer1, port 8761)
+#   4. Starts Eureka Peer 2  (profile peer2, port 8762)
+#   5. Waits until both Eureka ports are LISTEN.
+#   6. Starts gateway, then microservices (game-server, event-server,
+#      consultation-server, cours-service, communication-server).
+#   7. Reports success/failure for every component and exits non-zero if
 #      anything failed.
 #
 # Prerequisites on this host (verified): java 25, ./mvnw in each service dir,
@@ -56,6 +59,7 @@ mkdir -p "${LOG_DIR}"
 # ---------------------------------------------------------------------------
 FAILURES=0
 declare -a STATUS_LINES=()
+declare -A BUILT_DIRS=()
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -133,6 +137,45 @@ record() {
   if [[ "$status" == "FAIL" ]]; then
     FAILURES=$((FAILURES + 1))
   fi
+}
+
+# Build one service with Maven so the running code matches the source.
+# Skips (warns) if the dir has no mvnw/pom.xml. Returns 1 on build failure.
+build_service() {
+  local name="$1" dir="$2"
+  local logfile="${LOG_DIR}/${name}-build.log"
+
+  # Build each unique directory only once (e.g. eureka-server is launched twice).
+  if [[ -n "${BUILT_DIRS[$dir]:-}" ]]; then
+    log "=== ${name}: ${dir} already built, skipping ==="
+    return 0
+  fi
+
+  if [[ ! -x "${dir}/mvnw" || ! -f "${dir}/pom.xml" ]]; then
+    log "WARN: ${name} (${dir}) has no mvnw/pom.xml — skipping build."
+    BUILT_DIRS[$dir]=1
+    return 0
+  fi
+
+  log "=== Building ${name} ==="
+  log "  dir : ${dir}"
+  log "  log : ${logfile}"
+
+  (
+    cd "${dir}" || exit 1
+    ./mvnw -q clean package -DskipTests >"${logfile}" 2>&1
+  )
+  local rc=$?
+
+  if [[ $rc -ne 0 ]]; then
+    log "FAIL: ${name} build exited with code ${rc}."
+    tail -n 30 "${logfile}" 2>/dev/null | sed 's/^/    /'
+    return 1
+  fi
+
+  BUILT_DIRS[$dir]=1
+  log "OK  : ${name} built successfully."
+  return 0
 }
 
 # Start one service detached with nohup. Returns 0 if launched & alive.
@@ -259,6 +302,17 @@ main() {
   log "Step 1: ensuring ports ${ALL_PORTS[*]} are free…"
   for port in "${ALL_PORTS[@]}"; do
     free_port "$port" || log "warning: could not fully free port ${port}"
+  done
+
+  # 1.5. Build every service so running code is up to date with source.
+  log "Step 1.5: building all services…"
+  local entry name _dir _args _port
+  for entry in "${SERVICES[@]}"; do
+    IFS='|' read -r name _dir _args _port <<< "$entry"
+    if ! build_service "$name" "$_dir"; then
+      log "ABORT: build failed for ${name} (${_dir}). Not starting any services."
+      exit 1
+    fi
   done
 
   # 2. Start Eureka peers

@@ -26,11 +26,14 @@ set -uo pipefail
 # ---------------------------------------------------------------------------
 # Configuration
 # ---------------------------------------------------------------------------
-ROOT_DIR="/home/yamaha/Desktop/jobBoard-4ssa13-g4"
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/.."
 BACKEND_DIR="${ROOT_DIR}/Backend"
 LOG_DIR="${BACKEND_DIR}/logs"
 
 EUREKA_PORTS=(8761 8762)
+GATEWAY_PORT=8085
+COMMUNICATION_PORT=8087
+ALL_PORTS=("${EUREKA_PORTS[@]}" "$GATEWAY_PORT" "$COMMUNICATION_PORT")
 EUREKA_WAIT_TIMEOUT=120   # seconds, waiting for Eureka ports to open
 HEALTH_WAIT=15            # seconds, waiting after microservice start
 
@@ -38,9 +41,12 @@ HEALTH_WAIT=15            # seconds, waiting after microservice start
 declare -a SERVICES=(
   "eureka-peer1|${BACKEND_DIR}/eureka-server|-Dspring-boot.run.profiles=peer1|8761"
   "eureka-peer2|${BACKEND_DIR}/eureka-server|-Dspring-boot.run.profiles=peer2|8762"
-  "game-server |${BACKEND_DIR}/game-service   ||"
-  "event-server|${BACKEND_DIR}/event-server   ||"
+  "game-server|${BACKEND_DIR}/game-service||"
+  "event-server|${BACKEND_DIR}/event-server||"
   "consultation-server|${BACKEND_DIR}/consultation-service||"
+  "cours-service|${BACKEND_DIR}/cours-service||"
+  "gateway|${BACKEND_DIR}/gateway||8085"
+  "communication-server|${BACKEND_DIR}/communication-service||8087"
 )
 
 mkdir -p "${LOG_DIR}"
@@ -172,6 +178,53 @@ start_service() {
   record "${name}" "OK" "pid=${pid}"
   return 0
 }
+
+# ---------------------------------------------------------------------------
+# Kill any servers (eureka/game/event/consultation/gateway/communication)
+# that were started by a previous run of this script, plus any orphaned
+# Java/Maven processes still bound to our service ports.
+# ---------------------------------------------------------------------------
+kill_existing_servers() {
+  log "=== Killing any servers left running from a previous run ==="
+
+  # 1) Gracefully stop processes we started (tracked via pid files).
+  local pf pid killed_any=0
+  for pf in "${LOG_DIR}"/*.pid; do
+    [[ -f "$pf" ]] || continue
+    pid=$(cat "$pf" 2>/dev/null)
+    [[ -z "$pid" ]] && continue
+    if proc_alive "$pid"; then
+      log "stopping PID ${pid} (from ${pf})"
+      kill "$pid" >/dev/null 2>&1 || true
+      killed_any=1
+    fi
+    rm -f "$pf"
+  done
+
+  # Give graceful stops a moment to exit.
+  if [[ $killed_any -eq 1 ]]; then
+    sleep 3
+  fi
+
+  # 2) Force-kill any remaining orphaned maven/spring-boot processes.
+  local pids
+  pids=$(pgrep -f 'spring-boot:run' 2>/dev/null | tr -s '\n' ' ' || true)
+  if [[ -n "$pids" ]]; then
+    log "force-killing leftover maven/spring-boot PIDs: ${pids}"
+    printf '%s\n' "$pids" | xargs -r kill -9 >/dev/null 2>&1 || true
+    sleep 2
+  fi
+
+  # 3) Report whether our ports are free after cleanup.
+  local port
+  for port in "${ALL_PORTS[@]}"; do
+    if port_is_free "$port"; then
+      log "[port ${port}] is free."
+    else
+      log "[port ${port}] WARNING: still in use after cleanup."
+    fi
+  done
+}
 # ---------------------------------------------------------------------------
 # Cleanup on interrupt / termination (kill everything we started)
 # ---------------------------------------------------------------------------
@@ -198,9 +251,13 @@ main() {
   log "Root dir : ${ROOT_DIR}"
   log "Log dir  : ${LOG_DIR}"
 
-  # 1. Free Eureka ports
-  log "Step 1: ensuring Eureka ports 8761/8762 are free…"
-  for port in "${EUREKA_PORTS[@]}"; do
+  # 0. Kill any servers left running from a previous run (eureka/game/event/consultation/gateway/communication).
+  log "Step 0: killing any servers left running from a previous run…"
+  kill_existing_servers
+
+  # 1. Free ports (Eureka + gateway)
+  log "Step 1: ensuring ports ${ALL_PORTS[*]} are free…"
+  for port in "${ALL_PORTS[@]}"; do
     free_port "$port" || log "warning: could not fully free port ${port}"
   done
 
@@ -209,11 +266,17 @@ main() {
   start_service "eureka-peer1" "${BACKEND_DIR}/eureka-server" "-Dspring-boot.run.profiles=peer1" "8761"
   start_service "eureka-peer2" "${BACKEND_DIR}/eureka-server" "-Dspring-boot.run.profiles=peer2" "8762"
 
-  # 3. Start microservices (random ports via server.port=0)
-  log "Step 3: starting game-server, event-server, consultation-server…"
+  # 3. Start gateway (depends on Eureka; fixed port 8085)
+  log "Step 3: starting gateway (port ${GATEWAY_PORT})…"
+  start_service "gateway" "${BACKEND_DIR}/gateway" "" "8085"
+
+  # 4. Start microservices (random ports via server.port=0)
+  log "Step 4: starting game-server, event-server, consultation-server, cours-service, communication-server…"
   start_service "game-server"     "${BACKEND_DIR}/game-service"     "" ""
   start_service "event-server"    "${BACKEND_DIR}/event-server"     "" ""
   start_service "consultation-server" "${BACKEND_DIR}/consultation-service" "" ""
+  start_service "cours-service"   "${BACKEND_DIR}/cours-service"    "" ""
+  start_service "communication-server" "${BACKEND_DIR}/communication-service" "" "8087"
 
   # 4. Health check: confirm all JVMs are still alive
   log "Step 4: health check (waiting ${HEALTH_WAIT}s for services to settle)…"

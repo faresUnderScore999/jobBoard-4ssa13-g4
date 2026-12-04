@@ -1,6 +1,7 @@
 package com.example.gateway;
 
 import java.net.URI;
+import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -37,19 +38,23 @@ public class LoadBalancerLoggingFilter {
     @Bean
     public GlobalFilter coursRouteAttemptLoggingFilter(
             DiscoveryClient discoveryClient,
-            CoursServiceInstanceSelector instanceSelector) {
-        return new CoursRouteAttemptLoggingFilter(discoveryClient, instanceSelector);
+            CoursServiceInstanceSelector coursInstanceSelector,
+            GameServiceLeastConnectionsSelector gameInstanceSelector) {
+        return new ServiceRouteSelectionFilter(discoveryClient, coursInstanceSelector, gameInstanceSelector);
     }
 
-    private static class CoursRouteAttemptLoggingFilter implements GlobalFilter, Ordered {
+    private static class ServiceRouteSelectionFilter implements GlobalFilter, Ordered {
         private final DiscoveryClient discoveryClient;
-        private final CoursServiceInstanceSelector instanceSelector;
+        private final CoursServiceInstanceSelector coursInstanceSelector;
+        private final GameServiceLeastConnectionsSelector gameInstanceSelector;
 
-        private CoursRouteAttemptLoggingFilter(
+        private ServiceRouteSelectionFilter(
                 DiscoveryClient discoveryClient,
-                CoursServiceInstanceSelector instanceSelector) {
+                CoursServiceInstanceSelector coursInstanceSelector,
+                GameServiceLeastConnectionsSelector gameInstanceSelector) {
             this.discoveryClient = discoveryClient;
-            this.instanceSelector = instanceSelector;
+            this.coursInstanceSelector = coursInstanceSelector;
+            this.gameInstanceSelector = gameInstanceSelector;
         }
 
         @Override
@@ -60,27 +65,53 @@ public class LoadBalancerLoggingFilter {
         @Override
         public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
             Route route = exchange.getAttribute(ServerWebExchangeUtils.GATEWAY_ROUTE_ATTR);
-            if (route != null && "COURS-SERVICE".equals(route.getId())) {
-                var instances = discoveryClient.getInstances("cours-service");
+            if (route != null && ("COURS-SERVICE".equals(route.getId())
+                    || "GAME-SERVICE".equals(route.getId()))) {
+                boolean gameService = "GAME-SERVICE".equals(route.getId());
+                String serviceId = gameService ? "game-service" : "cours-service";
+                var instances = discoveryClient.getInstances(serviceId);
                 if (instances.isEmpty()) {
-                    log.warn("[LOAD BALANCER] No cours-service instances in Gateway's Eureka registry; registered services: {}",
-                            discoveryClient.getServices());
+                    log.warn("[LOAD BALANCER] No {} instances in Gateway's Eureka registry; registered services: {}",
+                            serviceId, discoveryClient.getServices());
                     exchange.getResponse().setStatusCode(HttpStatus.SERVICE_UNAVAILABLE);
                     return exchange.getResponse().setComplete();
                 }
 
-                ServiceInstance selected = instanceSelector.select(instances);
+                if (gameService) {
+                    return routeToGameInstance(exchange, chain, instances);
+                }
+
+                ServiceInstance selected = coursInstanceSelector.select(instances);
                 URI backendUri = UriComponentsBuilder.fromUri(selected.getUri())
                         .replacePath(exchange.getRequest().getURI().getRawPath())
                         .replaceQuery(exchange.getRequest().getURI().getRawQuery())
                         .build(true)
                         .toUri();
                 exchange.getAttributes().put(ServerWebExchangeUtils.GATEWAY_REQUEST_URL_ATTR, backendUri);
-                log.info("[LOAD BALANCER] Selected cours-service instance {}:{} from {} Eureka instance(s)",
-                        selected.getHost(), selected.getPort(), instances.size());
+                log.info("[LOAD BALANCER] Selected {} instance {}:{} from {} Eureka instance(s)",
+                        serviceId, selected.getHost(), selected.getPort(), instances.size());
                 return chain.filter(exchange);
             }
             return chain.filter(exchange);
+        }
+
+        private Mono<Void> routeToGameInstance(
+                ServerWebExchange exchange,
+                GatewayFilterChain chain,
+                List<ServiceInstance> instances) {
+            String clientKey = exchange.getRequest().getRemoteAddress() == null
+                    ? ""
+                    : exchange.getRequest().getRemoteAddress().getHostString();
+            ServiceInstance selected = gameInstanceSelector.selectAndAcquire(instances, clientKey);
+            URI backendUri = UriComponentsBuilder.fromUri(selected.getUri())
+                    .replacePath(exchange.getRequest().getURI().getRawPath())
+                    .replaceQuery(exchange.getRequest().getURI().getRawQuery())
+                    .build(true)
+                    .toUri();
+            exchange.getAttributes().put(ServerWebExchangeUtils.GATEWAY_REQUEST_URL_ATTR, backendUri);
+            log.info("[LOAD BALANCER] Selected game-service instance {}:{} from {} Eureka instance(s)",
+                    selected.getHost(), selected.getPort(), instances.size());
+            return chain.filter(exchange).doFinally(signal -> gameInstanceSelector.release(backendUri));
         }
     }
 

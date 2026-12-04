@@ -1,5 +1,5 @@
 [INFO] Scanning for projects...
-[INFO] Loaded 24636 auto-discovered prefixes for remote repository central (prefixes-central.txt)
+[INFO] Loaded 24746 auto-discovered prefixes for remote repository central (prefixes-central.txt)
 [INFO] 
 [INFO] ----------------------< com.example:game-service >----------------------
 [INFO] Building game-service 0.0.1-SNAPSHOT
@@ -36,42 +36,65 @@
 
  :: Spring Boot ::                (v4.2.0)
 
-2026-11-26T00:54:42.327+01:00  INFO 2304516 --- [game-service] [           main] c.e.game_service.GameServiceApplication  : Starting GameServiceApplication using Java 25.0.4.1 with PID 2304516 (/home/yamaha/Desktop/jobBoard-4ssa13-g4/Backend/game-service/target/classes started by yamaha in /home/yamaha/Desktop/jobBoard-4ssa13-g4/Backend/game-service)
-2026-11-26T00:54:42.330+01:00  INFO 2304516 --- [game-service] [           main] c.e.game_service.GameServiceApplication  : No active profile set, falling back to 1 default profile: "default"
-2026-11-26T00:54:43.226+01:00  INFO 2304516 --- [game-service] [           main] o.s.cloud.context.scope.GenericScope     : BeanFactory id=06498499-a418-3b40-bd1a-ae0f7124f7e1
-2026-11-26T00:54:43.561+01:00  INFO 2304516 --- [game-service] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 0 (http)
-2026-11-26T00:54:43.577+01:00  INFO 2304516 --- [game-service] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
-2026-11-26T00:54:43.577+01:00  INFO 2304516 --- [game-service] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]
-2026-11-26T00:54:43.628+01:00  INFO 2304516 --- [game-service] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 1240 ms
-2026-11-26T00:54:44.853+01:00  INFO 2304516 --- [game-service] [           main] DiscoveryClientOptionalArgsConfiguration : Eureka HTTP Client uses RestClient.
-2026-11-26T00:54:44.903+01:00  WARN 2304516 --- [game-service] [           main] iguration$LoadBalancerCaffeineWarnLogger : Spring Cloud LoadBalancer is currently working with the default cache. While this cache implementation is useful for development and tests, it's recommended to use Caffeine cache in production.You can switch to using Caffeine cache, by adding it and org.springframework.cache.caffeine.CaffeineCacheManager to the classpath.
-2026-11-26T00:54:44.915+01:00  INFO 2304516 --- [game-service] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 2 endpoints beneath base path '/actuator'
-2026-11-26T00:54:44.991+01:00  INFO 2304516 --- [game-service] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 45069 (http) with context path '/'
-2026-11-26T00:54:44.992+01:00  INFO 2304516 --- [game-service] [           main] .s.c.n.e.s.EurekaAutoServiceRegistration : Updating port to 45069
-2026-11-26T00:54:44.998+01:00  INFO 2304516 --- [game-service] [           main] o.s.c.n.eureka.InstanceInfoFactory       : Setting initial instance status as: STARTING
-2026-11-26T00:54:45.024+01:00  INFO 2304516 --- [game-service] [           main] com.netflix.discovery.DiscoveryClient    : Initializing Eureka in region us-east-1
-2026-11-26T00:54:45.028+01:00  INFO 2304516 --- [game-service] [           main] c.n.d.s.r.aws.ConfigClusterResolver      : Resolving eureka endpoints via configuration
-2026-11-26T00:54:45.040+01:00  INFO 2304516 --- [game-service] [           main] com.netflix.discovery.DiscoveryClient    : Disable delta property : false
-2026-11-26T00:54:45.041+01:00  INFO 2304516 --- [game-service] [           main] com.netflix.discovery.DiscoveryClient    : Single vip registry refresh property : null
-2026-11-26T00:54:45.041+01:00  INFO 2304516 --- [game-service] [           main] com.netflix.discovery.DiscoveryClient    : Force full registry fetch : false
-2026-11-26T00:54:45.042+01:00  INFO 2304516 --- [game-service] [           main] com.netflix.discovery.DiscoveryClient    : Application is null : false
-2026-11-26T00:54:45.042+01:00  INFO 2304516 --- [game-service] [           main] com.netflix.discovery.DiscoveryClient    : Registered Applications size is zero : true
-2026-11-26T00:54:45.042+01:00  INFO 2304516 --- [game-service] [           main] com.netflix.discovery.DiscoveryClient    : Application version is -1: true
-2026-11-26T00:54:45.042+01:00  INFO 2304516 --- [game-service] [           main] com.netflix.discovery.DiscoveryClient    : Getting all instance registry info from the eureka server
-2026-11-26T00:54:45.546+01:00  INFO 2304516 --- [game-service] [           main] com.netflix.discovery.DiscoveryClient    : The response status is 200
-2026-11-26T00:54:45.548+01:00  INFO 2304516 --- [game-service] [           main] com.netflix.discovery.DiscoveryClient    : Starting heartbeat executor: renew interval is: 30
-2026-11-26T00:54:45.553+01:00  INFO 2304516 --- [game-service] [           main] c.n.discovery.InstanceInfoReplicator     : InstanceInfoReplicator onDemand update allowed rate per min is 4
-2026-11-26T00:54:45.556+01:00  INFO 2304516 --- [game-service] [           main] com.netflix.discovery.DiscoveryClient    : Discovery Client initialized at timestamp 1795650885555 with initial instances count: 0
-2026-11-26T00:54:45.561+01:00  INFO 2304516 --- [game-service] [           main] o.s.c.n.e.s.EurekaServiceRegistry        : Registering application GAME-SERVICE with eureka with status UP
-2026-11-26T00:54:45.562+01:00  INFO 2304516 --- [game-service] [           main] com.netflix.discovery.DiscoveryClient    : Saw local status change event StatusChangeEvent [timestamp=1795650885562, current=UP, previous=STARTING]
-2026-11-26T00:54:45.566+01:00  INFO 2304516 --- [game-service] [foReplicator-%d] com.netflix.discovery.DiscoveryClient    : DiscoveryClient_GAME-SERVICE/10.196.74.202:game-service:0: registering service...
-2026-11-26T00:54:45.588+01:00  INFO 2304516 --- [game-service] [           main] c.e.game_service.GameServiceApplication  : Started GameServiceApplication in 3.664 seconds (process running for 4.15)
-2026-11-26T00:54:45.638+01:00  INFO 2304516 --- [game-service] [foReplicator-%d] com.netflix.discovery.DiscoveryClient    : DiscoveryClient_GAME-SERVICE/10.196.74.202:game-service:0 - registration status: 204
-2026-11-26T00:55:15.548+01:00  INFO 2304516 --- [game-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Disable delta property : false
-2026-11-26T00:55:15.549+01:00  INFO 2304516 --- [game-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Single vip registry refresh property : null
-2026-11-26T00:55:15.549+01:00  INFO 2304516 --- [game-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Force full registry fetch : false
-2026-11-26T00:55:15.549+01:00  INFO 2304516 --- [game-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Application is null : false
-2026-11-26T00:55:15.549+01:00  INFO 2304516 --- [game-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Registered Applications size is zero : true
-2026-11-26T00:55:15.549+01:00  INFO 2304516 --- [game-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Application version is -1: false
-2026-11-26T00:55:15.549+01:00  INFO 2304516 --- [game-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Getting all instance registry info from the eureka server
-2026-11-26T00:55:15.570+01:00  INFO 2304516 --- [game-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : The response status is 200
+2026-12-04T13:09:52.049+01:00  INFO 326653 --- [game-service] [           main] c.e.game_service.GameServiceApplication  : Starting GameServiceApplication using Java 25.0.4.1 with PID 326653 (/home/yamaha/Desktop/jobBoard-4ssa13-g4/Backend/game-service/target/classes started by yamaha in /home/yamaha/Desktop/jobBoard-4ssa13-g4/Backend/game-service)
+2026-12-04T13:09:52.052+01:00  INFO 326653 --- [game-service] [           main] c.e.game_service.GameServiceApplication  : No active profile set, falling back to 1 default profile: "default"
+2026-12-04T13:09:52.915+01:00  INFO 326653 --- [game-service] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-04T13:09:53.071+01:00  INFO 326653 --- [game-service] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 147 ms. Found 4 JPA repository interfaces.
+2026-12-04T13:09:53.405+01:00  INFO 326653 --- [game-service] [           main] o.s.cloud.context.scope.GenericScope     : BeanFactory id=3b47eba0-3889-306e-b753-28f6cb4701f2
+2026-12-04T13:09:53.882+01:00  INFO 326653 --- [game-service] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 0 (http)
+2026-12-04T13:09:53.898+01:00  INFO 326653 --- [game-service] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-04T13:09:53.898+01:00  INFO 326653 --- [game-service] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-12-04T13:09:53.953+01:00  INFO 326653 --- [game-service] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 1856 ms
+2026-12-04T13:09:54.461+01:00  INFO 326653 --- [game-service] [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-04T13:09:54.529+01:00  INFO 326653 --- [game-service] [           main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.4.15.Final
+2026-12-04T13:09:55.107+01:00  INFO 326653 --- [game-service] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-04T13:09:55.165+01:00  INFO 326653 --- [game-service] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-04T13:09:56.162+01:00  INFO 326653 --- [game-service] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@67ceaa9
+2026-12-04T13:09:56.167+01:00  INFO 326653 --- [game-service] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-04T13:09:56.545+01:00  INFO 326653 --- [game-service] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://ep-proud-hat-bh5rum86-pooler.c-10.eu-central-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 18.7
+	Default catalog/schema: neondb/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-04T13:09:57.716+01:00  INFO 326653 --- [game-service] [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-04T13:09:57.968+01:00  INFO 326653 --- [game-service] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-04T13:09:58.067+01:00  INFO 326653 --- [game-service] [           main] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-04T13:09:59.279+01:00  INFO 326653 --- [game-service] [           main] DiscoveryClientOptionalArgsConfiguration : Eureka HTTP Client uses RestClient.
+2026-12-04T13:09:59.354+01:00  WARN 326653 --- [game-service] [           main] iguration$LoadBalancerCaffeineWarnLogger : Spring Cloud LoadBalancer is currently working with the default cache. While this cache implementation is useful for development and tests, it's recommended to use Caffeine cache in production.You can switch to using Caffeine cache, by adding it and org.springframework.cache.caffeine.CaffeineCacheManager to the classpath.
+2026-12-04T13:09:59.368+01:00  INFO 326653 --- [game-service] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 2 endpoints beneath base path '/actuator'
+2026-12-04T13:09:59.496+01:00  INFO 326653 --- [game-service] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 33735 (http) with context path '/'
+2026-12-04T13:09:59.499+01:00  INFO 326653 --- [game-service] [           main] .s.c.n.e.s.EurekaAutoServiceRegistration : Updating port to 33735
+2026-12-04T13:09:59.506+01:00  INFO 326653 --- [game-service] [           main] o.s.c.n.eureka.InstanceInfoFactory       : Setting initial instance status as: STARTING
+2026-12-04T13:09:59.533+01:00  INFO 326653 --- [game-service] [           main] com.netflix.discovery.DiscoveryClient    : Initializing Eureka in region us-east-1
+2026-12-04T13:09:59.537+01:00  INFO 326653 --- [game-service] [           main] c.n.d.s.r.aws.ConfigClusterResolver      : Resolving eureka endpoints via configuration
+2026-12-04T13:09:59.547+01:00  INFO 326653 --- [game-service] [           main] com.netflix.discovery.DiscoveryClient    : Disable delta property : false
+2026-12-04T13:09:59.547+01:00  INFO 326653 --- [game-service] [           main] com.netflix.discovery.DiscoveryClient    : Single vip registry refresh property : null
+2026-12-04T13:09:59.547+01:00  INFO 326653 --- [game-service] [           main] com.netflix.discovery.DiscoveryClient    : Force full registry fetch : false
+2026-12-04T13:09:59.547+01:00  INFO 326653 --- [game-service] [           main] com.netflix.discovery.DiscoveryClient    : Application is null : false
+2026-12-04T13:09:59.547+01:00  INFO 326653 --- [game-service] [           main] com.netflix.discovery.DiscoveryClient    : Registered Applications size is zero : true
+2026-12-04T13:09:59.547+01:00  INFO 326653 --- [game-service] [           main] com.netflix.discovery.DiscoveryClient    : Application version is -1: true
+2026-12-04T13:09:59.547+01:00  INFO 326653 --- [game-service] [           main] com.netflix.discovery.DiscoveryClient    : Getting all instance registry info from the eureka server
+2026-12-04T13:10:00.013+01:00  INFO 326653 --- [game-service] [           main] com.netflix.discovery.DiscoveryClient    : The response status is 200
+2026-12-04T13:10:00.019+01:00  INFO 326653 --- [game-service] [           main] com.netflix.discovery.DiscoveryClient    : Starting heartbeat executor: renew interval is: 30
+2026-12-04T13:10:00.022+01:00  INFO 326653 --- [game-service] [           main] c.n.discovery.InstanceInfoReplicator     : InstanceInfoReplicator onDemand update allowed rate per min is 4
+2026-12-04T13:10:00.026+01:00  INFO 326653 --- [game-service] [           main] com.netflix.discovery.DiscoveryClient    : Discovery Client initialized at timestamp 1796386200024 with initial instances count: 0
+2026-12-04T13:10:00.031+01:00  INFO 326653 --- [game-service] [           main] o.s.c.n.e.s.EurekaServiceRegistry        : Registering application GAME-SERVICE with eureka with status UP
+2026-12-04T13:10:00.032+01:00  INFO 326653 --- [game-service] [           main] com.netflix.discovery.DiscoveryClient    : Saw local status change event StatusChangeEvent [timestamp=1796386200032, current=UP, previous=STARTING]
+2026-12-04T13:10:00.035+01:00  INFO 326653 --- [game-service] [foReplicator-%d] com.netflix.discovery.DiscoveryClient    : DiscoveryClient_GAME-SERVICE/192.168.1.20:game-service:0: registering service...
+2026-12-04T13:10:00.058+01:00  INFO 326653 --- [game-service] [           main] c.e.game_service.GameServiceApplication  : Started GameServiceApplication in 8.397 seconds (process running for 8.987)
+2026-12-04T13:10:00.138+01:00  INFO 326653 --- [game-service] [foReplicator-%d] com.netflix.discovery.DiscoveryClient    : DiscoveryClient_GAME-SERVICE/192.168.1.20:game-service:0 - registration status: 204
+2026-12-04T13:10:30.017+01:00  INFO 326653 --- [game-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Disable delta property : false
+2026-12-04T13:10:30.017+01:00  INFO 326653 --- [game-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Single vip registry refresh property : null
+2026-12-04T13:10:30.017+01:00  INFO 326653 --- [game-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Force full registry fetch : false
+2026-12-04T13:10:30.017+01:00  INFO 326653 --- [game-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Application is null : false
+2026-12-04T13:10:30.017+01:00  INFO 326653 --- [game-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Registered Applications size is zero : true
+2026-12-04T13:10:30.017+01:00  INFO 326653 --- [game-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Application version is -1: false
+2026-12-04T13:10:30.017+01:00  INFO 326653 --- [game-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Getting all instance registry info from the eureka server
+2026-12-04T13:10:30.037+01:00  INFO 326653 --- [game-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : The response status is 200

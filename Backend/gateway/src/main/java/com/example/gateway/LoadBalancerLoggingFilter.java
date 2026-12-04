@@ -14,7 +14,6 @@ import org.springframework.cloud.gateway.support.ServerWebExchangeUtils;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.Ordered;
-import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ServerWebExchange;
 import org.springframework.web.util.UriComponentsBuilder;
 import reactor.core.publisher.Mono;
@@ -73,8 +72,7 @@ public class LoadBalancerLoggingFilter {
                 if (instances.isEmpty()) {
                     log.warn("[LOAD BALANCER] No {} instances in Gateway's Eureka registry; registered services: {}",
                             serviceId, discoveryClient.getServices());
-                    exchange.getResponse().setStatusCode(HttpStatus.SERVICE_UNAVAILABLE);
-                    return exchange.getResponse().setComplete();
+                    return chain.filter(exchange);
                 }
 
                 if (gameService) {

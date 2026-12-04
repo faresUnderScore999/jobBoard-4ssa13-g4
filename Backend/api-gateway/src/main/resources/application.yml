@@ -1,0 +1,52 @@
+server:
+  port: 8090
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: resource-service
+              uri: lb://RESOURCE-SERVICE
+              predicates:
+                - Path=/api/resources/**,/api/categories/**,/api/tags/**
+
+            - id: consultation-service
+              uri: lb://CONSULTATION-SERVICE
+              predicates:
+                - Path=/api/consultations/**
+
+            - id: communication-service
+              uri: lb://COMMUNICATION-SERVICE
+              predicates:
+                - Path=/api/pictograms/**,/api/boards/**
+
+            - id: event-service
+              uri: lb://EVENT-SERVER
+              predicates:
+                - Path=/api/events/**,/api/event-types/**,/api/registrations/**
+
+            - id: game-service
+              uri: lb://GAME-SERVICE
+              predicates:
+                - Path=/api/games/**
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/,http://127.0.0.1:8762/eureka/
+  instance:
+    hostname: localhost
+    instance-id: ${spring.application.name}:${server.port}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,gateway
+  endpoint:
+    health:
+      show-details: always

@@ -61,7 +61,7 @@ public class AppointmentController {
     // UPDATE - PATCH /api/consultations/appointments/{id}/status -> confirmer / terminer / annuler
     @PatchMapping("/{id}/status")
     public Appointment changeStatus(@PathVariable UUID id, @RequestBody StatusRequest request) {
-        return appointmentService.changeStatus(id, request.status());
+        return appointmentService.changeStatus(id, request.status(), request.cancelReason());
     }
 
     // DELETE - DELETE /api/consultations/appointments/{id} -> supprimer (204 ou 404)

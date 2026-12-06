@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/pictograms")
+@RequestMapping("/communications/pictograms")
 @Tag(name = "Pictogrammes", description = "Gestion des pictogrammes de communication de l'enfant")
 public class PictogramController {
 

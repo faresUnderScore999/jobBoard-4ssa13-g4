@@ -235,6 +235,15 @@ le statut avance d'une étape à la fois.
 { "id": "...", "sentence": "Je veux boire", "priority": "NORMAL", "status": "SENT", "sentAt": "2026-12-09T10:15:00" }
 ```
 
+### Communication synchrone (OpenFeign, appel par nom Eureka)
+
+| Méthode | Endpoint | Services appelés | Logique métier |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/pictograms/import/{resourceId}?category=` | resource-service | Seule une ressource `IMAGE` devient un pictogramme ; niveau FACILE/MOYEN/DIFFICILE → 1/2/3 ; doublon refusé (409) |
+| `POST` | `/boards/{id}/adapt-to-mastery` | cours-service | Maîtrise moyenne des compétences < 40 % → niveau 1, < 70 % → 2, sinon 3 ; retire les pictogrammes trop complexes |
+| `GET` | `/children/{childId}/report` | consultation-service + game-service | Bilan pour le spécialiste : stats des demandes, prochain RDV, tendance des jeux, alertes (ex. demandes urgentes sans RDV prévu) ; tolère un service indisponible |
+| `GET` | `/children/{childId}/schedule?date=` | consultation-service + event-server | Emploi du temps visuel du jour (RDV + événements inscrits), trié par heure, chaque élément avec son pictogramme |
+
 ## 7. Resource Service
 **Base URL :** `/api/resources`
 

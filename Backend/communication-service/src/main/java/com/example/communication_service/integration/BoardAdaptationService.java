@@ -3,6 +3,8 @@ package com.example.communication_service.integration;
 import com.example.communication_service.client.CoursClient;
 import com.example.communication_service.client.RemoteDtos.CompetenceDto;
 import com.example.communication_service.exception.BusinessException;
+import com.example.communication_service.messaging.CommunicationEventPublisher;
+import com.example.communication_service.messaging.CommunicationEvents.BoardAdaptedEvent;
 import com.example.communication_service.model.Board;
 import com.example.communication_service.model.Pictogram;
 import com.example.communication_service.repository.BoardRepository;
@@ -29,13 +31,15 @@ public class BoardAdaptationService {
     private final BoardService boardService;
     private final BoardRepository boards;
     private final PictogramService pictogramService;
+    private final CommunicationEventPublisher events;
 
     public BoardAdaptationService(CoursClient coursClient, BoardService boardService, BoardRepository boards,
-                                  PictogramService pictogramService) {
+                                  PictogramService pictogramService, CommunicationEventPublisher events) {
         this.coursClient = coursClient;
         this.boardService = boardService;
         this.boards = boards;
         this.pictogramService = pictogramService;
+        this.events = events;
     }
 
     public AdaptationResult adaptToMastery(String boardId) {
@@ -73,6 +77,11 @@ public class BoardAdaptationService {
 
         String weakest = competences.stream().min(Comparator.comparingInt(CompetenceDto::mastery))
                 .map(CompetenceDto::name).orElse(null);
+        if (newLevel != previousLevel || !removed.isEmpty()) {
+            // Asynchrone (RabbitMQ) : historique + notification des adultes
+            events.boardAdapted(new BoardAdaptedEvent(board.getId(), board.getChildId(), previousLevel, newLevel,
+                    average, removed.size(), weakest));
+        }
         return new AdaptationResult(board.getId(), board.getChildId(), average, weakest, previousLevel, newLevel, removed);
     }
 

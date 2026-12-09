@@ -97,6 +97,7 @@ public class AuthService {
         return new AuthResponse(accessToken, refreshToken, "Bearer", 900000L, userResponse);
     }
 
+    @Transactional
     public AuthResponse refreshToken(String refreshToken) {
         if (jwtService.isTokenExpired(refreshToken)) {
             throw new RuntimeException("Refresh token is expired");

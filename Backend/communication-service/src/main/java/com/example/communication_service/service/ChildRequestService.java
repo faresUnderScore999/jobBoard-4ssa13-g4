@@ -3,6 +3,9 @@ package com.example.communication_service.service;
 import com.example.communication_service.dto.ChildRequestCreate;
 import com.example.communication_service.exception.BusinessException;
 import com.example.communication_service.exception.NotFoundException;
+import com.example.communication_service.messaging.CommunicationEventPublisher;
+import com.example.communication_service.messaging.CommunicationEvents.RequestSentEvent;
+import com.example.communication_service.messaging.CommunicationEvents.RequestUrgentEvent;
 import com.example.communication_service.model.Board;
 import com.example.communication_service.model.ChildRequest;
 import com.example.communication_service.model.Pictogram;
@@ -21,12 +24,14 @@ public class ChildRequestService {
     private final ChildRequestRepository requests;
     private final BoardService boardService;
     private final PictogramService pictogramService;
+    private final CommunicationEventPublisher events;
 
     public ChildRequestService(ChildRequestRepository requests, BoardService boardService,
-                               PictogramService pictogramService) {
+                               PictogramService pictogramService, CommunicationEventPublisher events) {
         this.requests = requests;
         this.boardService = boardService;
         this.pictogramService = pictogramService;
+        this.events = events;
     }
 
     public ChildRequest send(String boardId, ChildRequestCreate create) {
@@ -47,7 +52,15 @@ public class ChildRequestService {
         request.setPictogramIds(create.pictogramIds());
         request.setSentence(buildSentence(used));
         request.setPriority(priorityOf(used));
-        return requests.save(request);
+        ChildRequest saved = requests.save(request);
+
+        // Traitements asynchrones (RabbitMQ) : statistiques d'usage + alerte si urgence
+        events.requestSent(new RequestSentEvent(saved.getId(), saved.getChildId(), boardId, saved.getPictogramIds()));
+        if (saved.getPriority() == RequestPriority.URGENT) {
+            events.requestUrgent(new RequestUrgentEvent(saved.getId(), saved.getChildId(), boardId,
+                    saved.getSentence(), saved.getSentAt()));
+        }
+        return saved;
     }
 
     public List<ChildRequest> history(String childId) {

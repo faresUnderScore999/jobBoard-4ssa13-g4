@@ -2,6 +2,7 @@ package com.example.event_server;
 
 import com.example.event_server.dto.EventDto;
 import com.example.event_server.dto.RegistrationDto;
+import com.example.event_server.producer.EventProducer;
 import com.example.event_server.entity.Event;
 import com.example.event_server.repository.EventRepository;
 import com.example.event_server.repository.RegistrationRepository;
@@ -18,10 +19,14 @@ public class EventController {
 
     private final EventRepository eventRepository;
     private final RegistrationRepository registrationRepository;
+    private final EventProducer eventProducer;
 
-    public EventController(EventRepository eventRepository, RegistrationRepository registrationRepository) {
+    public EventController(EventRepository eventRepository,
+                           RegistrationRepository registrationRepository,
+                           EventProducer eventProducer) {
         this.eventRepository = eventRepository;
         this.registrationRepository = registrationRepository;
+        this.eventProducer = eventProducer;
     }
 
     @GetMapping("/ping")
@@ -51,6 +56,7 @@ public class EventController {
         e.setLocation(dto.location());
         e.setCapacity(dto.capacity());
         Event saved = eventRepository.save(e);
+        eventProducer.envoyerNotification("Nouvel événement disponible : " + saved.getTitle());
         return ResponseEntity.created(URI.create("/api/events/" + saved.getId()))
                 .body(new EventDto(saved.getId(), saved.getTitle(), saved.getStartAt(), saved.getLocation(), saved.getCapacity(), saved.getEventTypeId()));
     }

@@ -201,34 +201,38 @@ Calendrier des événements communautaires et gestion des inscriptions.
 ```
 
 ## 6. Communication Service
-**Base URL :** `/api`
+**Base URL (via gateway :8085) :** `/communications`
 
-Gestion des pictogrammes (CAA) et des tableaux de communication.
+Pictogrammes CAA, tableaux de communication et demandes des enfants (MongoDB).
 
 | Méthode | Endpoint | Rôle | Codes |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/pictograms?category=` | Bibliothèque de pictogrammes | 200 |
-| `GET` | `/pictograms?ids=` | Pictogrammes par identifiants | 200, 400 |
-| `POST` | `/boards` | Créer un tableau | 201, 400, 403 |
-| `GET` | `/boards/{childId}` | Tableau de l'enfant | 200, 403, 404 |
-| `PUT` | `/boards/{id}/items` | Modifier les pictogrammes du tableau | 200, 400, 404 |
-| `POST` | `/boards/{id}/requests` | Envoyer une demande (enfant) | 201, 400, 403 |
-| `GET` | `/boards/{childId}/requests` | Historique des demandes | 200, 403, 404 |
+| `GET` | `/pictograms?category=` | Bibliothèque de pictogrammes (filtre catégorie) | 200 |
+| `GET` | `/pictograms?ids=a,b` | Pictogrammes par identifiants (ordre conservé) | 200, 404 |
+| `GET` | `/pictograms/{id}` | Détail d'un pictogramme | 200, 404 |
+| `POST` | `/pictograms` | Créer un pictogramme | 201, 400 |
+| `PUT` | `/pictograms/{id}` | Modifier un pictogramme | 200, 400, 404 |
+| `DELETE` | `/pictograms/{id}` | Supprimer (refusé s'il est utilisé dans un tableau) | 204, 404, 409 |
+| `POST` | `/boards` | Créer un tableau (8/16/32 cases selon le niveau 1/2/3) | 201, 400, 404 |
+| `GET` | `/boards/{id}` | Tableau avec ses pictogrammes | 200, 404 |
+| `GET` | `/boards/child/{childId}` | Tableaux de l'enfant | 200 |
+| `PUT` | `/boards/{id}/items` | Modifier les pictogrammes / leur ordre | 200, 400, 404 |
+| `DELETE` | `/boards/{id}` | Supprimer un tableau | 204, 404 |
+| `POST` | `/boards/{id}/requests` | Envoyer une demande (enfant) | 201, 400, 404 |
+| `GET` | `/requests/child/{childId}` | Historique des demandes | 200 |
+| `PATCH` | `/requests/{id}/status` | SENT → ACKNOWLEDGED → RESOLVED | 200, 400, 404 |
 
-**Exemple : Envoyer une demande (`POST /api/boards/10/requests`)**
+**Règles métier :** pas de doublon dans un tableau ; un pictogramme ne peut pas être plus complexe que le niveau du tableau ;
+la phrase de la demande est reconstruite à partir des libellés ; une demande contenant un pictogramme `URGENCE` est `URGENT` ;
+le statut avance d'une étape à la fois.
+
+**Exemple : Envoyer une demande (`POST /communications/boards/{boardId}/requests`)**
 ```json
 // Request Body
-{
-  "childId": "child123",
-  "text": "Je veux boire"
-}
+{ "childId": "child123", "pictogramIds": ["p-je-veux", "p-boire"] }
 
 // Response 201 Created
-{
-  "requestId": 55,
-  "sentAt": "2023-11-15T10:15:00",
-  "status": "SENT"
-}
+{ "id": "...", "sentence": "Je veux boire", "priority": "NORMAL", "status": "SENT", "sentAt": "2026-12-09T10:15:00" }
 ```
 
 ## 7. Resource Service

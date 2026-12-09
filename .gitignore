@@ -13,3 +13,7 @@ target/
 # OS
 .DS_Store
 Thumbs.db
+
+# Environment files (credentials)
+*.env
+Backend/RabbitMQ/.env

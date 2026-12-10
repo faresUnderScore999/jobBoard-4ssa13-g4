@@ -1,0 +1,277 @@
+# Schedule Service — Documentation
+
+**Path:** `Backend/schedule-service/`  
+**Tech stack:** Node.js 24, Express, PostgreSQL (Neon cloud), RabbitMQ (amqplib), Eureka (direct HTTP registration)  
+**Endpoint:** `http://localhost:<RANDOM_PORT>` (random port assigned at startup)  
+**Gateway route:** `http://localhost:8085/schedule/**` (via `SCHEDULE-SERVICE` route)
+
+---
+
+## Table of Contents
+
+1. [Overview](#overview)
+2. [Prerequisites & How to Run](#prerequisites--how-to-run)
+3. [Synchronous (REST) Endpoints](#synchronous-rest-endpoints)
+4. [Asynchronous Communication (RabbitMQ)](#asynchronous-communication-rabbitmq)
+5. [Eureka Service Discovery](#eureka-service-discovery)
+6. [Database Schema](#database-schema)
+7. [Testing Guide](#testing-guide)
+
+---
+
+## 1. Overview
+
+The schedule-service is a Node.js microservice that consumes asynchronous RabbitMQ events published by the consultation-service and game-service and manages child appointment and game schedules in a PostgreSQL database.
+
+It is a **consumer only** — it listens to three RabbitMQ queues:
+- `consultation.confirmed` → adds the appointment to the `schedule` table
+- `consultation.cancelled` → removes the appointment from the `schedule` table
+- `game.played` → adds the game session to the `game_schedule` table
+
+---
+
+## 2. Prerequisites & How to Run
+
+### Prerequisites
+
+| Component | Status | Default |
+|-----------|--------|---------|
+| Eureka Server | Required | `http://localhost:8761/` |
+| RabbitMQ | Required | `localhost:5672`, guest/guest |
+| PostgreSQL (Neon) | Required | Cloud DB via `DATABASE_URL` |
+
+### Install dependencies
+```bash
+cd /home/yamaha/Desktop/jobBoard-4ssa13-g4/Backend/schedule-service
+npm install
+```
+
+### Start the service
+```bash
+cd /home/yamaha/Desktop/jobBoard-4ssa13-g4/Backend/schedule-service
+node server.js
+```
+
+The service picks a random port at startup (`PORT=0`). Check the console log for the assigned port, or query Eureka: `http://localhost:8761/eureka/apps/SCHEDULE-SERVICE`.
+
+### Environment variables
+
+Provide configuration through the process environment or your deployment's secret manager. Do not put database credentials in source code or commit them.
+
+For a local shell, export the values before starting the service:
+
+```bash
+export DATABASE_URL='<your database connection string>'
+export RABBITMQ_HOST=localhost
+export RABBITMQ_PORT=5672
+export RABBITMQ_USERNAME=guest
+export RABBITMQ_PASSWORD=guest
+node server.js
+```
+
+---
+
+## 3. Synchronous (REST) Endpoints
+
+All endpoints return JSON.
+
+| Method | Endpoint | Role | Codes |
+|--------|----------|------|-------|
+| `GET` | `/health` | Service health check | 200 |
+| `GET` | `/info` | Service metadata | 200 |
+| `GET` | `/schedule/:childId` | List scheduled appointments for a child | 200, 500 |
+| `GET` | `/schedule/games/:childId` | List scheduled game sessions for a child | 200, 500 |
+
+### Example — Health check
+```bash
+curl http://localhost:<PORT>/health
+# Response: {"status":"UP","service":"schedule-service"}
+```
+
+### Example — Info
+```bash
+curl http://localhost:<PORT>/info
+# Response: {"name":"schedule-service","description":"Gestion du planning des enfants","version":"1.0.0-SNAPSHOT"}
+```
+
+### Example — Get child's schedule
+```bash
+curl http://localhost:<PORT>/schedule/child123
+# Response: [{ "id": 1, "appointment_id": "...", "child_id": "child123", ... }]
+```
+
+### Example — Get child's game schedule
+```bash
+curl http://localhost:<PORT>/schedule/games/child123
+# Response: [{ "id": 1, "session_id": "...", "child_id": "child123", "game_id": "...", "score": 85, ... }]
+```
+
+---
+
+## 4. Asynchronous Communication (RabbitMQ)
+
+The schedule-service is a **consumer** of three durable RabbitMQ queues:
+
+| Queue | Event | Action |
+|-------|-------|--------|
+| `consultation.confirmed` | `ConsultationConfirmed` | Insert appointment into `schedule` table |
+| `consultation.cancelled` | `ConsultationCancelled` | Delete appointment from `schedule` table |
+| `game.played` | `GamePlayed` | Insert game session into `game_schedule` table |
+
+### Event message format (plain text)
+
+**ConsultationConfirmed:**
+```
+EVENT=ConsultationConfirmed; appointmentId=<uuid>; parentId=...; childId=...; specialist=...; mode=...; startAt=...
+```
+
+**ConsultationCancelled:**
+```
+EVENT=ConsultationCancelled; appointmentId=<uuid>; parentId=...; childId=...; specialist=...; startAt=...; cancelReason=...; lateCancellation=...; slotReleased=true
+```
+
+**GamePlayed:**
+```
+EVENT=GamePlayed; sessionId=<uuid>; childId=...; gameId=...; score=...; playedAt=...
+```
+
+### Graceful degradation
+If RabbitMQ is down, the service retries the connection every 5 seconds. The consultation-service also handles RabbitMQ being down gracefully (appointments are still saved; only a log warning is emitted).
+
+
+---
+
+## 5. Eureka Service Discovery
+
+The schedule-service registers itself with both Eureka servers (`localhost:8761` and `localhost:8762`) using direct HTTP XML registration on startup.
+
+- **App name:** `schedule-service`
+- **Instance ID:** `schedule-service:<random>`
+- **Port:** The randomly assigned port (logged at startup)
+
+You can verify registration via:
+```bash
+curl -s http://localhost:8761/eureka/apps | grep -i schedule
+```
+
+### Gateway route
+A route has been added to `Backend/gateway/src/main/resources/application.properties`:
+
+```properties
+spring.cloud.gateway.server.webflux.routes[18].id=SCHEDULE-SERVICE
+spring.cloud.gateway.server.webflux.routes[18].uri=lb://schedule-service
+spring.cloud.gateway.server.webflux.routes[18].predicates[0].name=Path
+spring.cloud.gateway.server.webflux.routes[18].predicates[0].args[pattern]=/schedule/**
+```
+
+> **Note:** The gateway must be restarted for the new route to take effect. Until then, call the schedule-service directly on its random port.
+
+---
+
+## 6. Database Schema
+
+Table: `schedule`
+
+| Column | Type | Description |
+|--------|------|-------------|
+| `id` | SERIAL PRIMARY KEY | Auto-increment ID |
+| `appointment_id` | TEXT UNIQUE NOT NULL | Reference to consultation-service appointment |
+| `child_id` | TEXT NOT NULL | Child identifier |
+| `parent_id` | TEXT NOT NULL | Parent identifier |
+| `specialist` | TEXT | Specialist name |
+| `mode` | TEXT | Consultation mode (e.g., EN_LIGNE, PRESENTIEL) |
+| `start_at` | TIMESTAMP | Appointment start time |
+| `end_at` | TIMESTAMP | Appointment end time |
+| `status` | TEXT DEFAULT 'SCHEDULED' | Schedule status |
+| `created_at` | TIMESTAMP DEFAULT NOW() | Creation timestamp |
+
+The table is created automatically on startup (`CREATE TABLE IF NOT EXISTS`).
+
+Table: `game_schedule`
+
+| Column | Type | Description |
+|--------|------|-------------|
+| `id` | SERIAL PRIMARY KEY | Auto-increment ID |
+| `session_id` | TEXT UNIQUE NOT NULL | Reference to game-service session |
+| `child_id` | TEXT NOT NULL | Child identifier |
+| `game_id` | TEXT NOT NULL | Game identifier |
+| `score` | INTEGER NOT NULL | Game score |
+| `played_at` | TIMESTAMP | When the game was played |
+| `entry_type` | TEXT DEFAULT 'game' | Entry type |
+| `created_at` | TIMESTAMP DEFAULT NOW() | Creation timestamp |
+
+The table is created automatically on startup (`CREATE TABLE IF NOT EXISTS`).
+
+---
+
+## 7. Testing Guide
+
+### Step 1 — Confirm the service is running
+```bash
+curl http://localhost:<PORT>/health
+# Expected: {"status":"UP","service":"schedule-service"}
+```
+
+### Step 2 — Trigger a Confirm event (via consultation-service)
+```bash
+# Book an appointment
+curl -X POST http://localhost:8085/consultations/appointments \
+  -H 'Content-Type: application/json' \
+  -d '{"specialistId":"<SPECIALIST_ID>","parentId":"parent456","childId":"child123","startAt":"2026-12-20T10:00:00","endAt":"2026-12-20T11:00:00","mode":"EN_LIGNE","reason":"test"}'
+
+# Confirm the appointment (triggers ConsultationConfirmed -> schedule-service adds to DB)
+curl -X PATCH http://localhost:8085/consultations/appointments/<APPOINTMENT_ID>/status \
+  -H 'Content-Type: application/json' \
+  -d '{"status":"CONFIRME"}'
+```
+
+### Step 3 — Verify schedule entry
+```bash
+curl http://localhost:<PORT>/schedule/child123
+# Expected: appointment entry with appointment_id matching the confirmed RDV
+```
+
+### Step 4 — Trigger a Cancel event
+```bash
+curl -X PATCH http://localhost:8085/consultations/appointments/<APPOINTMENT_ID>/status \
+  -H 'Content-Type: application/json' \
+  -d '{"status":"ANNULE","cancelReason":"test cancel"}'
+```
+
+### Step 5 — Verify schedule entry removed
+```bash
+curl http://localhost:<PORT>/schedule/child123
+# Expected: [] (empty array)
+```
+
+### Step 6 — Verify RabbitMQ consumption
+```bash
+# Check queue message counts (should be 0 for confirmed/cancelled/game.played)
+curl -s -u guest:guest http://localhost:15672/api/queues | python3 -c "
+import sys,json
+for q in json.load(sys.stdin):
+    if q['name'] in ('consultation.confirmed','consultation.cancelled','game.played'):
+        print(f\"{q['name']}: {q['messages']} msgs, {q['consumers']} consumer(s)\")
+"
+
+### Step 7 — Trigger a GamePlayed event (via game-service)
+```bash
+# Record a game session (triggers GamePlayed -> schedule-service adds to game_schedule)
+curl -X POST http://localhost:8085/games/sessions \
+  -H 'Content-Type: application/json' \
+  -d '{"childId":"child123","score":85,"playedAt":"2026-12-20T14:00:00","gameId":2,"rewardId":null}'
+
+# Verify game schedule entry
+curl http://localhost:<PORT>/schedule/games/child123
+# Expected: game session entry with session_id matching the created session
+```
+```
+
+---
+
+## Related documents
+
+- [`Backend/endpoint.md`](file:///home/yamaha/Desktop/jobBoard-4ssa13-g4/Backend/endpoint.md) — Platform-wide API documentation (inter-service async contracts).
+- [`Backend/consultation-service/test-scenario-async-rabbitmq.md`](file:///home/yamaha/Desktop/jobBoard-4ssa13-g4/Backend/consultation-service/test-scenario-async-rabbitmq.md) — Async RabbitMQ test scenario executed against consultation-service.
+- [`Backend/RabbitMQ/README.md`](file:///home/yamaha/Desktop/jobBoard-4ssa13-g4/Backend/RabbitMQ/README.md) — RabbitMQ setup and configuration.
+

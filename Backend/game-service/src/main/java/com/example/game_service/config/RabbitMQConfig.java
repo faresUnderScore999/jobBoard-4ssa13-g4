@@ -11,6 +11,7 @@ public class RabbitMQConfig {
 
     public static final String EVENT_QUEUE = "eventQueue";
     public static final String GAME_ACTIVATION_QUEUE = "game-activation-queue";
+    public static final String GAME_PLAYED_QUEUE = "game.played";
 
     @Bean
     public Queue eventQueue() {
@@ -20,6 +21,11 @@ public class RabbitMQConfig {
     @Bean
     public Queue gameActivationQueue() {
         return new Queue(GAME_ACTIVATION_QUEUE, true);
+    }
+
+    @Bean
+    public Queue gamePlayedQueue() {
+        return new Queue(GAME_PLAYED_QUEUE, true);
     }
 
     @Bean

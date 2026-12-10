@@ -27,12 +27,12 @@ public class TagController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Tag create(@RequestBody Tag tag) {
+    public Tag create(@jakarta.validation.Valid @RequestBody Tag tag) {
         return service.create(tag);
     }
 
     @PutMapping("/{id}")
-    public Tag update(@PathVariable String id, @RequestBody Tag tag) {
+    public Tag update(@PathVariable String id, @jakarta.validation.Valid @RequestBody Tag tag) {
         return service.update(id, tag);
     }
 

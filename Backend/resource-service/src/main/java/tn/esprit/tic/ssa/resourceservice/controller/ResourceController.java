@@ -30,12 +30,12 @@ public class ResourceController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Resource create(@RequestBody Resource resource) {
+    public Resource create(@jakarta.validation.Valid @RequestBody Resource resource) {
         return service.create(resource);
     }
 
     @PutMapping("/{id}")
-    public Resource update(@PathVariable String id, @RequestBody Resource resource) {
+    public Resource update(@PathVariable String id, @jakarta.validation.Valid @RequestBody Resource resource) {
         return service.update(id, resource);
     }
 

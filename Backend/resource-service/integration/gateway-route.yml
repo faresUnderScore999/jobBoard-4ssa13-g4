@@ -1,0 +1,11 @@
+# Merge into existing gateway configuration; do not replace other routes.
+spring:
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: resource-service
+              uri: lb://resource-service
+              predicates:
+                - Path=/api/resources,/api/resources/**,/api/categories,/api/categories/**,/api/tags,/api/tags/**

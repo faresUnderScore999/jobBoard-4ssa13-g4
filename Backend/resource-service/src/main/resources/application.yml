@@ -1,32 +1,53 @@
 server:
-  port: 8086
-
+  port: ${SERVER_PORT:8086}
 spring:
+
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
   application:
     name: resource-service
-  data:
-    mongodb:
-      uri: mongodb://localhost:27017/resource_db
-
+  mongodb:
+    uri: ${MONGODB_URI:mongodb://localhost:27017/resource_db}
 eureka:
   client:
-    enabled: false   # temporaire : on l'activera quand le serveur Eureka tournera
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+    register-with-eureka: true
+    fetch-registry: true
+    healthcheck:
+      enabled: true
+  instance:
+    prefer-ip-address: true
+    instance-id: ${spring.application.name}:${server.port}
+
+
+springdoc:
+  api-docs:
+    enabled: true
+    path: /v3/api-docs
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html
+
+
 
 management:
   endpoints:
     web:
       exposure:
-        include: health,info,metrics,env,beans,mappings,loggers,httpexchanges
+        include: health,info,metrics
   endpoint:
     health:
-      show-details: always
+      show-details: never
   info:
     env:
       enabled: true
-
 info:
   app:
     name: resource-service
-    description: Gestion des ressources pédagogiques AutismCare
+    description: Gestion des ressources pedagogiques AutismCare
     author: Ahmed Laribi
-    team: 4ssa13
+    team: 4ssa13-G4

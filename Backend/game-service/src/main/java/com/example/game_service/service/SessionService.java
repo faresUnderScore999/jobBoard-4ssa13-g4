@@ -1,5 +1,6 @@
 package com.example.game_service.service;
 
+import com.example.game_service.config.GamePlayedProducer;
 import com.example.game_service.model.Session;
 import com.example.game_service.repository.SessionRepository;
 import org.springframework.http.HttpStatus;
@@ -12,9 +13,11 @@ import java.util.List;
 public class SessionService {
 
     private final SessionRepository repository;
+    private final GamePlayedProducer gamePlayedProducer;
 
-    public SessionService(SessionRepository repository) {
+    public SessionService(SessionRepository repository, GamePlayedProducer gamePlayedProducer) {
         this.repository = repository;
+        this.gamePlayedProducer = gamePlayedProducer;
     }
 
     public List<Session> findAll() {
@@ -33,7 +36,9 @@ public class SessionService {
 
     public Session create(Session session) {
         session.setId(null);
-        return repository.save(session);
+        Session saved = repository.save(session);
+        gamePlayedProducer.publishGamePlayed(saved);
+        return saved;
     }
 
     public Session update(Long id, Session session) {

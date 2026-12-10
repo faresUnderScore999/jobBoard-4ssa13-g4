@@ -9,6 +9,7 @@ import org.springframework.context.annotation.Configuration;
 public class RabbitMQConfig {
 
     public static final String EVENT_QUEUE = "eventQueue";
+    public static final String GAME_ACTIVATION_QUEUE = "game-activation-queue";
 
     @Bean
     public CachingConnectionFactory connectionFactory() {

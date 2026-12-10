@@ -31,6 +31,12 @@ public class Event {
     @Column(name = "event_type_id", insertable = false, updatable = false)
     private Long eventTypeId;
 
+    @ElementCollection
+    @JoinTable(name = "event_linked_games",
+           joinColumns = @JoinColumn(name = "event_id"))
+    @Column(name = "game_id")
+    private List<Long> linkedGameIds;
+
     @OneToMany(mappedBy = "event", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Registration> registrations;
 
@@ -88,6 +94,14 @@ public class Event {
 
     public void setEventTypeId(Long eventTypeId) {
         this.eventTypeId = eventTypeId;
+    }
+
+    public List<Long> getLinkedGameIds() {
+        return linkedGameIds;
+    }
+
+    public void setLinkedGameIds(List<Long> linkedGameIds) {
+        this.linkedGameIds = linkedGameIds;
     }
 
     public List<Registration> getRegistrations() {

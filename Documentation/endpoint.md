@@ -235,6 +235,31 @@ le statut avance d'une étape à la fois.
 { "id": "...", "sentence": "Je veux boire", "priority": "NORMAL", "status": "SENT", "sentAt": "2026-12-09T10:15:00" }
 ```
 
+### Communication synchrone (OpenFeign, appel par nom Eureka)
+
+| Méthode | Endpoint | Services appelés | Logique métier |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/pictograms/import/{resourceId}?category=` | resource-service | Seule une ressource `IMAGE` devient un pictogramme ; niveau FACILE/MOYEN/DIFFICILE → 1/2/3 ; doublon refusé (409) |
+| `POST` | `/boards/{id}/adapt-to-mastery` | cours-service | Maîtrise moyenne des compétences < 40 % → niveau 1, < 70 % → 2, sinon 3 ; retire les pictogrammes trop complexes |
+| `GET` | `/children/{childId}/report` | consultation-service + game-service | Bilan pour le spécialiste : stats des demandes, prochain RDV, tendance des jeux, alertes (ex. demandes urgentes sans RDV prévu) ; tolère un service indisponible |
+| `GET` | `/children/{childId}/schedule?date=` | consultation-service + event-server | Emploi du temps visuel du jour (RDV + événements inscrits), trié par heure, chaque élément avec son pictogramme |
+
+### Communication asynchrone (RabbitMQ)
+
+Exchange `communication.exchange` (topic), lancer RabbitMQ avec `docker compose -f Backend/RabbitMQ/docker-compose.yml up -d`.
+
+| Déclencheur (producteur) | Routing key → file | Traitement (consommateur) |
+| :--- | :--- | :--- |
+| Demande contenant un pictogramme `URGENCE` | `communication.request.urgent` → `communication.urgent-alerts` | Notification `DEMANDE_URGENTE` ; `ESCALADE` si ≥ 3 demandes urgentes non résolues en 1 h |
+| Toute demande envoyée | `communication.request.sent` → `communication.request-analytics` | Incrémente l'usage des pictogrammes et réordonne le tableau (les plus utilisés en premier) |
+| Tableau adapté au niveau de l'enfant | `communication.board.adapted` → `communication.board-notifications` | Historique du niveau + notification `TABLEAU_ADAPTE` (progrès ou simplification) |
+
+| Méthode | Endpoint | Rôle | Codes |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/notifications/child/{childId}?unreadOnly=` | Notifications produites par les consommateurs | 200 |
+| `PATCH` | `/notifications/{id}/read` | Marquer comme lue | 200, 404 |
+| `GET` | `/boards/{id}/history` | Historique des niveaux du tableau | 200 |
+
 ## 7. Resource Service
 **Base URL :** `/api/resources`
 

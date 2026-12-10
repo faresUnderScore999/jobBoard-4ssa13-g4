@@ -3,7 +3,7 @@ require('dotenv').config();
 const express = require('express');
 const { initDB } = require('./db');
 const { connectRabbitMQ } = require('./rabbit');
-const { registerWithEureka } = require('./eureka');
+const { startEurekaRegistration } = require('./eureka');
 
 const app = express();
 app.use(express.json());
@@ -65,12 +65,7 @@ const server = app.listen(PORT, async () => {
 
   connectRabbitMQ();
 
-  registerWithEureka(8761, actualPort, (err) => {
-    if (err) console.error('[Eureka 8761] Failed:', err.message);
-    registerWithEureka(8762, actualPort, (err2) => {
-      if (err2) console.error('[Eureka 8762] Failed:', err2.message);
-    });
-  });
+  startEurekaRegistration(actualPort);
 });
 
 module.exports = app;

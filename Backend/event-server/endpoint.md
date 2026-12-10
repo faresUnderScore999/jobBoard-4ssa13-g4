@@ -173,10 +173,13 @@ Returns all events.
 
 ## Registrations
 
+All GET endpoints under `/events/registrations/**` require an authenticated user with the `ADMIN` role. Event-server verifies the caller's Bearer token through auth-user-service using Eureka service discovery. Missing/invalid tokens, non-admin users, or an unavailable auth-user-service are denied with HTTP 403. Registration writes and `GET /events/events/{id}/registrations` are not covered by this check.
+
 ### List all registrations
 **`GET /events/registrations`**
 
 Returns all registrations.
+Requires a valid Bearer token for a user whose role is `ADMIN`. The event-server verifies the token and role with auth-user-service through Eureka discovery. Requests are denied with HTTP 403 if the caller is not an administrator or role verification is unavailable.
 
 **Response (200):**
 ```json
@@ -187,6 +190,8 @@ Returns all registrations.
 
 ### Get registration by ID
 **`GET /events/registrations/{id}`**
+
+Requires the same ADMIN verification as listing all registrations.
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
@@ -224,6 +229,8 @@ Returns all registrations.
 
 ### Get registrations by event ID
 **`GET /events/registrations/events/{eventId}`**
+
+Requires the same ADMIN verification as listing all registrations.
 
 | Parameter | Type | Description |
 |-----------|------|-------------|

@@ -39,7 +39,7 @@ CRUD operations for games, plus navigation to related levels and sessions.
 |--------|----------|-------------|--------|
 | `GET` | `/games/games` | List all games | `200` |
 | `GET` | `/games/games/{id}` | Get a game by ID | `200`, `404` |
-| `POST` | `/games/games` | Create a new game | `201`, `400` |
+| `POST` | `/games/games` | Create a new game (ADMIN only; role verified through auth-user-service via Eureka) | `201`, `400`, `403` |
 | `PUT` | `/games/games/{id}` | Update an existing game | `200`, `400`, `404` |
 | `DELETE` | `/games/games/{id}` | Delete a game by ID | `204`, `404` |
 | `GET` | `/games/games/{gameId}/levels` | List all levels of a game | `200`, `404` |
@@ -80,6 +80,8 @@ Response (`200`):
 ```
 
 **Create a game** — `POST /games/games`
+
+Requires a valid Bearer token for a user whose role is exactly `ADMIN`. Game-service verifies the token with auth-user-service through Eureka service discovery. Requests are denied with HTTP 403 for missing/invalid tokens, non-admin users, or when role verification is unavailable. This check applies only to game creation; other game endpoints, including activation, are unchanged.
 
 Request body:
 ```json

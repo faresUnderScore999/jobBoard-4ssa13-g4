@@ -130,16 +130,19 @@ If RabbitMQ is down, the service retries the connection every 5 seconds. The con
 
 ## 5. Eureka Service Discovery
 
-The schedule-service registers itself with both Eureka servers (`localhost:8761` and `localhost:8762`) using direct HTTP XML registration on startup.
+The schedule-service registers itself with both Eureka servers (`localhost:8761` and `localhost:8762`) using direct HTTP XML registration. It renews each registration every 30 seconds using the same instance ID. If Eureka has forgotten an instance, the service registers it again; if one peer is unavailable, the service continues syncing with the other and retries the unavailable peer.
 
 - **App name:** `schedule-service`
-- **Instance ID:** `schedule-service:<random>`
+- **Instance ID:** `schedule-service:<random>` (stable for the lifetime of the process)
 - **Port:** The randomly assigned port (logged at startup)
+- **Optional configuration:** `EUREKA_HOST` (defaults to `127.0.0.1`), `EUREKA_PORTS` (defaults to `8761,8762`)
 
 You can verify registration via:
 ```bash
 curl -s http://localhost:8761/eureka/apps | grep -i schedule
 ```
+
+Verify that the instance remains listed after startup and that its port matches the service's `[schedule-service] Listening` log. An unavailable Eureka peer is logged and retried; it does not stop the service or prevent discovery through another healthy peer.
 
 ### Gateway route
 A route has been added to `Backend/gateway/src/main/resources/application.properties`:
@@ -260,4 +263,3 @@ curl http://localhost:<PORT>/schedule/games/child123
 - [`Backend/endpoint.md`](file:///home/yamaha/Desktop/jobBoard-4ssa13-g4/Backend/endpoint.md) — Platform-wide API documentation (inter-service async contracts).
 - [`Backend/consultation-service/test-scenario-async-rabbitmq.md`](file:///home/yamaha/Desktop/jobBoard-4ssa13-g4/Backend/consultation-service/test-scenario-async-rabbitmq.md) — Async RabbitMQ test scenario executed against consultation-service.
 - [`Backend/RabbitMQ/README.md`](file:///home/yamaha/Desktop/jobBoard-4ssa13-g4/Backend/RabbitMQ/README.md) — RabbitMQ setup and configuration.
-

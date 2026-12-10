@@ -10,15 +10,27 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.UUID;
+import com.example.consultation_service.dto.PreparationResponse;
+import com.example.consultation_service.service.PreparationService;
 
 @RestController
 @RequestMapping("/consultations/appointments")
 public class AppointmentController {
 
-    private final AppointmentService appointmentService;
+        private final AppointmentService appointmentService;
+    private final PreparationService preparationService;
 
-    public AppointmentController(AppointmentService appointmentService) {
+    public AppointmentController(AppointmentService appointmentService,
+                                 PreparationService preparationService) {
         this.appointmentService = appointmentService;
+        this.preparationService = preparationService;
+    }
+
+    // S1 - GET /consultations/appointments/{id}/preparation -> fiche de préparation (appel à cours-service)
+    @GetMapping("/{id}/preparation")
+    public PreparationResponse preparation(@PathVariable UUID id) {
+        return preparationService.prepare(id);
+    
     }
 
     // CREATE - POST /api/consultations/appointments -> prendre un RDV (201)
@@ -49,7 +61,7 @@ public class AppointmentController {
     // UPDATE - PATCH /api/consultations/appointments/{id}/status -> confirmer / terminer / annuler
     @PatchMapping("/{id}/status")
     public Appointment changeStatus(@PathVariable UUID id, @RequestBody StatusRequest request) {
-        return appointmentService.changeStatus(id, request.status());
+        return appointmentService.changeStatus(id, request.status(), request.cancelReason());
     }
 
     // DELETE - DELETE /api/consultations/appointments/{id} -> supprimer (204 ou 404)

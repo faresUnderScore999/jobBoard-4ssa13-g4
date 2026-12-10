@@ -17,3 +17,6 @@ Thumbs.db
 # Environment files (credentials)
 *.env
 Backend/RabbitMQ/.env
+
+# Node.js
+node_modules/

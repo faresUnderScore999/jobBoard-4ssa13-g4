@@ -54,20 +54,7 @@ node server.js
 
 The service picks a random port at startup (`PORT=0`). Check the console log for the assigned port, or query Eureka: `http://localhost:8761/eureka/apps/SCHEDULE-SERVICE`.
 
-### Environment variables
-
-Provide configuration through the process environment or your deployment's secret manager. Do not put database credentials in source code or commit them.
-
-For a local shell, export the values before starting the service:
-
-```bash
-export DATABASE_URL='<your database connection string>'
-export RABBITMQ_HOST=localhost
-export RABBITMQ_PORT=5672
-export RABBITMQ_USERNAME=guest
-export RABBITMQ_PASSWORD=guest
-node server.js
-```
+Database credentials (Neon PostgreSQL) and RabbitMQ credentials are hardcoded in `server.js`. No `.env` file is required.
 
 ---
 
@@ -264,7 +251,6 @@ curl -X POST http://localhost:8085/games/sessions \
 # Verify game schedule entry
 curl http://localhost:<PORT>/schedule/games/child123
 # Expected: game session entry with session_id matching the created session
-```
 ```
 
 ---

@@ -90,6 +90,17 @@ public class GameCrudController {
         gameService.delete(id);
     }
 
+    @PostMapping("/activate")
+    @Operation(summary = "Activate games by IDs", description = "Marks the given game IDs as active if they are not already.")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Games activated",
+            content = @io.swagger.v3.oas.annotations.media.Content(array = @io.swagger.v3.oas.annotations.media.ArraySchema(schema = @io.swagger.v3.oas.annotations.media.Schema(implementation = Game.class)))),
+        @ApiResponse(responseCode = "404", description = "Some games not found")
+    })
+    public List<Game> activate(@RequestBody List<Long> gameIds) {
+        return gameService.activateGames(gameIds);
+    }
+
     @GetMapping("/{gameId}/levels")
     @Operation(summary = "List all levels of a game", description = "Retrieve all levels belonging to a specific game.")
     @ApiResponses(value = {

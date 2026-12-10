@@ -1,5 +1,6 @@
 package com.example.game_service.model;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -16,6 +17,8 @@ public class Game {
     private String title;
     private String category;
     private int minLevel;
+    @Column(columnDefinition = "boolean default false")
+    private boolean active = false;
 
     public Game() {
     }
@@ -59,6 +62,14 @@ public class Game {
         this.minLevel = minLevel;
     }
 
+    public boolean isActive() {
+        return active;
+    }
+
+    public void setActive(boolean active) {
+        this.active = active;
+    }
+
     @Override
     public String toString() {
         return "Game{" +
@@ -66,6 +77,7 @@ public class Game {
                 ", title='" + title + '\'' +
                 ", category='" + category + '\'' +
                 ", minLevel=" + minLevel +
+                ", active=" + active +
                 '}';
     }
 }

@@ -1,19 +1,19 @@
 # Event Server API Endpoints
 
-Base URL: `http://localhost:8085/api`
+Base URL: `http://localhost:8085/events`
 
 ## Health
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| `GET` | `/ping` | Health check — returns `"event-server is up"` |
+| `GET` | `/events/ping` | Health check — returns `"event-server is up"` |
 
 ---
 
 ## Event Types
 
 ### List all event types
-**`GET /event-types`**
+**`GET /events/event-types`**
 
 Returns all event types.
 
@@ -26,7 +26,7 @@ Returns all event types.
 ```
 
 ### Get event type by ID
-**`GET /event-types/{id}`**
+**`GET /events/event-types/{id}`**
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
@@ -40,7 +40,7 @@ Returns all event types.
 **Response (404):** Event type not found.
 
 ### Create event type
-**`POST /event-types`**
+**`POST /events/event-types`**
 
 **Request body:**
 ```json
@@ -50,7 +50,7 @@ Returns all event types.
 **Response (201):** Created event type with `Location` header.
 
 ### Update event type
-**`PUT /event-types/{id}`**
+**`PUT /events/event-types/{id}`**
 
 **Request body:**
 ```json
@@ -62,14 +62,14 @@ Returns all event types.
 **Response (404):** Event type not found.
 
 ### Delete event type
-**`DELETE /event-types/{id}`**
+**`DELETE /events/event-types/{id}`**
 
 **Response (204):** Deleted successfully.
 
 **Response (404):** Event type not found.
 
 ### Get events under an event type
-**`GET /event-types/{id}/events`**
+**`GET /events/event-types/{id}/events`**
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
@@ -82,7 +82,7 @@ Returns all event types.
 ## Events
 
 ### List all events
-**`GET /events`**
+**`GET /events/events`**
 
 Returns all events.
 
@@ -95,13 +95,14 @@ Returns all events.
     "startAt": "2026-12-01T09:00:00",
     "location": "Main Hall",
     "capacity": 200,
-    "eventTypeId": 1
+    "eventTypeId": 1,
+    "linkedGameIds": [10, 11]
   }
 ]
 ```
 
 ### Get event by ID
-**`GET /events/{id}`**
+**`GET /events/events/{id}`**
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
@@ -112,7 +113,7 @@ Returns all events.
 **Response (404):** Event not found.
 
 ### Create event
-**`POST /events`**
+**`POST /events/events`**
 
 **Request body:**
 ```json
@@ -128,7 +129,7 @@ Returns all events.
 **Response (201):** Created event with `Location` header.
 
 ### Update event
-**`PUT /events/{id}`**
+**`PUT /events/events/{id}`**
 
 **Request body:** Same fields as create.
 
@@ -137,14 +138,14 @@ Returns all events.
 **Response (404):** Event not found.
 
 ### Delete event
-**`DELETE /events/{id}`**
+**`DELETE /events/events/{id}`**
 
 **Response (204):** Deleted successfully.
 
 **Response (404):** Event not found.
 
 ### Get registrations for an event
-**`GET /events/{id}/registrations`**
+**`GET /events/events/{id}/registrations`**
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
@@ -152,12 +153,28 @@ Returns all events.
 
 **Response (200):** List of registrations for this event.
 
+### Link games to an event
+**`POST /events/events/{eventId}/games`**
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `eventId` | path | Event ID |
+
+**Request body:** List of game IDs
+```json
+[10, 11]
+```
+
+**Response (200):** Games linked successfully. An async RabbitMQ message is sent to the game-service to mark the games as active.
+
+**Response (404):** Event not found.
+
 ---
 
 ## Registrations
 
 ### List all registrations
-**`GET /registrations`**
+**`GET /events/registrations`**
 
 Returns all registrations.
 
@@ -169,7 +186,7 @@ Returns all registrations.
 ```
 
 ### Get registration by ID
-**`GET /registrations/{id}`**
+**`GET /events/registrations/{id}`**
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
@@ -180,7 +197,7 @@ Returns all registrations.
 **Response (404):** Registration not found.
 
 ### Create registration
-**`POST /registrations`**
+**`POST /events/registrations`**
 
 **Request body:**
 ```json
@@ -190,7 +207,7 @@ Returns all registrations.
 **Response (201):** Created registration with `Location` header.
 
 ### Update registration
-**`PUT /registrations/{id}`**
+**`PUT /events/registrations/{id}`**
 
 **Request body:** Same fields as create.
 
@@ -199,14 +216,14 @@ Returns all registrations.
 **Response (404):** Registration not found.
 
 ### Delete registration
-**`DELETE /registrations/{id}`**
+**`DELETE /events/registrations/{id}`**
 
 **Response (204):** Deleted successfully.
 
 **Response (404):** Registration not found.
 
 ### Get registrations by event ID
-**`GET /registrations/events/{eventId}`**
+**`GET /events/registrations/events/{eventId}`**
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
@@ -233,6 +250,7 @@ Returns all registrations.
 | `location` | String | Event location |
 | `capacity` | int | Maximum attendees |
 | `eventTypeId` | Long | FK to event type |
+| `linkedGameIds` | List<Long> | IDs of games linked to this event |
 
 ### Registration
 | Field | Type | Description |
@@ -248,3 +266,4 @@ Returns all registrations.
 
 - `EventType` **1 → N** `Event` (categorized as)
 - `Event` **1 → N** `Registration` (has)
+- `Event` **N → N** `Game` (linked via `linkedGameIds`)

@@ -32,7 +32,7 @@ public class UrgentAlertListener {
         this.requests = requests;
     }
 
-    @RabbitListener(queues = MessagingConfig.Q_URGENT_ALERTS)
+    @RabbitListener(queues = MessagingConfig.Q_URGENT_ALERTS, containerFactory = MessagingConfig.JSON_LISTENER_FACTORY)
     public void onUrgentRequest(RequestUrgentEvent event) {
         log.info("[RabbitMQ] demande urgente reçue pour l'enfant {} : {}", event.childId(), event.sentence());
         notifications.save(Notification.of(event.childId(), NotificationType.DEMANDE_URGENTE,

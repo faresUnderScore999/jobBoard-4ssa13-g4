@@ -36,6 +36,8 @@ public class MessagingConfig {
     public static final String Q_REQUEST_ANALYTICS = "communication.request-analytics";
     public static final String Q_BOARD_NOTIFICATIONS = "communication.board-notifications";
 
+    public static final String JSON_LISTENER_FACTORY = "jsonListenerContainerFactory";
+
     // ----- Connexion (valeurs dans application.properties) -----
 
     @Bean
@@ -62,9 +64,21 @@ public class MessagingConfig {
         return template;
     }
 
+    /**
+     * Consommateurs par défaut : messages texte (String), comme dans l'atelier RabbitMQ.
+     * Utilisé par les consumers des autres microservices (package consumer).
+     */
     @Bean
-    SimpleRabbitListenerContainerFactory rabbitListenerContainerFactory(ConnectionFactory connectionFactory,
-                                                                        MessageConverter jsonMessageConverter) {
+    SimpleRabbitListenerContainerFactory rabbitListenerContainerFactory(ConnectionFactory connectionFactory) {
+        SimpleRabbitListenerContainerFactory factory = new SimpleRabbitListenerContainerFactory();
+        factory.setConnectionFactory(connectionFactory);
+        return factory;
+    }
+
+    /** Consommateurs des événements JSON internes à communication-service (package messaging). */
+    @Bean
+    SimpleRabbitListenerContainerFactory jsonListenerContainerFactory(ConnectionFactory connectionFactory,
+                                                                      MessageConverter jsonMessageConverter) {
         SimpleRabbitListenerContainerFactory factory = new SimpleRabbitListenerContainerFactory();
         factory.setConnectionFactory(connectionFactory);
         factory.setMessageConverter(jsonMessageConverter);

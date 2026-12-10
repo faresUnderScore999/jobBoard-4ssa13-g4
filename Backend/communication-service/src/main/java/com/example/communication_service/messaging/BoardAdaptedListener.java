@@ -28,7 +28,7 @@ public class BoardAdaptedListener {
         this.notifications = notifications;
     }
 
-    @RabbitListener(queues = MessagingConfig.Q_BOARD_NOTIFICATIONS)
+    @RabbitListener(queues = MessagingConfig.Q_BOARD_NOTIFICATIONS, containerFactory = MessagingConfig.JSON_LISTENER_FACTORY)
     public void onBoardAdapted(BoardAdaptedEvent event) {
         BoardHistory h = new BoardHistory();
         h.setBoardId(event.boardId());

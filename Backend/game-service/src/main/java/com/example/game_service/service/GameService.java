@@ -6,6 +6,7 @@ import com.example.game_service.repository.LevelRepository;
 import com.example.game_service.repository.SessionRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
@@ -51,5 +52,20 @@ public class GameService {
         levelRepository.deleteByGameId(id);
         sessionRepository.deleteByGameId(id);
         gameRepository.deleteById(id);
+    }
+
+    @Transactional
+    public List<Game> activateGames(List<Long> gameIds) {
+        List<Game> games = gameRepository.findAllById(gameIds);
+        if (games.size() != gameIds.size()) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND, "Some games were not found");
+        }
+        for (Game game : games) {
+            if (!game.isActive()) {
+                game.setActive(true);
+            }
+        }
+        return gameRepository.saveAll(games);
     }
 }

@@ -7,6 +7,7 @@ import com.example.event_server.entity.Event;
 import com.example.event_server.repository.EventRepository;
 import com.example.event_server.repository.RegistrationRepository;
 import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
@@ -14,7 +15,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @RestController
-@RequestMapping("/api")
+@RequestMapping("/events")
 public class EventController {
 
     private final EventRepository eventRepository;
@@ -36,15 +37,15 @@ public class EventController {
 
     @GetMapping("/events")
     public List<EventDto> listEvents() {
-        return eventRepository.findAll().stream()
-                .map(e -> new EventDto(e.getId(), e.getTitle(), e.getStartAt(), e.getLocation(), e.getCapacity(), e.getEventTypeId()))
+        return eventRepository.findAllWithLinkedGames().stream()
+                .map(e -> new EventDto(e.getId(), e.getTitle(), e.getStartAt(), e.getLocation(), e.getCapacity(), e.getEventTypeId(), e.getLinkedGameIds()))
                 .collect(Collectors.toList());
     }
 
     @GetMapping("/events/{id}")
     public ResponseEntity<EventDto> getEvent(@PathVariable Long id) {
-        return eventRepository.findById(id)
-                .map(e -> ResponseEntity.ok(new EventDto(e.getId(), e.getTitle(), e.getStartAt(), e.getLocation(), e.getCapacity(), e.getEventTypeId())))
+        return eventRepository.findByIdWithLinkedGames(id)
+                .map(e -> ResponseEntity.ok(new EventDto(e.getId(), e.getTitle(), e.getStartAt(), e.getLocation(), e.getCapacity(), e.getEventTypeId(), e.getLinkedGameIds())))
                 .orElse(ResponseEntity.notFound().build());
     }
 
@@ -57,8 +58,8 @@ public class EventController {
         e.setCapacity(dto.capacity());
         Event saved = eventRepository.save(e);
         eventProducer.envoyerNotification("Nouvel événement disponible : " + saved.getTitle());
-        return ResponseEntity.created(URI.create("/api/events/" + saved.getId()))
-                .body(new EventDto(saved.getId(), saved.getTitle(), saved.getStartAt(), saved.getLocation(), saved.getCapacity(), saved.getEventTypeId()));
+        return ResponseEntity.created(URI.create("/events/events/" + saved.getId()))
+                .body(new EventDto(saved.getId(), saved.getTitle(), saved.getStartAt(), saved.getLocation(), saved.getCapacity(), saved.getEventTypeId(), saved.getLinkedGameIds()));
     }
 
     @PutMapping("/events/{id}")
@@ -70,7 +71,7 @@ public class EventController {
                     e.setLocation(dto.location());
                     e.setCapacity(dto.capacity());
                     Event saved = eventRepository.save(e);
-                    return ResponseEntity.ok(new EventDto(saved.getId(), saved.getTitle(), saved.getStartAt(), saved.getLocation(), saved.getCapacity(), saved.getEventTypeId()));
+                    return ResponseEntity.ok(new EventDto(saved.getId(), saved.getTitle(), saved.getStartAt(), saved.getLocation(), saved.getCapacity(), saved.getEventTypeId(), saved.getLinkedGameIds()));
                 })
                 .orElse(ResponseEntity.notFound().build());
     }
@@ -82,6 +83,19 @@ public class EventController {
         }
         eventRepository.deleteById(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/events/{eventId}/games")
+    public ResponseEntity<Void> linkGamesToEvent(@PathVariable Long eventId,
+                                                  @RequestBody List<Long> gameIds) {
+        return eventRepository.findById(eventId)
+                .map(event -> {
+                    event.setLinkedGameIds(gameIds);
+                    eventRepository.save(event);
+                    eventProducer.sendGameActivation(eventId, gameIds);
+                    return ResponseEntity.ok().<Void>build();
+                })
+                .orElse(ResponseEntity.notFound().build());
     }
 
     @GetMapping("/events/{id}/registrations")

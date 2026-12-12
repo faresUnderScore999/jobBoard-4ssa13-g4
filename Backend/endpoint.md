@@ -254,6 +254,15 @@ Exchange `communication.exchange` (topic), lancer RabbitMQ avec `docker compose 
 | Toute demande envoyée | `communication.request.sent` → `communication.request-analytics` | Incrémente l'usage des pictogrammes et réordonne le tableau (les plus utilisés en premier) |
 | Tableau adapté au niveau de l'enfant | `communication.board.adapted` → `communication.board-notifications` | Historique du niveau + notification `TABLEAU_ADAPTE` (progrès ou simplification) |
 
+**Événements reçus des autres microservices** (communication asynchrone inter-services) :
+
+| Producteur | File | Traitement dans communication-service |
+| :--- | :--- | :--- |
+| consultation-service | `consultation.confirmed` | Notification `RDV_CONFIRME` + pictogramme « rendez-vous » ajouté aux tableaux de l'enfant (anticipation) |
+| consultation-service | `consultation.cancelled` | `CHANGEMENT_PROGRAMME` si annulation tardive (< 24 h), sinon `RDV_ANNULE` |
+| consultation-service | `consultation.note-shared` | Notification `NOTE_PARTAGEE` avec l'aperçu de la note |
+| game-service | `game.played` | 3 parties réussies d'affilée (score ≥ 80) → notification `PROGRESSION` |
+
 | Méthode | Endpoint | Rôle | Codes |
 | :--- | :--- | :--- | :--- |
 | `GET` | `/notifications/child/{childId}?unreadOnly=` | Notifications produites par les consommateurs | 200 |

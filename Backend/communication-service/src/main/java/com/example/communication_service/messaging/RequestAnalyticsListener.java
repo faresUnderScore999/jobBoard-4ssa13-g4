@@ -35,7 +35,7 @@ public class RequestAnalyticsListener {
         this.boards = boards;
     }
 
-    @RabbitListener(queues = MessagingConfig.Q_REQUEST_ANALYTICS)
+    @RabbitListener(queues = MessagingConfig.Q_REQUEST_ANALYTICS, containerFactory = MessagingConfig.JSON_LISTENER_FACTORY)
     public void onRequestSent(RequestSentEvent event) {
         List<Pictogram> used = pictograms.findAllById(event.pictogramIds());
         used.forEach(p -> p.setUsageCount(p.getUsageCount() + 1));

@@ -1260,3 +1260,7 @@ Caused by: org.apache.hc.client5.http.HttpHostConnectException: Connect to http:
 2026-11-30T18:04:22.321+01:00  INFO 25116 --- [cours-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Application version is -1: false
 2026-11-30T18:04:22.322+01:00  INFO 25116 --- [cours-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Getting all instance registry info from the eureka server
 2026-11-30T18:04:22.369+01:00  INFO 25116 --- [cours-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : The response status is 200
+2026-11-30T18:07:22.454+01:00  INFO 25116 --- [cours-service] [beatExecutor-%d] com.netflix.discovery.DiscoveryClient    : DiscoveryClient_COURS-SERVICE/localhost:cours-service:0 - Re-registering apps/COURS-SERVICE
+2026-11-30T18:07:22.455+01:00  INFO 25116 --- [cours-service] [beatExecutor-%d] com.netflix.discovery.DiscoveryClient    : DiscoveryClient_COURS-SERVICE/localhost:cours-service:0: registering service...
+2026-11-30T18:07:22.476+01:00  INFO 25116 --- [cours-service] [beatExecutor-%d] com.netflix.discovery.DiscoveryClient    : DiscoveryClient_COURS-SERVICE/localhost:cours-service:0 - registration status: 204
+2026-11-30T18:07:51.024+01:00  INFO 25116 --- [cours-service] [rap-executor-%d] c.n.d.s.r.aws.ConfigClusterResolver      : Resolving eureka endpoints via configuration

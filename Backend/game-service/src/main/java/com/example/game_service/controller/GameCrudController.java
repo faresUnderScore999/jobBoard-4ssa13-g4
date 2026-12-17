@@ -1,5 +1,6 @@
 package com.example.game_service.controller;
 
+import com.example.game_service.client.EventClient;
 import com.example.game_service.model.Game;
 import com.example.game_service.model.Level;
 import com.example.game_service.model.Session;
@@ -66,6 +67,12 @@ public class GameCrudController {
         return gameService.create(game);
     }
 
+    @GetMapping("/{id}/events")
+    @Operation(summary = "List past and upcoming events associated with a game")
+    public List<EventClient.Event> associatedEvents(@PathVariable Long id) {
+        return gameService.associatedEvents(id);
+    }
+
     @PutMapping("/{id}")
     @Operation(summary = "Update an existing game", description = "Update an existing game by ID.")
     @ApiResponses(value = {
@@ -75,8 +82,8 @@ public class GameCrudController {
         @ApiResponse(responseCode = "404", description = "Game not found")
     })
     public Game update(@Parameter(description = "ID of the game to update") @PathVariable Long id,
-                       @RequestBody Game game) {
-        return gameService.update(id, game);
+                       @RequestBody GameService.Update update) {
+        return gameService.update(id, update);
     }
 
     @DeleteMapping("/{id}")
@@ -84,6 +91,8 @@ public class GameCrudController {
     @Operation(summary = "Delete a game by ID", description = "Delete an existing game by ID.")
     @ApiResponses(value = {
         @ApiResponse(responseCode = "204", description = "Game deleted"),
+        @ApiResponse(responseCode = "409", description = "Game is linked to an event"),
+        @ApiResponse(responseCode = "503", description = "Event links could not be verified"),
         @ApiResponse(responseCode = "404", description = "Game not found")
     })
     public void delete(@Parameter(description = "ID of the game to delete") @PathVariable Long id) {

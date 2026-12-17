@@ -12,7 +12,11 @@
 ## Table of Contents
 
 1. [Health / Info](#health--info)
-2. [Games (`/games/games`)](#games-apigames)
+2. [Games (`/games/games`)](#games-gamesgames)
+   - [Find events for a game](#find-events-for-a-game)
+   - [Deactivate a game](#deactivate-a-game)
+   - [Delete a game](#delete-a-game)
+   - [Test the workflow in Postman](#test-the-workflow-in-postman)
 3. [Levels (`/games/levels`)](#levels-apilevels)
 4. [Rewards (`/games/rewards`)](#rewards-apirewards)
 5. [Sessions (`/games/sessions`)](#sessions-apisessions)
@@ -33,7 +37,16 @@
 ---
 ## Games (`/games/games`)
 
-CRUD operations for games, plus navigation to related levels and sessions.
+Use `http://localhost:8085` as the gateway base URL. The following operations
+connect game-service with [event-server](../event-server/endpoint.md#look-up-events-by-game).
+
+| Game-service request | Communication | Event-server endpoint or RabbitMQ queue |
+|---|---|---|
+| `GET /games/games/{id}/events` | Synchronous OpenFeign lookup | `GET /events/events/by-game/{gameId}` |
+| `DELETE /games/games/{id}` | Synchronous OpenFeign deletion check | `GET /events/events/by-game/{gameId}/exists` |
+| `PUT /games/games/{id}` with `active` changing from true to false | Asynchronous RabbitMQ cleanup | `game.deactivated` |
+
+### Game endpoints
 
 | Method | Endpoint | Description | Status |
 |--------|----------|-------------|--------|
@@ -41,7 +54,8 @@ CRUD operations for games, plus navigation to related levels and sessions.
 | `GET` | `/games/games/{id}` | Get a game by ID | `200`, `404` |
 | `POST` | `/games/games` | Create a new game | `201`, `400` |
 | `PUT` | `/games/games/{id}` | Update an existing game | `200`, `400`, `404` |
-| `DELETE` | `/games/games/{id}` | Delete a game by ID | `204`, `404` |
+| `GET` | `/games/games/{id}/events` | List past and upcoming events linked to the game | `200`, `404`, `503` |
+| `DELETE` | `/games/games/{id}` | Delete a game after verifying that no events link to it | `204`, `404`, `409`, `503` |
 | `GET` | `/games/games/{gameId}/levels` | List all levels of a game | `200`, `404` |
 | `GET` | `/games/games/{gameId}/sessions` | List all sessions of a game | `200`, `404` |
 
@@ -114,9 +128,75 @@ Request body:
 
 Response (`200`): the updated `Game` object.
 
-**Delete a game** — `DELETE /games/games/3`
+### Find events for a game
 
-Response: `204 No Content` (empty body).
+`GET /games/games/3/events` checks that game 3 exists, then calls
+`GET /events/events/by-game/3` on event-server through OpenFeign. It returns
+an array of past and upcoming events sorted by start time. An unlinked game
+returns `[]`. A missing game returns 404 and an unavailable event-server returns 503.
+
+Example response for an event that includes games 3 and 8 (HTTP 200)
+
+```json
+[
+  {
+    "id": 12,
+    "title": "Memory Workshop",
+    "startAt": "2030-05-10T10:00:00",
+    "location": "Tunis",
+    "capacity": 20,
+    "eventTypeId": 2,
+    "linkedGameIds": [3, 8]
+  }
+]
+```
+
+### Deactivate a game
+
+Send `PUT /games/games/3` with this JSON body. Omitted fields retain their values.
+
+```json
+{"active": false}
+```
+
+Each transition from active to inactive records a message in
+`game_deactivation_outbox` in the same transaction as the update. The publisher
+checks every two seconds and retries unconfirmed messages. The `game.deactivated`
+RabbitMQ consumer in event-server removes the game's links from all events,
+including past events. The update returns 200 before cleanup necessarily finishes.
+Check `GET /games/games/3/events` for an empty list before deleting.
+
+For game 3, the queue payload is `{"gameId":3}`. Event-server removes game 3
+from event 12 and preserves game 8 and the event itself. Repeating the PUT
+while game 3 is already inactive does not publish another message.
+
+### Delete a game
+
+`DELETE /games/games/3` calls `GET /events/events/by-game/3/exists` synchronously.
+Any link, even to a past event, blocks deletion with 409. If event-server cannot
+confirm the game is unlinked, deletion fails with 503. A missing game returns 404.
+A successful delete removes the game and its levels and sessions and returns 204.
+
+Example internal response from event-server when deletion is blocked
+
+```json
+{"gameId": 3, "linked": true}
+```
+
+Game-service returns HTTP 409 to the caller in this case.
+
+### Test the workflow in Postman
+
+Use a disposable active game linked to at least one event. Replace `3` with its
+ID and set the Postman variable `baseUrl` to `http://localhost:8085`.
+
+1. Send `GET {{baseUrl}}/games/games/3/events`. Confirm the array contains the linked event.
+2. Send `DELETE {{baseUrl}}/games/games/3`. Expect 409 while the link exists.
+3. Send `PUT {{baseUrl}}/games/games/3` with **Body → raw → JSON** set to `{"active":false}`. Expect 200.
+4. Repeat the GET until it returns `[]`. If links remain, check the `game.deactivated` queue and event-server consumer.
+5. To remove the test game, repeat the DELETE. Expect 204 with an empty body.
+
+### Related levels and sessions
 
 **List levels of a game** — `GET /games/games/1/levels`
 
@@ -323,6 +403,7 @@ Response (`201`):
 | `title` | `String` | Game title |
 | `category` | `String` | Game category |
 | `minLevel` | `int` | Minimum recommended level |
+| `active` | `boolean` | Defaults to false. Switching from true to false triggers event cleanup. |
 
 ### Level
 
@@ -360,6 +441,8 @@ Response (`201`):
 | `204` | No Content — deletion succeeded (empty body) |
 | `400` | Bad Request — invalid input |
 | `404` | Not Found — resource does not exist |
+| `409` | Conflict — an event still references the game |
+| `503` | Service Unavailable — event lookup or link verification failed |
 
 ## Running the Service
 

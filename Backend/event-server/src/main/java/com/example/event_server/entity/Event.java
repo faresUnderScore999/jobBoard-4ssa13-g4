@@ -3,6 +3,8 @@ package com.example.event_server.entity;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 @Entity
 @Table(name = "events")
@@ -36,6 +38,16 @@ public class Event {
            joinColumns = @JoinColumn(name = "event_id"))
     @Column(name = "game_id")
     private List<Long> linkedGameIds;
+
+    @ElementCollection
+    @CollectionTable(name = "event_linked_courses", joinColumns = @JoinColumn(name = "event_id"),
+            uniqueConstraints = @UniqueConstraint(columnNames = {"event_id", "course_id"}))
+    @Column(name = "course_id", nullable = false)
+    private Set<Long> linkedCourseIds = new LinkedHashSet<>();
+
+    public Set<Long> getLinkedCourseIds() {
+        return linkedCourseIds;
+    }
 
     @OneToMany(mappedBy = "event", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Registration> registrations;

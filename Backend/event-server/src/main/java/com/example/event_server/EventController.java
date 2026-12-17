@@ -50,6 +50,21 @@ public class EventController {
                 .collect(Collectors.toList());
     }
 
+    @GetMapping("/events/by-game/{gameId}")
+    public List<EventDto> eventsByGame(@PathVariable Long gameId) {
+        return eventRepository.findByGameId(gameId).stream()
+                .map(e -> new EventDto(e.getId(), e.getTitle(), e.getStartAt(), e.getLocation(),
+                        e.getCapacity(), e.getEventTypeId(), e.getLinkedGameIds()))
+                .toList();
+    }
+
+    public record GameLinkStatus(Long gameId, boolean linked) {}
+
+    @GetMapping("/events/by-game/{gameId}/exists")
+    public GameLinkStatus gameLinkStatus(@PathVariable Long gameId) {
+        return new GameLinkStatus(gameId, eventRepository.existsByGameId(gameId));
+    }
+
     @GetMapping("/events/{id}")
     public ResponseEntity<EventDto> getEvent(@PathVariable Long id) {
         return eventRepository.findByIdWithLinkedGames(id)

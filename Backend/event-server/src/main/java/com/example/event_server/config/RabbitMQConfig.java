@@ -1,6 +1,8 @@
 package com.example.event_server.config;
 
 import org.springframework.amqp.core.Queue;
+import org.springframework.amqp.rabbit.annotation.EnableRabbit;
+import org.springframework.amqp.rabbit.config.SimpleRabbitListenerContainerFactory;
 import org.springframework.amqp.rabbit.connection.CachingConnectionFactory;
 import org.springframework.amqp.rabbit.core.RabbitAdmin;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
@@ -11,9 +13,16 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 
 @Configuration
 @EnableScheduling
+@EnableRabbit
 public class RabbitMQConfig {
+    public static final String GAME_DEACTIVATED_QUEUE = "game.deactivated";
     public static final String GAME_ACTIVATION_QUEUE = "game-activation-queue";
     public static final String REGISTRATION_QUEUE = "event.registration";
+
+    @Bean
+    public Queue gameDeactivatedQueue() {
+        return new Queue(GAME_DEACTIVATED_QUEUE, true);
+    }
 
     @Bean
     public CachingConnectionFactory connectionFactory(
@@ -26,6 +35,13 @@ public class RabbitMQConfig {
         factory.setPassword(password);
         factory.setPublisherConfirmType(CachingConnectionFactory.ConfirmType.SIMPLE);
         return factory;
+    }
+
+    @Bean
+    public SimpleRabbitListenerContainerFactory rabbitListenerContainerFactory(CachingConnectionFactory factory) {
+        var listeners = new SimpleRabbitListenerContainerFactory();
+        listeners.setConnectionFactory(factory);
+        return listeners;
     }
 
     @Bean

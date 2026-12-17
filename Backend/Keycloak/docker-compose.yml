@@ -1,0 +1,23 @@
+
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.3
+    container_name: keycloak
+    restart: unless-stopped
+    command: start-dev
+
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: "REPLACE_KC_BOOTSTRAP_ADMIN_PASSWORD"
+
+      KC_DB: postgres
+      KC_DB_URL: "jdbc:postgresql://ep-solitary-resonance-bgx2bjw2.c-9.eu-central-1.aws.neon.tech:5432/neondb?sslmode=require&channelBinding=require"
+      KC_DB_USERNAME: neondb_owner
+      KC_DB_PASSWORD: "REPLACE_KC_DB_PASSWORD"
+
+      KC_DB_POOL_INITIAL_SIZE: 1
+      KC_DB_POOL_MIN_SIZE: 1
+      KC_DB_POOL_MAX_SIZE: 10
+
+    ports:
+      - "8180:8080"

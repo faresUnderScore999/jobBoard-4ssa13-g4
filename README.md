@@ -12,16 +12,13 @@
 │   API Gateway (Port 8080) │
 └─────────────┬─────────────┘
               │
-┌─────────────┴─────────────┴─────────────┐
-│                                         │
-▼                                         ▼
-┌──────────────────┐    ┌──────────────────┐
-│ User & Auth      │    │    Schedule      │
-│     Service      │    │     Service      │
-│  (DB: PostgreSQL)│    │  (DB: PostgreSQL)│
-└──────────────────┘    └──────────────────┘
-         │                        │
-         └────────────┬───────────┘
+              ▼
+     ┌──────────────────┐
+     │     Schedule     │
+     │     Service      │
+     │  (DB: PostgreSQL)│
+     └────────┬─────────┘
+              └───────┐
                       │
                       ▼
             ┌──────────────────┐
@@ -66,7 +63,6 @@ The backend is a microservices architecture located in the `Backend/` directory:
 |---------|----------|
 | api-gateway | Routing & entry point |
 | discovery-service | Service registry |
-| auth-user-service | PostgreSQL |
 | schedule-service | PostgreSQL |
 | consultation-service | PostgreSQL |
 | course-eval-service | MongoDB |

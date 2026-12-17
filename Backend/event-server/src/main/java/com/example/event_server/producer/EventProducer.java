@@ -9,18 +9,11 @@ import org.springframework.stereotype.Service;
 @Service
 public class EventProducer {
 
-    public static final String EVENT_QUEUE = "eventQueue";
-
     private final RabbitTemplate rabbitTemplate;
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     public EventProducer(RabbitTemplate rabbitTemplate) {
         this.rabbitTemplate = rabbitTemplate;
-    }
-
-    public void envoyerNotification(String message) {
-        rabbitTemplate.convertAndSend(EVENT_QUEUE, message);
-        System.out.println("Notification envoyée à RabbitMQ : " + message);
     }
 
     public void sendGameActivation(Long eventId, java.util.List<Long> gameIds) {

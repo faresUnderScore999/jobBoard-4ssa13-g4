@@ -5,9 +5,13 @@ import com.example.event_server.dto.RegistrationDto;
 import com.example.event_server.entity.Event;
 import com.example.event_server.entity.Registration;
 import com.example.event_server.repository.EventRepository;
+import com.example.event_server.repository.ScheduleChangeRepository;
+import com.example.event_server.entity.ScheduleChange;
 import com.example.event_server.repository.RegistrationRepository;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import org.springframework.transaction.annotation.Transactional;
 
 import java.net.URI;
 import java.util.List;
@@ -19,10 +23,13 @@ public class RegistrationController {
 
     private final RegistrationRepository registrationRepository;
     private final EventRepository eventRepository;
+    private final ScheduleChangeRepository changes;
 
-    public RegistrationController(RegistrationRepository registrationRepository, EventRepository eventRepository) {
+    public RegistrationController(RegistrationRepository registrationRepository, EventRepository eventRepository,
+                                  ScheduleChangeRepository changes) {
         this.registrationRepository = registrationRepository;
         this.eventRepository = eventRepository;
+        this.changes = changes;
     }
 
     @GetMapping
@@ -39,6 +46,7 @@ public class RegistrationController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
+    @Transactional
     @PostMapping
     public ResponseEntity<RegistrationDto> create(@RequestBody RegistrationDto dto) {
         Event event = eventRepository.findById(dto.eventId())
@@ -49,10 +57,12 @@ public class RegistrationController {
         r.setUserId(dto.userId());
         r.setStatus(dto.status());
         Registration saved = registrationRepository.save(r);
+        changes.save(new ScheduleChange(saved, false));
         return ResponseEntity.created(URI.create("/api/registrations/" + saved.getId()))
                 .body(new RegistrationDto(saved.getId(), saved.getEventId(), saved.getUserId(), saved.getStatus()));
     }
 
+    @Transactional
     @PutMapping("/{id}")
     public ResponseEntity<RegistrationDto> update(@PathVariable Long id, @RequestBody RegistrationDto dto) {
         return registrationRepository.findById(id)
@@ -66,17 +76,21 @@ public class RegistrationController {
                     r.setUserId(dto.userId());
                     r.setStatus(dto.status());
                     Registration saved = registrationRepository.save(r);
+                    changes.save(new ScheduleChange(saved, false));
                     return ResponseEntity.ok(new RegistrationDto(saved.getId(), saved.getEventId(), saved.getUserId(), saved.getStatus()));
                 })
                 .orElse(ResponseEntity.notFound().build());
     }
 
+    @Transactional
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
-        if (!registrationRepository.existsById(id)) {
+        Registration registration = registrationRepository.findById(id).orElse(null);
+        if (registration == null) {
             return ResponseEntity.notFound().build();
         }
-        registrationRepository.deleteById(id);
+        changes.save(new ScheduleChange(registration, true));
+        registrationRepository.delete(registration);
         return ResponseEntity.noContent().build();
     }
 

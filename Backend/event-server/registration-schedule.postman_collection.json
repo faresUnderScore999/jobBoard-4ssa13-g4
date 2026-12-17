@@ -1,0 +1,358 @@
+{
+  "info": {
+    "name": "Event registration to child schedule",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8085"
+    },
+    {
+      "key": "childId",
+      "value": "postman-child-001"
+    },
+    {
+      "key": "accessToken",
+      "value": ""
+    },
+    {
+      "key": "eventTypeId",
+      "value": ""
+    },
+    {
+      "key": "eventId",
+      "value": ""
+    },
+    {
+      "key": "registrationId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Check event server",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/events/ping",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Create type",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/events/event-types",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Postman workshop\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "if (pm.response.code === 201) pm.collectionVariables.set(\"eventTypeId\", String(pm.response.json().id));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Create event",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/events/events",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Painting workshop\",\n  \"location\": \"Studio\",\n  \"startAt\": \"2030-05-01T10:00:00\",\n  \"capacity\": 10,\n  \"eventTypeId\": {{eventTypeId}}\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "if (pm.response.code === 201) pm.collectionVariables.set(\"eventId\", String(pm.response.json().id));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 PENDING",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/events/registrations",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"eventId\": {{eventId}},\n  \"userId\": \"{{childId}}\",\n  \"status\": \"PENDING\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "if (pm.response.code === 201) pm.collectionVariables.set(\"registrationId\", String(pm.response.json().id));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Check schedule after PENDING",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/schedule/{{childId}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const row = pm.response.json().find(r => r.entry_type === \"event\" && String(r.registration_id) === pm.collectionVariables.get(\"registrationId\"));",
+              "pm.test(\"Schedule shows PENDING\", () => pm.expect(row?.status).to.equal(\"PENDING\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 CONFIRMED",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/events/registrations/{{registrationId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"eventId\": {{eventId}},\n  \"userId\": \"{{childId}}\",\n  \"status\": \"CONFIRMED\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 Check schedule after CONFIRMED",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/schedule/{{childId}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const row = pm.response.json().find(r => r.entry_type === \"event\" && String(r.registration_id) === pm.collectionVariables.get(\"registrationId\"));",
+              "pm.test(\"Schedule shows CONFIRMED\", () => pm.expect(row?.status).to.equal(\"CONFIRMED\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 CANCELLED",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/events/registrations/{{registrationId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"eventId\": {{eventId}},\n  \"userId\": \"{{childId}}\",\n  \"status\": \"CANCELLED\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 Check schedule after CANCELLED",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/schedule/{{childId}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const row = pm.response.json().find(r => r.entry_type === \"event\" && String(r.registration_id) === pm.collectionVariables.get(\"registrationId\"));",
+              "pm.test(\"Registration absent\", () => pm.expect(row).to.be.undefined);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "010 Restore registration",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/events/registrations/{{registrationId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"eventId\": {{eventId}},\n  \"userId\": \"{{childId}}\",\n  \"status\": \"CONFIRMED\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 Check schedule after CONFIRMED",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/schedule/{{childId}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const row = pm.response.json().find(r => r.entry_type === \"event\" && String(r.registration_id) === pm.collectionVariables.get(\"registrationId\"));",
+              "pm.test(\"Schedule shows CONFIRMED\", () => pm.expect(row?.status).to.equal(\"CONFIRMED\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 Delete test registration",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/events/registrations/{{registrationId}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 Check removal",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/schedule/{{childId}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const row = pm.response.json().find(r => r.entry_type === \"event\" && String(r.registration_id) === pm.collectionVariables.get(\"registrationId\"));",
+              "pm.test(\"Registration absent\", () => pm.expect(row).to.be.undefined);"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

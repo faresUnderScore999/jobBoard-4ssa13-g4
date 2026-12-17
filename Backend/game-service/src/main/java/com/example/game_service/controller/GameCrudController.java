@@ -56,12 +56,11 @@ public class GameCrudController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @Operation(summary = "Create a new game", description = "Create a new game. Requires a valid ADMIN Bearer token.")
+    @Operation(summary = "Create a new game", description = "Create and persist a new game.")
     @ApiResponses(value = {
         @ApiResponse(responseCode = "201", description = "Game created",
             content = @io.swagger.v3.oas.annotations.media.Content(schema = @io.swagger.v3.oas.annotations.media.Schema(implementation = Game.class))),
-        @ApiResponse(responseCode = "400", description = "Invalid input"),
-        @ApiResponse(responseCode = "403", description = "ADMIN role required or could not be verified")
+        @ApiResponse(responseCode = "400", description = "Invalid input")
     })
     public Game create(@RequestBody Game game) {
         return gameService.create(game);

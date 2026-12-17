@@ -5,6 +5,9 @@ import com.example.event_server.dto.RegistrationDto;
 import com.example.event_server.producer.EventProducer;
 import com.example.event_server.entity.Event;
 import com.example.event_server.repository.EventRepository;
+import com.example.event_server.repository.EventTypeRepository;
+import com.example.event_server.repository.ScheduleChangeRepository;
+import com.example.event_server.entity.ScheduleChange;
 import com.example.event_server.repository.RegistrationRepository;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,13 +22,18 @@ import java.util.stream.Collectors;
 public class EventController {
 
     private final EventRepository eventRepository;
+    private final ScheduleChangeRepository changes;
+    private final EventTypeRepository eventTypes;
     private final RegistrationRepository registrationRepository;
     private final EventProducer eventProducer;
 
     public EventController(EventRepository eventRepository,
                            RegistrationRepository registrationRepository,
-                           EventProducer eventProducer) {
+                           EventProducer eventProducer, ScheduleChangeRepository changes,
+                           EventTypeRepository eventTypes) {
         this.eventRepository = eventRepository;
+        this.changes = changes;
+        this.eventTypes = eventTypes;
         this.registrationRepository = registrationRepository;
         this.eventProducer = eventProducer;
     }
@@ -51,17 +59,22 @@ public class EventController {
 
     @PostMapping("/events")
     public ResponseEntity<EventDto> createEvent(@RequestBody EventDto dto) {
+        if (dto.eventTypeId() == null) return ResponseEntity.badRequest().build();
+        var type = eventTypes.findById(dto.eventTypeId());
+        if (type.isEmpty()) return ResponseEntity.notFound().build();
         Event e = new Event();
+        e.setEventType(type.get());
+        e.setEventTypeId(dto.eventTypeId());
         e.setTitle(dto.title());
         e.setStartAt(dto.startAt());
         e.setLocation(dto.location());
         e.setCapacity(dto.capacity());
         Event saved = eventRepository.save(e);
-        eventProducer.envoyerNotification("Nouvel événement disponible : " + saved.getTitle());
         return ResponseEntity.created(URI.create("/events/events/" + saved.getId()))
                 .body(new EventDto(saved.getId(), saved.getTitle(), saved.getStartAt(), saved.getLocation(), saved.getCapacity(), saved.getEventTypeId(), saved.getLinkedGameIds()));
     }
 
+    @Transactional
     @PutMapping("/events/{id}")
     public ResponseEntity<EventDto> updateEvent(@PathVariable Long id, @RequestBody EventDto dto) {
         return eventRepository.findById(id)
@@ -71,16 +84,19 @@ public class EventController {
                     e.setLocation(dto.location());
                     e.setCapacity(dto.capacity());
                     Event saved = eventRepository.save(e);
+                    saved.getRegistrations().forEach(r -> changes.save(new ScheduleChange(r, false)));
                     return ResponseEntity.ok(new EventDto(saved.getId(), saved.getTitle(), saved.getStartAt(), saved.getLocation(), saved.getCapacity(), saved.getEventTypeId(), saved.getLinkedGameIds()));
                 })
                 .orElse(ResponseEntity.notFound().build());
     }
 
+    @Transactional
     @DeleteMapping("/events/{id}")
     public ResponseEntity<Void> deleteEvent(@PathVariable Long id) {
         if (!eventRepository.existsById(id)) {
             return ResponseEntity.notFound().build();
         }
+        registrationRepository.findByEventId(id).forEach(r -> changes.save(new ScheduleChange(r, true)));
         eventRepository.deleteById(id);
         return ResponseEntity.noContent().build();
     }

@@ -17,15 +17,6 @@ public class EventConsumer {
         this.gameService = gameService;
     }
 
-    @RabbitListener(queues = RabbitMQConfig.EVENT_QUEUE)
-    public void recevoirNotification(String message) {
-        System.out.println("===========================");
-        System.out.println("    NOUVELLE NOTIFICATION  ");
-        System.out.println("===========================");
-        System.out.println(message);
-        System.out.println("===========================");
-    }
-
     @RabbitListener(queues = RabbitMQConfig.GAME_ACTIVATION_QUEUE)
     public void handleGameActivation(String message) {
         try {

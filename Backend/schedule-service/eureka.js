@@ -1,4 +1,5 @@
 const http = require('http');
+const os = require('node:os');
 
 const SERVICE_NAME = 'schedule-service';
 const DEFAULT_EUREKA_PORTS = [8761, 8762];
@@ -33,13 +34,17 @@ function requestEureka({ host, port, path, method, body, timeoutMs }) {
 }
 
 function buildInstanceXml(instanceId, actualPort) {
+  const hostname = process.env.EUREKA_INSTANCE_HOSTNAME || 'localhost';
+  const address = hostname === 'localhost' ? '127.0.0.1' : Object.values(os.networkInterfaces())
+    .flat().find(entry => entry.family === 'IPv4' && !entry.internal)?.address;
+  const ip = process.env.EUREKA_INSTANCE_IP || address || '127.0.0.1';
   return (
     '<?xml version="1.0" encoding="UTF-8"?>' +
     '<instance>' +
     '<instanceId>' + instanceId + '</instanceId>' +
-    '<hostName>localhost</hostName>' +
+    '<hostName>' + hostname + '</hostName>' +
     '<app>' + SERVICE_NAME + '</app>' +
-    '<ipAddr>127.0.0.1</ipAddr>' +
+    '<ipAddr>' + ip + '</ipAddr>' +
     '<port enabled="true">' + actualPort + '</port>' +
     '<vipAddress>' + SERVICE_NAME + '</vipAddress>' +
     '<dataCenterInfo class="com.netflix.appinfo.InstanceInfo$DefaultDataCenterInfo">' +
@@ -58,11 +63,17 @@ function startEurekaRegistration(actualPort, options = {}) {
     `${SERVICE_NAME}:${Math.random().toString(36).substring(2, 11)}`;
   const logger = options.logger || console;
   const instanceXml = buildInstanceXml(instanceId, actualPort);
-  const peers = ports.map((port) => ({ port, registered: false, inFlight: false }));
+  const hosts = process.env.EUREKA_HOSTS?.split(',').map(value => value.trim());
+  if (hosts && (hosts.length !== ports.length || hosts.some(value => !value))) {
+    throw new Error('EUREKA_HOSTS must provide one hostname per EUREKA_PORTS entry');
+  }
+  const peers = ports.map((port, index) => ({
+    host: hosts?.[index] || host, port, registered: false, inFlight: false,
+  }));
 
   async function register(peer) {
     const response = await requestEureka({
-      host,
+      host: peer.host,
       port: peer.port,
       path: `/eureka/apps/${SERVICE_NAME}`,
       method: 'POST',
@@ -80,7 +91,7 @@ function startEurekaRegistration(actualPort, options = {}) {
 
   async function renew(peer) {
     const response = await requestEureka({
-      host,
+      host: peer.host,
       port: peer.port,
       path: `/eureka/apps/${SERVICE_NAME}/${encodeURIComponent(instanceId)}`,
       method: 'PUT',

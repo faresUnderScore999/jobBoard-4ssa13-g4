@@ -8,7 +8,7 @@ const { startEurekaRegistration } = require('./eureka');
 const app = express();
 app.use(express.json());
 
-const PORT = 0;
+const PORT = Number(process.env.PORT ?? 0);
 
 // Routes
 app.get('/health', (req, res) => {

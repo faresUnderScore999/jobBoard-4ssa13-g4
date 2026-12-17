@@ -130,3 +130,29 @@ test('keeps a healthy peer renewed while retrying an unavailable peer', async ()
   assert.equal(healthyMethods[0], 'POST');
   assert.ok(recoveringMethods.includes('PUT'));
 });
+
+test('uses one configured Eureka host per port for registration and renewal', async (t) => {
+  const methods = [[], []];
+  const ports = [];
+  for (const calls of methods) {
+    const peer = await startMockEureka((request, response) => {
+      calls.push(request.method);
+      request.resume();
+      request.on('end', () => respond(response, request.method === 'POST' ? 204 : 200));
+    });
+    ports.push(peer.port);
+  }
+  const previous = process.env.EUREKA_HOSTS;
+  process.env.EUREKA_HOSTS = '127.0.0.1,127.0.0.1';
+  t.after(() => {
+    if (previous === undefined) delete process.env.EUREKA_HOSTS;
+    else process.env.EUREKA_HOSTS = previous;
+  });
+  const registration = startEurekaRegistration(8080, {
+    host: 'invalid.invalid', ports, renewalIntervalMs: 20,
+    logger: { info() {}, error() {} },
+  });
+  cleanup.push(() => registration.stop());
+  await waitFor(() => methods.every(calls => calls.includes('PUT')));
+  for (const calls of methods) assert.deepEqual(calls.slice(0, 2), ['POST', 'PUT']);
+});

@@ -1,7 +1,7 @@
 require('dotenv').config();
 
 const express = require('express');
-const { initDB } = require('./db');
+const { initDB, getSchedule, getEventSchedule } = require('./db');
 const { connectRabbitMQ } = require('./rabbit');
 const { startEurekaRegistration } = require('./eureka');
 
@@ -26,14 +26,18 @@ app.get('/info', (req, res) => {
 app.get('/schedule/:childId', async (req, res) => {
   try {
     const { childId } = req.params;
-    const { pool } = require('./db');
-    const result = await pool.query(
-      'SELECT * FROM schedule WHERE child_id = $1 ORDER BY start_at ASC',
-      [childId]
-    );
-    res.json(result.rows);
+    res.json(await getSchedule(childId));
   } catch (err) {
     console.error('[GET /schedule] Error:', err.message);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+app.get('/schedule/events/:childId', async (req, res) => {
+  try {
+    res.json(await getEventSchedule(req.params.childId));
+  } catch (err) {
+    console.error('[GET /schedule/events] Error:', err.message);
     res.status(500).json({ error: 'Internal server error' });
   }
 });

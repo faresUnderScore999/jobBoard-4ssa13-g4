@@ -1,5 +1,5 @@
 const amqp = require('amqplib');
-const { addAppointmentToSchedule, removeAppointmentFromSchedule, addGameToSchedule } = require('./db');
+const { applyRegistration, addAppointmentToSchedule, removeAppointmentFromSchedule, addGameToSchedule } = require('./db');
 
 let channel = null;
 
@@ -15,6 +15,34 @@ function parseEvent(text) {
   return data;
 }
 
+async function consumeRegistration(ch, msg, save = applyRegistration) {
+  if (!msg) return;
+  let data;
+  try {
+    data = JSON.parse(msg.content.toString());
+    const fields = ['registrationId', 'revision', 'eventId', 'childId', 'title', 'location', 'startAt', 'status'];
+    if (!fields.every(key => typeof data?.[key] === 'string') ||
+        !/^\d+$/.test(data.revision) || !data.childId.trim() || !data.status.trim() ||
+        Number.isNaN(Date.parse(data.startAt))) {
+      throw new Error('Invalid registration fields');
+    }
+  } catch (err) {
+    console.error('[RabbitMQ] Invalid event.registration:', err.message);
+    ch.nack(msg, false, false);
+    return;
+  }
+
+  try {
+    await save(data);
+  } catch (err) {
+    console.error('[RabbitMQ] Schedule write failed:', err.message);
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    ch.nack(msg, false, true);
+    return;
+  }
+  ch.ack(msg);
+}
+
 async function connectRabbitMQ() {
   try {
     const conn = await amqp.connect({
@@ -24,6 +52,12 @@ async function connectRabbitMQ() {
       password: process.env.RABBITMQ_PASSWORD || 'guest',
     });
     channel = await conn.createChannel();
+
+    const registrations = await conn.createChannel();
+    await registrations.assertQueue('event.registration', { durable: true });
+    await registrations.prefetch(1);
+    await registrations.consume('event.registration',
+      msg => consumeRegistration(registrations, msg), { noAck: false });
 
     await channel.assertQueue('consultation.confirmed', { durable: true });
     await channel.assertQueue('consultation.cancelled', { durable: true });
@@ -80,7 +114,7 @@ async function connectRabbitMQ() {
       { noAck: false }
     );
 
-    console.log('[RabbitMQ] Connected and consuming consultation.confirmed / consultation.cancelled / game.played');
+    console.log('[RabbitMQ] Connected and consuming event.registration / consultation.confirmed / consultation.cancelled / game.played');
   } catch (err) {
     console.error('[RabbitMQ] Connection error:', err.message);
     setTimeout(connectRabbitMQ, 5000);
@@ -89,5 +123,6 @@ async function connectRabbitMQ() {
 
 module.exports = {
   connectRabbitMQ,
+  consumeRegistration,
   channel: () => channel,
 };

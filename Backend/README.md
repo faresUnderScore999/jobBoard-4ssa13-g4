@@ -9,7 +9,6 @@ Projet-AWD/
 ├── Backend/
 │   ├── api-gateway/
 │   ├── discovery-service/
-│   ├── auth-user-service/
 │   ├── schedule-service/          # Microservice commun
 │   ├── consultation-service/ (molka)
 │   ├── course-eval-service/ (dora)
@@ -30,11 +29,6 @@ Responsabilités : routage des requêtes, équilibrage de charge, limitation de 
 Registre de services (Netflix Eureka / Consul).
 
 Responsabilités : enregistrement et découverte dynamique des services. Permet aux microservices de se trouver et communiquer entre eux sans adresses IP ou ports codés en dur.
-
-### auth-user-service/
-Gestion de la sécurité et de l'identité des utilisateurs.
-
-Responsabilités : authentification des utilisateurs, vérification des identifiants, contrôle d'accès basé sur les rôles (RBAC), et émission de JSON Web Tokens (JWT) utilisés dans tout le système.
 
 ### schedule-service/
 Microservice commun pour la gestion des plannings et rendez-vous.

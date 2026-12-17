@@ -173,13 +173,10 @@ Returns all events.
 
 ## Registrations
 
-All GET endpoints under `/events/registrations/**` require an authenticated user with the `ADMIN` role. Event-server verifies the caller's Bearer token through auth-user-service using Eureka service discovery. Missing/invalid tokens, non-admin users, or an unavailable auth-user-service are denied with HTTP 403. Registration writes and `GET /events/events/{id}/registrations` are not covered by this check.
-
 ### List all registrations
 **`GET /events/registrations`**
 
 Returns all registrations.
-Requires a valid Bearer token for a user whose role is `ADMIN`. The event-server verifies the token and role with auth-user-service through Eureka discovery. Requests are denied with HTTP 403 if the caller is not an administrator or role verification is unavailable.
 
 **Response (200):**
 ```json
@@ -190,8 +187,6 @@ Requires a valid Bearer token for a user whose role is `ADMIN`. The event-server
 
 ### Get registration by ID
 **`GET /events/registrations/{id}`**
-
-Requires the same ADMIN verification as listing all registrations.
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
@@ -229,8 +224,6 @@ Requires the same ADMIN verification as listing all registrations.
 
 ### Get registrations by event ID
 **`GET /events/registrations/events/{eventId}`**
-
-Requires the same ADMIN verification as listing all registrations.
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
@@ -274,3 +267,17 @@ Requires the same ADMIN verification as listing all registrations.
 - `EventType` **1 → N** `Event` (categorized as)
 - `Event` **1 → N** `Registration` (has)
 - `Event` **N → N** `Game` (linked via `linkedGameIds`)
+
+## Schedule synchronization
+
+Creating an event alone sends no notification. Creating a registration with
+`POST /events/registrations` adds the event to `GET /schedule/{userId}` asynchronously,
+including when the registration is `PENDING`. The registration's `userId` must be
+the child's schedule identifier. Updating the registration or event refreshes
+the entry. Cancellation or deletion removes it from the visible schedule.
+
+The same transaction saves the registration change and an `event_schedule_outbox`
+row. Every two seconds the publisher sends committed changes to RabbitMQ on
+`event.registration` and removes each row after broker confirmation. A successful
+registration response can arrive before the schedule updates. Existing registrations
+are synchronized on their next update. The game activation queue is unchanged.

@@ -21,11 +21,12 @@
 
 ## 1. Overview
 
-The schedule-service is a Node.js microservice that consumes asynchronous RabbitMQ events published by the consultation-service and game-service and manages child appointment and game schedules in a PostgreSQL database.
+The schedule-service is a Node.js microservice that consumes asynchronous RabbitMQ events published by the consultation-service, event-server and game-service and manages child appointment, event and game schedules in a PostgreSQL database.
 
 It is a **consumer only** — it listens to three RabbitMQ queues:
 - `consultation.confirmed` → adds the appointment to the `schedule` table
 - `consultation.cancelled` → removes the appointment from the `schedule` table
+- `event.registration` → updates the child’s event schedule
 - `game.played` → adds the game session to the `game_schedule` table
 
 ---
@@ -66,7 +67,8 @@ All endpoints return JSON.
 |--------|----------|------|-------|
 | `GET` | `/health` | Service health check | 200 |
 | `GET` | `/info` | Service metadata | 200 |
-| `GET` | `/schedule/:childId` | List scheduled appointments for a child | 200, 500 |
+| `GET` | `/schedule/:childId` | List appointments and event registrations by start time | 200, 500 |
+| `GET` | `/schedule/events/:childId` | List only this child’s events by start time | 200, 500 |
 | `GET` | `/schedule/games/:childId` | List scheduled game sessions for a child | 200, 500 |
 
 ### Example — Health check
@@ -87,6 +89,16 @@ curl http://localhost:<PORT>/schedule/child123
 # Response: [{ "id": 1, "appointment_id": "...", "child_id": "child123", ... }]
 ```
 
+### Example — Get a child's events through the gateway
+
+```bash
+curl http://localhost:8085/schedule/events/user-123
+```
+
+Returns event registrations in ascending start time order, including pending and
+confirmed registrations. Cancelled and deleted registrations are hidden. The response
+is an empty array when no events match.
+
 ### Example — Get child's game schedule
 ```bash
 curl http://localhost:<PORT>/schedule/games/child123
@@ -103,6 +115,7 @@ The schedule-service is a **consumer** of three durable RabbitMQ queues:
 |-------|-------|--------|
 | `consultation.confirmed` | `ConsultationConfirmed` | Insert appointment into `schedule` table |
 | `consultation.cancelled` | `ConsultationCancelled` | Delete appointment from `schedule` table |
+| `event.registration` | JSON registration snapshot | Update `event_schedule` if the revision is newer |
 | `game.played` | `GamePlayed` | Insert game session into `game_schedule` table |
 
 ### Event message format (plain text)
@@ -263,3 +276,29 @@ curl http://localhost:<PORT>/schedule/games/child123
 - [`Backend/endpoint.md`](file:///home/yamaha/Desktop/jobBoard-4ssa13-g4/Backend/endpoint.md) — Platform-wide API documentation (inter-service async contracts).
 - [`Backend/consultation-service/test-scenario-async-rabbitmq.md`](file:///home/yamaha/Desktop/jobBoard-4ssa13-g4/Backend/consultation-service/test-scenario-async-rabbitmq.md) — Async RabbitMQ test scenario executed against consultation-service.
 - [`Backend/RabbitMQ/README.md`](file:///home/yamaha/Desktop/jobBoard-4ssa13-g4/Backend/RabbitMQ/README.md) — RabbitMQ setup and configuration.
+
+
+## Event registrations
+
+`GET /schedule/:childId` returns appointments and events ordered by `start_at`.
+Use `entry_type` to distinguish `appointment` from `event`. For events, the identifier is
+`registration_id`. The registration's `userId` supplies `child_id`.
+
+```json
+{
+  "entry_type": "event",
+  "registration_id": "12",
+  "event_id": "8",
+  "child_id": "child-1",
+  "title": "Painting",
+  "location": "Studio",
+  "start_at": "2027-05-01T10:00:00.000Z",
+  "status": "PENDING"
+}
+```
+
+The durable `event.registration` queue carries JSON snapshots with `registrationId`,
+`revision`, `eventId`, `childId`, `title`, `location`, `startAt` and `status`.
+The consumer acknowledges each message after the database write. Each registration
+has one row. Cancelled and deleted rows stay hidden so older deliveries cannot
+restore them. A later confirmation makes the event visible again.

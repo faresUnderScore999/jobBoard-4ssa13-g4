@@ -1,15 +1,10 @@
 package com.example.gateway;
 
-import java.time.Duration;
-
-import io.github.resilience4j.timelimiter.TimeLimiterRegistry;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.web.reactive.server.WebTestClient;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
 
 @SpringBootTest(
@@ -22,18 +17,6 @@ class GatewayCircuitBreakerTests {
 
     @Value("${local.server.port}")
     private int port;
-
-    @Autowired
-    private TimeLimiterRegistry timeLimiterRegistry;
-
-    @Test
-    void authServiceCircuitBreakerAllowsDatabaseWorkToComplete() {
-        assertEquals(
-                Duration.ofSeconds(10),
-                timeLimiterRegistry.timeLimiter("authUserServiceCircuitBreaker")
-                        .getTimeLimiterConfig()
-                        .getTimeoutDuration());
-    }
 
     @Test
     void forwardsToFallbackWhenEventServerIsUnavailable() {

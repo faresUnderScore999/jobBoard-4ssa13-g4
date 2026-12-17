@@ -1,0 +1,224 @@
+name: autismcare
+
+# Les images Java et Keycloak contiennent bash, mais pas nécessairement curl.
+x-http: &http
+  test:
+    - CMD
+    - bash
+    - -ec
+    - |
+      exec 3<>/dev/tcp/127.0.0.1/$$HEALTH_PORT
+      printf 'GET %s HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' "$$HEALTH_PATH" >&3
+      read -r status <&3
+      [[ "$$status" == *" 200 "* ]]
+  interval: 10s
+  timeout: 5s
+  retries: 12
+  start_period: 40s
+
+x-ready: &ready
+  condition: service_healthy
+
+x-java: &java
+  JAVA_TOOL_OPTIONS: "-XX:ActiveProcessorCount=2 -Xmx256m"
+  EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-peer1:8761/eureka/,http://eureka-peer2:8762/eureka/
+  EUREKA_INSTANCE_PREFERIPADDRESS: "true"
+  HEALTH_PORT: "8080"
+  HEALTH_PATH: /actuator/health
+
+x-rabbit: &rabbit
+  SPRING_RABBITMQ_HOST: rabbitmq
+  SPRING_RABBITMQ_USERNAME: autismcare
+  SPRING_RABBITMQ_PASSWORD: local-rabbit
+
+x-jdbc: &jdbc
+  <<: [*java, *rabbit]
+  SPRING_DATASOURCE_HIKARI_MAXIMUMPOOLSIZE: "4"
+
+x-peer: &peer
+  build: ./eureka-server
+  image: autismcare/eureka-server:local
+  healthcheck: *http
+
+services:
+  # Seuls resource-service et communication-service utilisent ce MongoDB.
+  mongo:
+    image: mongo:7.0
+    volumes:
+      - mongodata:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok || quit(1)"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    environment:
+      RABBITMQ_DEFAULT_USER: autismcare
+      RABBITMQ_DEFAULT_PASS: local-rabbit
+      ERL_FLAGS: "+S 2:2"
+    volumes:
+      - rabbitdata:/var/lib/rabbitmq
+    hostname: rabbitmq
+    ports:
+      - "127.0.0.1:${RABBIT_UI_PORT:-15672}:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_running"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+
+  keycloak:
+    extends:
+      file: ./Keycloak/docker-compose.yml
+      service: keycloak
+    container_name: !reset null
+    environment:
+      KC_HEALTH_ENABLED: "true"
+      JAVA_OPTS_APPEND: "-XX:ActiveProcessorCount=2 -Xmx384m"
+      HEALTH_PORT: "9000"
+      HEALTH_PATH: /health/ready
+    ports: !override
+      - "127.0.0.1:${KEYCLOAK_PORT:-8180}:8080"
+    healthcheck: *http
+
+  eureka-peer1:
+    <<: *peer
+    hostname: eureka-peer1
+    environment:
+      SPRING_PROFILES_ACTIVE: peer1
+      JAVA_TOOL_OPTIONS: "-XX:ActiveProcessorCount=2 -Xmx192m"
+      EUREKA_INSTANCE_HOSTNAME: eureka-peer1
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-peer2:8762/eureka/
+      HEALTH_PORT: "8761"
+      HEALTH_PATH: /eureka/apps
+    ports:
+      - "127.0.0.1:${EUREKA_PORT_1:-8761}:8761"
+
+  eureka-peer2:
+    <<: *peer
+    hostname: eureka-peer2
+    environment:
+      SPRING_PROFILES_ACTIVE: peer2
+      JAVA_TOOL_OPTIONS: "-XX:ActiveProcessorCount=2 -Xmx192m"
+      EUREKA_INSTANCE_HOSTNAME: eureka-peer2
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-peer1:8761/eureka/
+      HEALTH_PORT: "8762"
+      HEALTH_PATH: /eureka/apps
+    ports:
+      - "127.0.0.1:${EUREKA_PORT_2:-8762}:8762"
+
+  gateway:
+    build: ./gateway
+    image: autismcare/gateway:local
+    depends_on:
+      eureka-peer1: *ready
+      eureka-peer2: *ready
+      keycloak: *ready
+    environment:
+      <<: *java
+      HEALTH_PORT: "8085"
+      HEALTH_PATH: /actuator/info
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUERURI: http://localhost:${KEYCLOAK_PORT:-8180}/realms/AutismCare
+    ports:
+      - "127.0.0.1:${GATEWAY_PORT:-8085}:8085"
+    healthcheck: *http
+
+  schedule-service:
+    build: ./schedule-service
+    image: autismcare/schedule-service:local
+    depends_on:
+      gateway: *ready
+      rabbitmq: *ready
+    environment:
+      EUREKA_HOSTS: eureka-peer1,eureka-peer2
+      EUREKA_PORTS: 8761,8762
+      RABBITMQ_USERNAME: autismcare
+      RABBITMQ_PASSWORD: local-rabbit
+    volumes:
+      - ./schedule-service/db.js:/app/db.js:ro
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/health').then(r=>process.exit(r.ok?0:1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  cours-service:
+    build: ./cours-service
+    image: autismcare/cours-service:local
+    depends_on:
+      gateway: *ready
+    environment:
+      <<: *java
+    volumes:
+      - ./cours-service/src/main/resources/application.properties:/app/config/application.properties:ro
+    healthcheck: *http
+
+  consultation-service:
+    build: ./consultation-service
+    image: autismcare/consultation-service:local
+    depends_on:
+      gateway: *ready
+      rabbitmq: *ready
+    environment:
+      <<: *jdbc
+    volumes:
+      - ./consultation-service/src/main/resources/application.properties:/app/config/application.properties:ro
+    healthcheck: *http
+
+  event-server:
+    build: ./event-server
+    image: autismcare/event-server:local
+    depends_on:
+      schedule-service: *ready
+      cours-service: *ready
+      rabbitmq: *ready
+    environment:
+      <<: *jdbc
+    volumes:
+      - ./event-server/src/main/resources/application.properties:/app/config/application.properties:ro
+    healthcheck: *http
+
+  game-service:
+    build: ./game-service
+    image: autismcare/game-service:local
+    depends_on:
+      event-server: *ready
+      rabbitmq: *ready
+    environment:
+      <<: *jdbc
+    volumes:
+      - ./game-service/src/main/resources/application.properties:/app/config/application.properties:ro
+    healthcheck: *http
+
+  resource-service:
+    build: ./resource-service
+    image: autismcare/resource-service:local
+    depends_on:
+      game-service: *ready
+      mongo: *ready
+      rabbitmq: *ready
+    environment:
+      <<: [*java, *rabbit]
+      HEALTH_PORT: "8086"
+      MONGODB_URI: mongodb://mongo:27017/resource_db
+    healthcheck: *http
+
+  communication-service:
+    build: ./communication-service
+    image: autismcare/communication-service:local
+    depends_on:
+      resource-service: *ready
+      mongo: *ready
+      consultation-service: *ready
+      rabbitmq: *ready
+    environment:
+      <<: [*java, *rabbit]
+      HEALTH_PORT: "8087"
+      SPRING_MONGODB_URI: mongodb://mongo:27017/communicationdb
+    healthcheck: *http
+
+volumes:
+  mongodata:
+  rabbitdata:

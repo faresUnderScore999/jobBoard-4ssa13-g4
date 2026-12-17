@@ -2,6 +2,116 @@
 
 AutismCare est une application web microservices offrant des outils interactifs, éducatifs et organisationnels pour les enfants autistes, leurs parents, éducateurs et spécialistes.
 
+## Lancement simultané avec Docker Compose
+
+Le [fichier Compose](docker-compose.yml) lance 13 conteneurs avec Docker Compose v2.24.4 ou plus récent. PostgreSQL et le MongoDB des cours restent distants. Seuls les services de ressources et de communication utilisent MongoDB en local.
+
+### Préparer les connexions
+
+- `event-server`, `game-service`, `consultation-service` et `cours-service` utilisent leurs fichiers `application.properties` montés en lecture seule. Le planning utilise son fichier `db.js`. Vérifiez les connexions distantes dans ces fichiers avant le démarrage.
+- Keycloak reprend les paramètres de [sa configuration existante](Keycloak/docker-compose.yml). Sur un nouveau clone, vérifiez que les mots de passe de remplacement ont été renseignés. Le domaine `AutismCare` doit déjà exister sur la base distante.
+- Le conteneur `mongo` fournit les bases locales `resource_db` et `communicationdb`. Son volume `mongodata` conserve les données entre les redémarrages. Il démarre vide et ne reprend pas automatiquement les données d’un MongoDB déjà installé sur la machine.
+
+### Démarrer depuis la racine du dépôt
+
+Arrêtez les instances locales qui occupent les mêmes ports avant de démarrer la pile. Évitez les lancements en double sur une même base distante, notamment pour Keycloak et les producteurs de messages. Au démarrage, Hibernate peut mettre à jour le schéma distant selon la configuration de chaque service.
+
+```sh
+cd Backend
+docker compose up -d --build --wait --wait-timeout 480
+docker compose ps
+```
+
+Le [fichier Compose](docker-compose.yml) attend que les contrôles de santé des dépendances réussissent avant de lancer le service suivant. Les services indépendants démarrent en parallèle.
+
+1. MongoDB, RabbitMQ, Keycloak et les deux serveurs Eureka démarrent ensemble.
+2. Les profils Eureka `peer1` et `peer2` se déclarent mutuellement, sans dépendance de démarrage circulaire.
+3. La passerelle attend Keycloak et les deux registres.
+4. Les services de planning, de cours et de consultation attendent la passerelle et leurs dépendances techniques.
+5. Le service des événements attend les cours et le planning. Le service des jeux attend les événements, puis le service des ressources attend les jeux. Le service de communication attend les ressources et les consultations.
+
+Les URL des deux registres sont fournies aux clients Java et Node.js. Dans les tableaux de bord, vérifiez les inscriptions après le premier cycle de synchronisation.
+
+| Interface | URL locale | Variable du port hôte |
+|---|---|---|
+| Eureka 1 | http://localhost:8761 | `EUREKA_PORT_1` |
+| Eureka 2 | http://localhost:8762 | `EUREKA_PORT_2` |
+| Passerelle | http://localhost:8085 | `GATEWAY_PORT` |
+| Keycloak | http://localhost:8180 | `KEYCLOAK_PORT` |
+| Console RabbitMQ | http://localhost:15672 | `RABBIT_UI_PORT` |
+
+Si les services locaux occupent déjà ces ports, utilisez cette variante depuis `Backend`. Gardez les variables exportées pour les commandes suivantes.
+
+```sh
+export EUREKA_PORT_1=18761 EUREKA_PORT_2=18762 GATEWAY_PORT=18085
+export KEYCLOAK_PORT=18180 RABBIT_UI_PORT=25672
+docker compose up -d --build --wait --wait-timeout 480
+```
+
+RabbitMQ utilise un volume Docker dédié. La console de développement est accessible avec `autismcare` et `local-rabbit`. Les ports publiés sont limités à la boucle locale.
+
+### Diagnostic et arrêt
+
+```sh
+docker compose logs --tail=50 eureka-peer1 eureka-peer2 gateway
+docker compose down
+```
+
+La commande d’arrêt conserve les volumes MongoDB et RabbitMQ. Les bases distantes ne sont pas gérées par Compose.
+
+## Images Docker
+
+Depuis la racine du dépôt, avec Docker et BuildKit, cette commande construit les neuf images locales.
+
+```sh
+./Backend/build-images.sh
+```
+
+Pour construire une seule image, utilisez le dossier du microservice comme contexte.
+
+```sh
+docker build -t autismcare/event-server:local Backend/event-server
+docker image ls 'autismcare/*'
+```
+
+Chaque image porte le nom `autismcare/<dossier>:local`. La compilation Java 25 avec Maven et l’installation des dépendances Node.js 24 se font dans Docker. Le script ne démarre aucun service.
+
+| Dossier | Port interne par défaut | Variables de connexion à fournir au démarrage |
+|---|---|---|
+| `eureka-server` | 8761 | Aucune pour une instance autonome |
+| `gateway` | 8085 | Aucune pour la base de données |
+| `communication-service` | 8087 | `SPRING_MONGODB_URI` |
+| `consultation-service` | 8080 | `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD` |
+| `cours-service` | 8080 | `SPRING_DATA_MONGODB_URI` |
+| `event-server` | 8080 | `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD` |
+| `game-service` | 8080 | `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD` |
+| `resource-service` | 8086 | `MONGODB_URI` |
+| `schedule-service` | 8080 | `DATABASE_URL` |
+
+Les services utilisent un réseau Docker commun où les noms `eureka-server`, `rabbitmq` et `keycloak` désignent les conteneurs correspondants. Les ports internes peuvent être identiques dans plusieurs conteneurs. Pour exposer plusieurs services sur la machine hôte, choisissez des ports hôtes distincts.
+
+### Exemple de démarrage manuel sans Compose
+
+Créez le réseau une fois, puis lancez Eureka et la passerelle.
+
+```sh
+docker network create autismcare
+docker run -d --network autismcare --name eureka-server -p 8761:8761 autismcare/eureka-server:local
+docker run -d --network autismcare --name gateway -p 8085:8085 autismcare/gateway:local
+```
+
+Pour lancer le service des événements, démarrez aussi RabbitMQ sur ce réseau et exportez les trois variables PostgreSQL dans votre terminal. Utilisez une URL JDBC accessible depuis le conteneur.
+
+```sh
+docker run -d --network autismcare --name event-server \
+  -e SPRING_DATASOURCE_URL -e SPRING_DATASOURCE_USERNAME -e SPRING_DATASOURCE_PASSWORD \
+  autismcare/event-server:local
+```
+
+Pour changer la connexion RabbitMQ, utilisez `SPRING_RABBITMQ_HOST`, `SPRING_RABBITMQ_USERNAME` et `SPRING_RABBITMQ_PASSWORD` pour Java, ou `RABBITMQ_HOST`, `RABBITMQ_USERNAME` et `RABBITMQ_PASSWORD` pour Node.js. Pour Eureka, configurez `EUREKA_CLIENT_SERVICEURL_DEFAULTZONE` pour Java ou `EUREKA_HOST` et `EUREKA_PORTS` pour Node.js.
+
+[Keycloak](Keycloak/docker-compose.yml) et [RabbitMQ](RabbitMQ/docker-compose.yml) utilisent déjà leurs images officielles. Si vous les démarrez avec leurs fichiers Compose, rattachez leurs conteneurs au réseau `autismcare`. La passerelle vérifie l’émetteur `http://localhost:8180/realms/AutismCare` et récupère les clés via `http://keycloak:8080`.
+
 ## 📁 Structure du Dépôt
 
 ```text

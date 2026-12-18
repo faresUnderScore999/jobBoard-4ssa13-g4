@@ -4,7 +4,8 @@ import { DatePipe } from '@angular/common';
 import { Page, Feedback } from '../../shared/page';
 import { Icon } from '../../shared/icon';
 import { SignIn } from '../../shared/sign-in';
-import { id, UserError } from '../../core/api';
+import { LinkPicker } from './link-picker';
+import { id } from '../../core/api';
 
 interface Activity {
   id: number;
@@ -29,7 +30,7 @@ const events = '/events/events';
 const registrations = '/events/registrations';
 const mine = registrations + '/me';
 @Component({
-  imports: [FormsModule, Feedback, Icon, SignIn, DatePipe],
+  imports: [FormsModule, Feedback, Icon, SignIn, DatePipe, LinkPicker],
   templateUrl: './events.html',
 })
 export class Events extends Page {
@@ -42,8 +43,6 @@ export class Events extends Page {
   draft = signal<Partial<Activity> | null>(null);
   search = signal('');
   typeName = '';
-  gameIds = '';
-  courseId: number | null = null;
   filtered = computed(() =>
     this.activities().filter((a) =>
       a.title.toLowerCase().includes(this.search().trim().toLowerCase()),
@@ -168,8 +167,6 @@ export class Events extends Page {
   manage(a: Activity) {
     this.roster.set([]);
     this.selected.set(a);
-    this.gameIds = Array.isArray(a.linkedGameIds) ? a.linkedGameIds.join(', ') : '';
-    this.courseId = null;
     this.load();
   }
   update(r: Registration, status: string) {
@@ -180,31 +177,6 @@ export class Events extends Page {
         status,
       });
       await this.refresh();
-    }, true);
-  }
-  linkGames(a: Activity) {
-    const ids = this.gameIds.trim() ? this.gameIds.split(',').map(Number) : [];
-    if (ids.some((i) => !Number.isSafeInteger(i) || i <= 0)) {
-      this.error.set('Enter positive game IDs separated by commas.');
-      return;
-    }
-    if (confirm('Replace all game links for this event?'))
-      this.run(async () => {
-        await this.api.request('POST', events + '/' + a.id + '/games', [...new Set(ids)]);
-        this.notice.set('Game links saved.');
-      }, true);
-  }
-  linkCourse(a: Activity) {
-    this.run(async () => {
-      if (!Number.isSafeInteger(this.courseId) || Number(this.courseId) < 1)
-        throw new UserError('Enter a positive course ID.');
-      const result = await this.api.request<{ linkedCourseIds: number[] }>(
-        'POST',
-        events + '/' + a.id + '/courses',
-        { courseId: this.courseId },
-      );
-      this.notice.set('Linked courses: ' + result.linkedCourseIds.join(', '));
-      this.courseId = null;
     }, true);
   }
 }

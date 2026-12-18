@@ -57,14 +57,8 @@
         <h2>{{ a.title }}</h2>
         <button class="plain" [disabled]="busy()" (click)="change('Browse')">Back to events</button>
       </div>
-      <form ngNativeValidate (ngSubmit)="linkGames(a)">
-        <label>Game IDs, comma separated<input name="games" [(ngModel)]="gameIds" /></label
-        ><button [disabled]="busy()">Replace links</button>
-      </form>
-      <form ngNativeValidate (ngSubmit)="linkCourse(a)">
-        <label>Course ID<input name="course" type="number" min="1" [(ngModel)]="courseId" /></label
-        ><button [disabled]="busy() || !courseId">Link course</button>
-      </form>
+      <ac-link-picker kind="games" [eventId]="a.id" [initialGames]="a.linkedGameIds" />
+      <ac-link-picker kind="courses" [eventId]="a.id" />
       <h3>Registrations</h3>
       @for (r of roster(); track r.id) {
         <div class="row entry">

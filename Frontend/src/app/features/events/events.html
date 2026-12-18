@@ -1,0 +1,144 @@
+<div class="row">
+  <h1>Events</h1>
+  @if (session.subject()) {
+    <button class="plain" [disabled]="busy()" (click)="load()">
+      <ac-icon name="refresh" />Refresh
+    </button>
+  }
+</div>
+<p>Find activities and manage your registrations.</p>
+@if (!session.subject()) {
+  <section class="panel"><ac-sign-in action="browse events" /></section>
+} @else {
+  <div class="tabs">
+    @for (t of ['Browse', 'Recommended', 'My registrations']; track t) {
+      <button [disabled]="busy()" [class.active]="t === tab()" (click)="change(t)">{{ t }}</button>
+    }
+  </div>
+  <app-feedback [page]="this" />
+  @if (draft(); as a) {
+    <section class="panel">
+      <h2>{{ a.id ? 'Edit' : 'Create' }} event</h2>
+      <form ngNativeValidate #form="ngForm" (ngSubmit)="save(a)">
+        <label
+          >Event title<input required pattern=".*\S.*" name="title" [(ngModel)]="a.title"
+        /></label>
+        <label
+          >Location<input required pattern=".*\S.*" name="location" [(ngModel)]="a.location"
+        /></label>
+        <label
+          >Date and time<input required type="datetime-local" name="start" [(ngModel)]="a.startAt"
+        /></label>
+        <label
+          >Capacity<input required min="1" type="number" name="capacity" [(ngModel)]="a.capacity"
+        /></label>
+        <label
+          >Event type<select name="type" [disabled]="!!a.id" required [(ngModel)]="a.eventTypeId">
+            @for (t of types(); track t.id) {
+              <option [ngValue]="t.id">{{ t.name }}</option>
+            }
+          </select></label
+        >
+        <button [disabled]="form.invalid || busy()">Save event</button
+        ><button type="button" class="plain" [disabled]="busy()" (click)="change('Browse')">
+          Cancel
+        </button>
+      </form>
+      @if (!a.id) {
+        <form ngNativeValidate (ngSubmit)="addType()">
+          <label>New event type<input name="name" [(ngModel)]="typeName" /></label
+          ><button [disabled]="busy() || !typeName.trim()">Add type</button>
+        </form>
+      }
+    </section>
+  } @else if (selected(); as a) {
+    <section class="panel">
+      <div class="row">
+        <h2>{{ a.title }}</h2>
+        <button class="plain" [disabled]="busy()" (click)="change('Browse')">Back to events</button>
+      </div>
+      <form ngNativeValidate (ngSubmit)="linkGames(a)">
+        <label>Game IDs, comma separated<input name="games" [(ngModel)]="gameIds" /></label
+        ><button [disabled]="busy()">Replace links</button>
+      </form>
+      <form ngNativeValidate (ngSubmit)="linkCourse(a)">
+        <label>Course ID<input name="course" type="number" min="1" [(ngModel)]="courseId" /></label
+        ><button [disabled]="busy() || !courseId">Link course</button>
+      </form>
+      <h3>Registrations</h3>
+      @for (r of roster(); track r.id) {
+        <div class="row entry">
+          <div>{{ r.userId }} · {{ r.status }}</div>
+          @if (r.status === 'PENDING') {
+            <button [disabled]="busy()" (click)="update(r, 'CONFIRMED')">Confirm</button>
+          }
+          @if (r.status !== 'CANCELLED') {
+            <button class="danger" [disabled]="busy()" (click)="update(r, 'CANCELLED')">
+              Cancel
+            </button>
+          }
+        </div>
+      } @empty {
+        @if (!busy() && !error()) {
+          <p>No registrations yet.</p>
+        }
+      }
+    </section>
+  } @else if (tab() === 'My registrations') {
+    @for (r of bookings(); track r.id) {
+      <section class="panel row">
+        <div>
+          <h3>{{ eventFor(r)?.title || 'Event #' + r.eventId }}</h3>
+          <p>{{ eventFor(r)?.startAt | date: 'medium' }}</p>
+        </div>
+        <span class="chip">{{ r.status }}</span>
+        @if (r.status !== 'CANCELLED') {
+          <button class="danger" [disabled]="busy()" (click)="cancel(r)">
+            Cancel registration
+          </button>
+        }
+      </section>
+    } @empty {
+      @if (!busy() && !error()) {
+        <p class="empty">No registrations yet.</p>
+      }
+    }
+  } @else {
+    <div class="tools">
+      <input aria-label="Search events" placeholder="Search events" [(ngModel)]="search" />
+      @if (session.staff() && tab() === 'Browse') {
+        <button [disabled]="busy()" (click)="edit()">Create event</button>
+      }
+    </div>
+    <div class="grid">
+      @for (a of filtered(); track a.id) {
+        <article class="events">
+          <div class="row">
+            <span class="badge"><ac-icon name="events" /></span
+            ><strong>{{ a.startAt | date: 'MMM d, y' }}</strong>
+          </div>
+          <h3>{{ a.title }}</h3>
+          <p>{{ a.startAt | date: 'shortTime' }} · {{ a.location }}</p>
+          <p>Capacity · {{ a.capacity }}</p>
+          <div class="tools">
+            <button
+              [disabled]="busy() || !!error() || booked(a) || isPast(a)"
+              (click)="register(a)"
+            >
+              {{ booked(a) ? 'Registered' : isPast(a) ? 'Started' : 'Register' }}
+            </button>
+            @if (session.staff()) {
+              <button class="plain" [disabled]="busy()" (click)="manage(a)">Manage</button
+              ><button class="plain" [disabled]="busy()" (click)="edit(a)">Edit</button
+              ><button class="danger" [disabled]="busy()" (click)="remove(a)">Delete</button>
+            }
+          </div>
+        </article>
+      } @empty {
+        @if (!busy() && !error()) {
+          <p>No matching events.</p>
+        }
+      }
+    </div>
+  }
+}

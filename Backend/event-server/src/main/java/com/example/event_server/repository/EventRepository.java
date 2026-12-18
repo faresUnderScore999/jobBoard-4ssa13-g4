@@ -1,6 +1,8 @@
 package com.example.event_server.repository;
 
 import com.example.event_server.entity.Event;
+import jakarta.persistence.LockModeType;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.jpa.repository.Modifying;
@@ -13,6 +15,10 @@ import java.util.Optional;
 
 @Repository
 public interface EventRepository extends JpaRepository<Event, Long> {
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT e FROM Event e WHERE e.id = :id")
+    Optional<Event> lockForRegistration(@Param("id") Long id);
+
     @Query("""
             SELECT DISTINCT e FROM Event e LEFT JOIN FETCH e.linkedGameIds
             WHERE e.startAt >= :now

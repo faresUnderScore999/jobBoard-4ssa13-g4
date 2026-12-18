@@ -64,12 +64,19 @@ Spring Security applies the first matching rule.
 | --- | --- |
 | Any method on `/eureka/**` | Public access |
 | GET on `/events/**` | Any of `admin`, `specialist`, `educator`, `parent`, `child` |
+| POST `/events/registrations/me` and DELETE `/events/registrations/me/{id}` | Any of the five roles above |
 | All other methods on `/events/**` | `admin` or `specialist` |
-| All remaining paths, including `/games/**` | Public access |
+| GET or POST `/games/sessions/me`, DELETE `/games/sessions/me/{id}`, GET `/games/sessions/{id}` | Any of the five roles, with ownership enforced in game-service |
+| Other session routes, GET `/games/games/{id}/sessions`, DELETE `/games/games/{id}` | `admin` or `specialist` |
+| All remaining paths | Public access |
 
 For example, Ahmed's `parent` role allows `GET /events/events`. If he sends `POST /events/events` with the same token, the gateway returns **403 Forbidden** before the request reaches the event server.
 
-The current rules also let all five listed roles read event registrations. The gateway allows game creation and schedule reads without a token.
+Event-server revalidates the token for registration routes. It filters personal
+registrations by the JWT subject and restricts other users’ records and rosters
+to admins and specialists. See [My registrations](../event-server/endpoint.md#my-registrations).
+Game-service verifies the JWT subject for [My sessions](../game-service/API_ENDPOINTS.md#my-sessions).
+The gateway allows game creation and schedule reads without a token.
 
 ## 5. Route the request and return the response
 

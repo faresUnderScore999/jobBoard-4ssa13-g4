@@ -4,6 +4,10 @@ Use the gateway base URL `http://localhost:8085`. All paths below include `/even
 In Postman, select **Authorization → Bearer Token** and paste a Keycloak access
 token. The curl examples read the same token from `$TOKEN`.
 
+For registration requests, see [My registrations](#my-registrations),
+[registration permissions](#registration-permissions) and the
+[Postman ownership test](#test-ownership-in-postman).
+
 ## Synchronous event features
 
 | Method | Gateway path | Gateway roles | Service called via OpenFeign and Eureka |
@@ -199,6 +203,8 @@ entry at `09:00Z` blocks a `10:00` event in Tunis but leaves a `10:01` event eli
 **Response (404):** Event not found.
 
 ### Get registrations for an event
+Only `admin` and `specialist` can read event rosters.
+
 **`GET /events/events/{id}/registrations`**
 
 | Parameter | Type | Description |
@@ -282,7 +288,88 @@ such as `{"gameId":5}`, event-server removes all rows for game 5 from
 
 ## Registrations
 
+### Registration permissions
+
+The gateway and event-server both verify the Keycloak access token for registration
+requests. Roles come from `resource_access.gateway.roles`. Missing or invalid
+tokens return `401`. Insufficient permissions return `403`, except where a
+registration is deliberately hidden with `404`.
+
+| Action | `child`, `parent`, `educator` | `admin`, `specialist` |
+|---|---|---|
+| List, create or cancel via `/me` | Own records only | Own records only |
+| Read a registration by ID | Own records only | Any registration |
+| List everyone or view an event roster | Denied | Allowed |
+| Register another user, edit or permanently delete | Denied | Allowed |
+
+### My registrations
+
+Send a Keycloak access token in the Authorization header. Event-server verifies
+the JWT and uses its `sub` as the owner. All five gateway client roles can use
+these routes. For a parent, the subject represents the parent’s own account.
+No parent-child relationship is inferred. Existing rows must have a `userId`
+matching the Keycloak subject to appear in this list.
+
+| Request | Result |
+|---|---|
+| `GET /events/registrations/me` | 200 with the caller's registrations, including cancelled ones, newest ID first |
+| `GET /events/registrations/{id}` | 200 for the owner or staff, 404 for missing or inaccessible rows |
+| `POST /events/registrations/me` | 201 with a new PENDING registration and a Location header |
+| `DELETE /events/registrations/me/{id}` | 204 after cancellation, 404 for missing or inaccessible rows |
+
+#### Register for an event
+
+Use an upcoming event with available capacity. In Postman, choose **Body → raw → JSON**
+for `POST /events/registrations/me`. Supply only the event ID.
+
+```json
+{"eventId": 5}
+```
+
+```bash
+curl -i -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"eventId":5}' http://localhost:8085/events/registrations/me
+curl -H "Authorization: Bearer $TOKEN" http://localhost:8085/events/registrations/me
+```
+
+Example creation response with HTTP 201 and `Location: /events/registrations/42`
+
+```json
+{"id":42,"eventId":5,"userId":"a42f1c82-9d21-4567-b123-abc123456789","status":"PENDING"}
+```
+
+#### View and cancel a registration
+
+Use the returned registration ID (`42` here) to view or cancel it. The event ID
+(`5`) identifies the event itself.
+
+```bash
+curl -H "Authorization: Bearer $TOKEN" http://localhost:8085/events/registrations/42
+curl -i -X DELETE -H "Authorization: Bearer $TOKEN" http://localhost:8085/events/registrations/me/42
+```
+
+| Status | When it occurs |
+|---|---|
+| 400 | Self-registration has a missing or non-positive `eventId`, or supplies an `id`, `userId` or `status` value |
+| 404 | Event does not exist, or the registration is missing or outside the caller's access |
+| 409 | Event has started, is full, or the caller already has an active registration |
+
+### Test ownership in Postman
+
+Use two different non-staff accounts, A and B. Set `{{baseUrl}}` to
+`http://localhost:8085`. Switch the Bearer token when changing accounts.
+
+1. As A, send `POST {{baseUrl}}/events/registrations/me` with an available event ID. Expect `201` and verify that `userId` equals A’s token subject. Save the returned `id` as `{{registrationId}}`.
+2. As A, send `GET {{baseUrl}}/events/registrations/me`. The new registration appears with status `PENDING`.
+3. As B, repeat the GET. A’s record must be absent. An account with no registrations gets `200` and `[]`.
+4. As B, send `GET {{baseUrl}}/events/registrations/{{registrationId}}` and `DELETE {{baseUrl}}/events/registrations/me/{{registrationId}}`. Both must return `404`.
+5. Switch back to A and repeat the DELETE. Expect `204` and an empty body. Repeating cancellation also returns `204`.
+6. Check A’s list again. The record remains with status `CANCELLED`. [Schedule synchronization](#schedule-synchronization) removes the event from the visible schedule asynchronously.
+
 ### List all registrations
+
+**Staff only** (`admin` or `specialist`).
+
 **`GET /events/registrations`**
 
 Returns all registrations.
@@ -295,6 +382,9 @@ Returns all registrations.
 ```
 
 ### Get registration by ID
+
+The owner, an admin or a specialist can open this record. Other callers with a valid read role receive `404`.
+
 **`GET /events/registrations/{id}`**
 
 | Parameter | Type | Description |
@@ -306,6 +396,9 @@ Returns all registrations.
 **Response (404):** Registration not found.
 
 ### Create registration
+
+**Staff only** (`admin` or `specialist`).
+
 **`POST /events/registrations`**
 
 **Request body:**
@@ -316,22 +409,35 @@ Returns all registrations.
 **Response (201):** Created registration with `Location` header.
 
 ### Update registration
+
+**Staff only** (`admin` or `specialist`).
+
 **`PUT /events/registrations/{id}`**
 
-**Request body:** Same fields as create.
+Include the current owner's `userId` and the new `status`. Omit `eventId` to keep the same event.
+
+```json
+{"userId":"a42f1c82-9d21-4567-b123-abc123456789","status":"CONFIRMED"}
+```
 
 **Response (200):** Updated registration.
 
 **Response (404):** Registration not found.
 
 ### Delete registration
+
+**Staff only** (`admin` or `specialist`).
+
 **`DELETE /events/registrations/{id}`**
 
-**Response (204):** Deleted successfully.
+**Response (204)** permanently removes the record. Use `DELETE /events/registrations/me/{id}` for self-service cancellation.
 
 **Response (404):** Registration not found.
 
 ### Get registrations by event ID
+
+**Staff only** (`admin` or `specialist`).
+
 **`GET /events/registrations/events/{eventId}`**
 
 | Parameter | Type | Description |
@@ -366,7 +472,7 @@ Returns all registrations.
 |-------|------|-------------|
 | `id` | Long | Primary key |
 | `eventId` | Long | FK to event |
-| `userId` | String | User identifier |
+| `userId` | String | Owner’s Keycloak subject. Staff should use this same value when registering on someone’s behalf. |
 | `status` | String | Registration status (e.g. CONFIRMED, PENDING, CANCELLED) |
 
 ---
@@ -381,9 +487,9 @@ Returns all registrations.
 ## Schedule synchronization
 
 Creating an event alone sends no notification. Creating a registration with
-`POST /events/registrations` adds the event to `GET /schedule/{userId}` asynchronously,
-including when the registration is `PENDING`. The registration's `userId` must be
-the child's schedule identifier. Updating the registration or event refreshes
+`POST /events/registrations/me` or `POST /events/registrations` adds the event to `GET /schedule/{userId}` asynchronously,
+including when the registration is `PENDING`. The schedule service uses
+the registration’s `userId` as its `childId`. For a self-registration this is the caller’s JWT subject. Updating the registration or event refreshes
 the entry. Cancellation or deletion removes it from the visible schedule.
 Use `GET /schedule/events/{userId}` to see only event registrations.
 

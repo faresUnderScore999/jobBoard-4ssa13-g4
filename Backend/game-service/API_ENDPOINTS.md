@@ -17,9 +17,11 @@
    - [Deactivate a game](#deactivate-a-game)
    - [Delete a game](#delete-a-game)
    - [Test the workflow in Postman](#test-the-workflow-in-postman)
-3. [Levels (`/games/levels`)](#levels-apilevels)
-4. [Rewards (`/games/rewards`)](#rewards-apirewards)
-5. [Sessions (`/games/sessions`)](#sessions-apisessions)
+3. [Levels (`/games/levels`)](#levels-gameslevels)
+4. [Rewards (`/games/rewards`)](#rewards-gamesrewards)
+5. [Sessions (`/games/sessions`)](#sessions-gamessessions)
+   - [My sessions](#my-sessions)
+   - [Test session ownership in Postman](#test-session-ownership-in-postman)
 6. [Data Models](#data-models)
 7. [Status Codes](#status-codes)
 8. [Running the Service](#running-the-service)
@@ -55,9 +57,9 @@ connect game-service with [event-server](../event-server/endpoint.md#look-up-eve
 | `POST` | `/games/games` | Create a new game | `201`, `400` |
 | `PUT` | `/games/games/{id}` | Update an existing game | `200`, `400`, `404` |
 | `GET` | `/games/games/{id}/events` | List past and upcoming events linked to the game | `200`, `404`, `503` |
-| `DELETE` | `/games/games/{id}` | Delete a game after verifying that no events link to it | `204`, `404`, `409`, `503` |
+| `DELETE` | `/games/games/{id}` | Staff only. Check event links and delete the game | `204`, `401`, `403`, `404`, `409`, `503` |
 | `GET` | `/games/games/{gameId}/levels` | List all levels of a game | `200`, `404` |
-| `GET` | `/games/games/{gameId}/sessions` | List all sessions of a game | `200`, `404` |
+| `GET` | `/games/games/{gameId}/sessions` | Staff only. List all sessions of a game | `200`, `401`, `403` |
 
 ### Examples
 
@@ -173,6 +175,7 @@ while game 3 is already inactive does not publish another message.
 ### Delete a game
 
 `DELETE /games/games/3` calls `GET /events/events/by-game/3/exists` synchronously.
+Use an `admin` or `specialist` Bearer token for this operation.
 Any link, even to a past event, blocks deletion with 409. If event-server cannot
 confirm the game is unlinked, deletion fails with 503. A missing game returns 404.
 A successful delete removes the game and its levels and sessions and returns 204.
@@ -187,7 +190,7 @@ Game-service returns HTTP 409 to the caller in this case.
 
 ### Test the workflow in Postman
 
-Use a disposable active game linked to at least one event. Replace `3` with its
+Use an admin or specialist token for DELETE. Use a disposable active game linked to at least one event. Replace `3` with its
 ID and set the Postman variable `baseUrl` to `http://localhost:8085`.
 
 1. Send `GET {{baseUrl}}/games/games/3/events`. Confirm the array contains the linked event.
@@ -211,7 +214,7 @@ Response (`200`):
 ]
 ```
 
-**List sessions of a game** — `GET /games/games/1/sessions`
+**List sessions of a game (staff only)** — `GET /games/games/1/sessions`
 
 Response (`200`):
 ```json
@@ -325,12 +328,73 @@ Response (`201`):
 ```
 ## Sessions (`/games/sessions`)
 
-CRUD operations for play sessions (a recorded game with a child's score).
+### My sessions
+
+Use the gateway at `http://localhost:8085`. Set **Authorization → Bearer Token**
+to a Keycloak access token. The gateway and game-service validate the token.
+Roles come from `resource_access.gateway.roles`. The five supported roles are
+`admin`, `specialist`, `educator`, `parent` and `child`.
+
+| Request | Who can use it | Result |
+|---|---|---|
+| `GET /games/sessions/me` | All five roles | 200 with the caller’s sessions in descending ID order, or `[]` |
+| `GET /games/sessions/me?gameId=3` | All five roles | 200 with only the caller’s sessions for game 3 |
+| `POST /games/sessions/me` | All five roles | 201 and a Location header pointing to the new session |
+| `GET /games/sessions/{id}` | Owner, admin or specialist | 200 for an accessible session, otherwise 404 |
+| `DELETE /games/sessions/me/{id}` | Owner only, including for staff | 204 on removal, otherwise 404 |
+
+The server stores the verified JWT subject (`sub`) as `childId`. A parent’s token
+identifies the parent. It grants no automatic access to a child’s records.
+Older sessions appear only if their stored `childId` matches the subject.
+
+For `POST /games/sessions/me`, send an existing game ID and a non-negative integer score.
+
+```json
+{"gameId": 3, "score": 850}
+```
+
+Example creation response with `Location: /games/sessions/42`
+
+```json
+{
+  "id": 42,
+  "childId": "a42f1c82-9d21-4567-b123-abc123456789",
+  "score": 850,
+  "playedAt": "2026-12-17T17:00:00",
+  "gameId": 3,
+  "rewardId": null
+}
+```
+
+Game-service sets the play time and rejects supplied `id`, `childId`, `playedAt` or
+`rewardId` values with 400. A missing game returns 404. The score is player-reported.
+Creation publishes `game.played` through RabbitMQ. Deletion permanently removes
+the session in game-service. It does not remove copies in other services, including
+the separate game history in schedule-service.
+
+### Test session ownership in Postman
+
+Set `{{baseUrl}}` to `http://localhost:8085` and use two non-staff accounts A and B.
+
+1. As A, POST the example body to `{{baseUrl}}/games/sessions/me` using an existing game ID. Verify 201 and save the returned session ID as `{{sessionId}}`.
+2. As A, GET `{{baseUrl}}/games/sessions/me`. Check that the new session belongs to A.
+3. As B, repeat the GET. A’s session must be absent.
+4. As B, GET `{{baseUrl}}/games/sessions/{{sessionId}}` and DELETE `{{baseUrl}}/games/sessions/me/{{sessionId}}`. Both should return 404.
+5. As A, repeat the DELETE. Expect 204. The subsequent GET by ID should return 404.
+6. As B, GET `{{baseUrl}}/games/sessions`. Expect 403. Without a token, expect 401.
+
+### Staff management
+
+Only `admin` and `specialist` can list all sessions, list sessions by game, create
+on behalf of others, edit a session, or delete any player's session. For staff
+creation, set `childId` to the intended owner's Keycloak subject. Reports in
+communication-service, consultation-service and resource-service that request
+all sessions also require the calling user's staff token.
+
 
 | Method | Endpoint | Description | Status |
 |--------|----------|-------------|--------|
 | `GET` | `/games/sessions` | List all sessions (optional `?gameId=` filter) | `200` |
-| `GET` | `/games/sessions/{id}` | Get a session by ID | `200`, `404` |
 | `POST` | `/games/sessions` | Record a new play session | `201`, `400`, `404` |
 | `PUT` | `/games/sessions/{id}` | Update an existing session | `200`, `400`, `404` |
 | `DELETE` | `/games/sessions/{id}` | Delete a session by ID | `204`, `404` |
@@ -440,15 +504,17 @@ Response (`201`):
 | `201` | Created — resource created successfully |
 | `204` | No Content — deletion succeeded (empty body) |
 | `400` | Bad Request — invalid input |
-| `404` | Not Found — resource does not exist |
+| `401` | Missing or invalid access token on a protected route |
+| `403` | Missing required role |
+| `404` | Missing resource or inaccessible personal session |
 | `409` | Conflict — an event still references the game |
 | `503` | Service Unavailable — event lookup or link verification failed |
 
 ## Running the Service
 
-```powershell
-# From the game-service directory
-cd C:\Users\HP\Documents\jobBoard-4ssa13-g4\Backend\game-service
+```sh
+# From the repository root
+cd Backend/game-service
 ./mvnw spring-boot:run
 ```
 

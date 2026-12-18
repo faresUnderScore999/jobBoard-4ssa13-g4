@@ -1,0 +1,97 @@
+.hero {
+  border-radius: 24px;
+  background: #dff4ec url('/hills.svg') right bottom/auto 100% no-repeat;
+  overflow: hidden;
+}
+.hero > div {
+  padding: 34px 38px;
+  background: linear-gradient(90deg, #dff4ec 17%, #dff4ec00 62%);
+}
+.hero h1 {
+  font-size: clamp(2rem, 3.4vw, 3.1rem);
+  color: #154842;
+  margin-top: 9px;
+  max-width: 58%;
+}
+.hero p {
+  font-size: 1.05rem;
+  color: #3c605f;
+  max-width: 49%;
+}
+.hero .button {
+  margin-top: 23px;
+  width: fit-content;
+}
+.shortcuts a {
+  padding: 22px 20px;
+  gap: 15px;
+}
+.shortcuts a:hover,
+article:hover {
+  border-color: #9dcfc3;
+}
+.shortcuts a > ac-icon {
+  margin-left: auto;
+  color: #70837f;
+}
+.shortcuts p {
+  font-size: 0.88rem;
+  line-height: 1.35;
+  margin-top: 3px;
+}
+@media (max-width: 1180px) {
+  .shortcuts a {
+    padding: 17px 13px;
+    gap: 10px;
+  }
+}
+@media (max-width: 1180px) {
+  .shortcuts .badge {
+    width: 42px;
+    height: 42px;
+    font-size: 1rem;
+  }
+}
+@media (max-width: 1180px) {
+  .hero {
+    background-size: 65% auto;
+  }
+}
+@media (max-width: 1180px) {
+  .hero > div {
+    padding: 30px;
+  }
+}
+@media (max-width: 745px) {
+  .shortcuts a {
+    padding: 13px 16px;
+    gap: 15px;
+  }
+}
+@media (max-width: 745px) {
+  .shortcuts p {
+    margin-top: 0;
+  }
+}
+@media (max-width: 745px) {
+  .hero > div {
+    padding: 24px 20px 135px;
+    background: none;
+  }
+}
+@media (max-width: 745px) {
+  .hero p,
+  .hero h1 {
+    max-width: 100%;
+  }
+}
+@media (max-width: 745px) {
+  .hero {
+    background-size: auto 135px;
+  }
+}
+@media (max-width: 745px) {
+  .hero .button {
+    margin-top: 15px;
+  }
+}

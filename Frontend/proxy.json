@@ -1,0 +1,7 @@
+{
+  "/backend/**": {
+    "target": "http://localhost:8085",
+    "changeOrigin": true,
+    "pathRewrite": { "^/backend": "" }
+  }
+}

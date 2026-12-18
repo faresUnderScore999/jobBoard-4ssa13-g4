@@ -8,6 +8,10 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
+import org.springframework.web.server.ResponseStatusException;
+import java.net.URI;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -21,6 +25,28 @@ public class SessionController {
 
     public SessionController(SessionService service) {
         this.service = service;
+    }
+
+    @GetMapping("/me")
+    public List<Session> mine(JwtAuthenticationToken caller, @RequestParam(required = false) Long gameId) {
+        return service.mine(caller.getToken().getSubject(), gameId);
+    }
+
+    public record MySession(Long gameId, Integer score, Long id, String childId, Long rewardId, String playedAt) {}
+
+    @PostMapping("/me")
+    public ResponseEntity<Session> recordMine(@RequestBody MySession request, JwtAuthenticationToken caller) {
+        if (request.id() != null || request.childId() != null || request.rewardId() != null || request.playedAt() != null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Only gameId and score are accepted");
+        }
+        var saved = service.recordMine(caller.getToken().getSubject(), request.gameId(), request.score());
+        return ResponseEntity.created(URI.create("/games/sessions/" + saved.getId())).body(saved);
+    }
+
+    @DeleteMapping("/me/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteMine(@PathVariable Long id, JwtAuthenticationToken caller) {
+        service.deleteMine(id, caller.getToken().getSubject());
     }
 
     @GetMapping
@@ -43,8 +69,11 @@ public class SessionController {
             content = @io.swagger.v3.oas.annotations.media.Content(schema = @io.swagger.v3.oas.annotations.media.Schema(implementation = Session.class))),
         @ApiResponse(responseCode = "404", description = "Session not found")
     })
-    public Session get(@Parameter(description = "ID of the session to retrieve") @PathVariable Long id) {
-        return service.findById(id);
+    public Session get(@Parameter(description = "ID of the session to retrieve") @PathVariable Long id,
+                       JwtAuthenticationToken caller) {
+        boolean staff = caller.getAuthorities().stream().anyMatch(a ->
+                a.getAuthority().equals("ROLE_admin") || a.getAuthority().equals("ROLE_specialist"));
+        return staff ? service.findById(id) : service.findMine(id, caller.getToken().getSubject());
     }
 
     @PostMapping

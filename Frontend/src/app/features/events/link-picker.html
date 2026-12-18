@@ -1,0 +1,98 @@
+<div class="row">
+  <h3>{{ games() ? 'Games' : 'Courses' }}</h3>
+  <button class="plain" [disabled]="busy()" (click)="load()">Refresh {{ kind() }}</button>
+</div>
+<p>
+  {{
+    games()
+      ? 'Select games and save your changes. Linking an inactive game activates it.'
+      : 'Link one course at a time. Existing links are confirmed when you link a course.'
+  }}
+</p>
+<div class="filters">
+  <input
+    type="search"
+    [placeholder]="'Search ' + kind() + ' by title or level'"
+    [attr.aria-label]="'Search ' + kind()"
+    [(ngModel)]="search"
+  />
+  <select [attr.aria-label]="'Filter ' + kind() + ' by category'" [(ngModel)]="category">
+    <option value="">All categories</option>
+    @for (c of categories(); track c) {
+      <option [value]="c">{{ c }}</option>
+    }
+  </select>
+</div>
+@if (selected().length) {
+  <div class="selection">
+    <strong>{{ games() ? 'Selected' : 'Linked' }} ({{ selected().length }})</strong>
+    @for (key of selected(); track key) {
+      @if (games()) {
+        <button
+          class="chip"
+          [disabled]="busy()"
+          (click)="toggle(key)"
+          [attr.aria-label]="'Remove ' + title(key) + ' #' + key"
+        >
+          {{ title(key) }} #{{ key }} ×
+        </button>
+      } @else {
+        <span class="chip">{{ title(key) }} #{{ key }}</span>
+      }
+    }
+  </div>
+}
+<app-feedback [page]="this" />
+@if (loaded()) {
+  <div class="results" [attr.aria-label]="kind() + ' results'" role="group">
+    @for (item of matches(); track item.id) {
+      <div class="result" [class.chosen]="selected().includes(item.id)">
+        @if (games()) {
+          <input
+            type="checkbox"
+            [id]="'game-' + item.id"
+            [checked]="selected().includes(item.id)"
+            [disabled]="busy()"
+            (change)="toggle(item.id)"
+          />
+        }
+        <label [attr.for]="games() ? 'game-' + item.id : null">
+          <span
+            >{{ item.title }} <small>#{{ item.id }}</small></span
+          >
+          <small
+            >{{ item.category || 'Uncategorized' }} ·
+            {{ games() ? 'Level ' + item.minLevel + '+' : item.level }}
+            @if (games() && item.active === false) {
+              · Inactive
+            }
+          </small>
+        </label>
+        @if (!games()) {
+          <button
+            [disabled]="busy() || selected().includes(item.id)"
+            (click)="linkCourse(item)"
+            [attr.aria-label]="'Link ' + item.title + ' #' + item.id"
+          >
+            {{ selected().includes(item.id) ? 'Linked' : 'Link course' }}
+          </button>
+        }
+      </div>
+    } @empty {
+      <p>No {{ kind() }} {{ items().length ? 'match your filters' : 'available' }}.</p>
+      @if (search() || category()) {
+        <button class="plain" (click)="search.set(''); category.set('')">Clear filters</button>
+      }
+    }
+  </div>
+  @if (games()) {
+    <div class="selection">
+      <button [disabled]="busy() || !changed()" (click)="saveGames()">Save game links</button>
+      @if (changed()) {
+        <button class="plain" [disabled]="busy()" (click)="selected.set(saved())">
+          Undo changes
+        </button>
+      }
+    </div>
+  }
+}

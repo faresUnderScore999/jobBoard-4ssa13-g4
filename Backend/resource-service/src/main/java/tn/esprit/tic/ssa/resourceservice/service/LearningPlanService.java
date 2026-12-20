@@ -1,4 +1,3 @@
-
 package tn.esprit.tic.ssa.resourceservice.service;
 
 import feign.FeignException;
@@ -7,7 +6,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
-import tn.esprit.tic.ssa.resourceservice.client.AuthUserClient;
 import tn.esprit.tic.ssa.resourceservice.client.CourseClient;
 import tn.esprit.tic.ssa.resourceservice.dto.*;
 
@@ -17,13 +15,11 @@ import java.util.*;
 @RequiredArgsConstructor
 public class LearningPlanService {
 
-    private final AuthUserClient authUserClient;
+    private final KeycloakUserService keycloakUserService;
     private final CourseClient courseClient;
     private final CourseRecommendationService recommendationService;
 
-    public LearningPlanDto generatePlan(
-            Long childId,
-            String authorization) {
+    public LearningPlanDto generatePlan(Long childId) {
 
         if (childId == null || childId <= 0) {
             throw new ResponseStatusException(
@@ -31,22 +27,16 @@ public class LearningPlanService {
                     "Identifiant enfant invalide");
         }
 
-        // 1. Communication synchrone avec Auth User Service
-        UserProfileDto user;
-
-        try {
-            user = authUserClient.getCurrentUser(authorization);
-        } catch (FeignException e) {
-            throw handleFeignError(e, "Auth User Service");
-        }
+        // 1. Recuperation du profil depuis Keycloak
+        UserProfileDto user = keycloakUserService.getCurrentUser();
 
         if (user == null || !user.isActive()) {
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN,
-                    "Utilisateur inactif ou introuvable");
+                    "Profil utilisateur invalide");
         }
 
-        // Autorisation provisoire : ADMIN uniquement
+        // Autorisation : ADMIN uniquement
         if (!"ADMIN".equalsIgnoreCase(user.getRole())) {
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN,
@@ -123,7 +113,6 @@ public class LearningPlanService {
             String priority = calculatePriority(
                     assignment.getProgress());
 
-            // Reutilisation de la fonctionnalite F2
             List<RecommendationDto> resources =
                     recommendationService
                             .recommendByCourse(course.getId())
@@ -149,20 +138,25 @@ public class LearningPlanService {
 
         if (assignments.isEmpty()) {
             recommendation = "Aucun cours affecte a cet enfant.";
+
         } else if (items.isEmpty()) {
             recommendation = "Tous les cours sont termines.";
+
         } else if (!weakCompetences.isEmpty()) {
             recommendation =
                     "Renforcer en priorite les competences faibles "
                             + "et les cours les moins avances.";
+
         } else if (averageProgress < 40) {
             recommendation =
                     "Accompagner davantage l'enfant "
                             + "dans ses cours prioritaires.";
+
         } else if (averageProgress < 70) {
             recommendation =
                     "Poursuivre les cours avec "
                             + "des ressources complementaires.";
+
         } else {
             recommendation =
                     "Consolider les acquis et terminer "
@@ -200,6 +194,7 @@ public class LearningPlanService {
             String serviceName) {
 
         return switch (e.status()) {
+
             case 401 -> new ResponseStatusException(
                     HttpStatus.UNAUTHORIZED,
                     "Authentification invalide ou expiree");

@@ -20,5 +20,13 @@ export const routes: Routes = [
     title: 'Events · AutismCare',
     loadComponent: () => import('./features/events/events').then((m) => m.Events),
   },
+
+  {
+    path: 'resources',
+    title: 'Resources · AutismCare',
+    loadComponent: () =>
+      import('./features/resources/resources')
+        .then((m) => m.Resources),
+  },
   { path: '**', redirectTo: '' },
 ];

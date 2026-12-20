@@ -14,5 +14,6 @@ export class Overview {
     ['events', 'Events', 'Find activities and register'],
     ['games', 'Games', 'Browse and log scores'],
     ['schedule', 'Schedule', 'Plan your day'],
+    ['resources', 'Resources', 'Explore educational resources'],
   ];
 }

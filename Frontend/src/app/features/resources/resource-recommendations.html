@@ -1,0 +1,131 @@
+<section class="panel">
+
+  <h2>Resource recommendations</h2>
+
+  <p>
+    Discover resources adapted to your profile
+    and learning activities.
+  </p>
+
+  <div class="tabs">
+
+    <button
+      [class.active]="mode() === 'personal'"
+      [disabled]="busy()"
+      (click)="changeMode('personal')"
+    >
+      For me
+    </button>
+
+    <button
+      [class.active]="mode() === 'course'"
+      [disabled]="busy()"
+      (click)="changeMode('course')"
+    >
+      By course
+    </button>
+
+  </div>
+
+  <form (ngSubmit)="load()">
+
+    @if (mode() === 'personal') {
+
+      <label>
+        Age (optional)
+
+        <input
+          type="number"
+          name="age"
+          min="0"
+          max="120"
+          [(ngModel)]="age"
+          placeholder="6"
+        />
+
+      </label>
+
+    } @else {
+
+      <label>
+        Course ID
+
+        <input
+          type="number"
+          name="courseId"
+          min="1"
+          required
+          [(ngModel)]="courseId"
+        />
+
+      </label>
+
+    }
+
+    <button
+      type="submit"
+      [disabled]="busy()"
+    >
+      Get recommendations
+      <ac-icon name="arrow" />
+    </button>
+
+  </form>
+
+</section>
+
+<app-feedback [page]="this" />
+
+<div class="grid">
+
+  @for (
+    item of recommendations();
+    track item.resource.id
+    ) {
+
+    <article class="resources">
+
+      <div class="row">
+
+        <span class="badge">
+          <ac-icon name="resources" />
+        </span>
+
+        <span class="chip">
+          Score: {{ item.score }}
+        </span>
+
+      </div>
+
+      <h3>{{ item.resource.title }}</h3>
+
+      <p>{{ item.resource.description }}</p>
+
+      <p>Type: {{ item.resource.type }}</p>
+
+      <p>Level: {{ item.resource.level }}</p>
+
+      <p>
+        Age: {{ item.resource.ageMin }} -
+        {{ item.resource.ageMax }}
+      </p>
+
+      <h3>Why this resource?</h3>
+
+      @for (reason of item.reasons; track $index) {
+        <p>• {{ reason }}</p>
+      }
+
+    </article>
+
+  } @empty {
+
+    @if (searched() && !busy() && !error()) {
+      <p class="empty">
+        No recommendations available.
+      </p>
+    }
+
+  }
+
+</div>

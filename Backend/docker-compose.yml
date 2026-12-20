@@ -1,6 +1,5 @@
 name: autismcare
 
-# Les images Java et Keycloak contiennent bash, mais pas nécessairement curl.
 x-http: &http
   test:
     - CMD
@@ -41,7 +40,9 @@ x-peer: &peer
   healthcheck: *http
 
 services:
-  # Seuls resource-service et communication-service utilisent ce MongoDB.
+
+  # MongoDB
+
   mongo:
     image: mongo:7.0
     volumes:
@@ -51,6 +52,8 @@ services:
       interval: 15s
       timeout: 10s
       retries: 10
+
+  # RabbitMQ
 
   rabbitmq:
     image: rabbitmq:3-management
@@ -69,6 +72,8 @@ services:
       timeout: 10s
       retries: 10
 
+  # Keycloak
+
   keycloak:
     extends:
       file: ./Keycloak/docker-compose.yml
@@ -83,6 +88,8 @@ services:
       - "127.0.0.1:${KEYCLOAK_PORT:-8180}:8080"
     healthcheck: *http
 
+  # Eureka Peer 1
+
   eureka-peer1:
     <<: *peer
     hostname: eureka-peer1
@@ -96,6 +103,8 @@ services:
     ports:
       - "127.0.0.1:${EUREKA_PORT_1:-8761}:8761"
 
+  # Eureka Peer 2
+
   eureka-peer2:
     <<: *peer
     hostname: eureka-peer2
@@ -108,6 +117,8 @@ services:
       HEALTH_PATH: /eureka/apps
     ports:
       - "127.0.0.1:${EUREKA_PORT_2:-8762}:8762"
+
+  # API Gateway
 
   gateway:
     build: ./gateway
@@ -124,6 +135,8 @@ services:
     ports:
       - "127.0.0.1:${GATEWAY_PORT:-8085}:8085"
     healthcheck: *http
+
+  # Schedule Service
 
   schedule-service:
     build: ./schedule-service
@@ -144,6 +157,8 @@ services:
       timeout: 5s
       retries: 12
 
+  # Cours Service
+
   cours-service:
     build: ./cours-service
     image: autismcare/cours-service:local
@@ -154,6 +169,8 @@ services:
     volumes:
       - ./cours-service/src/main/resources/application.properties:/app/config/application.properties:ro
     healthcheck: *http
+
+  # Consultation Service
 
   consultation-service:
     build: ./consultation-service
@@ -166,6 +183,8 @@ services:
     volumes:
       - ./consultation-service/src/main/resources/application.properties:/app/config/application.properties:ro
     healthcheck: *http
+
+  # Event Server
 
   event-server:
     build: ./event-server
@@ -182,6 +201,8 @@ services:
       - ./event-server/src/main/resources/application.properties:/app/config/application.properties:ro
     healthcheck: *http
 
+  # Game Service
+
   game-service:
     build: ./game-service
     image: autismcare/game-service:local
@@ -196,6 +217,8 @@ services:
       - ./game-service/src/main/resources/application.properties:/app/config/application.properties:ro
     healthcheck: *http
 
+  # Resource Service
+
   resource-service:
     build: ./resource-service
     image: autismcare/resource-service:local
@@ -207,7 +230,11 @@ services:
       <<: [*java, *rabbit]
       HEALTH_PORT: "8086"
       MONGODB_URI: mongodb://mongo:27017/resource_db
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUERURI: http://localhost:${KEYCLOAK_PORT:-8180}/realms/AutismCare
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWKSETURI: http://keycloak:8080/realms/AutismCare/protocol/openid-connect/certs
     healthcheck: *http
+
+  # Communication Service
 
   communication-service:
     build: ./communication-service
@@ -222,6 +249,19 @@ services:
       HEALTH_PORT: "8087"
       SPRING_MONGODB_URI: mongodb://mongo:27017/communicationdb
     healthcheck: *http
+
+  # Frontend Angular + Nginx
+
+  frontend:
+    build:
+      context: ../Frontend
+      dockerfile: Dockerfile
+    image: autismcare/frontend:local
+    depends_on:
+      gateway:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:4200:80"
 
 volumes:
   mongodata:

@@ -29,6 +29,8 @@ export class Session {
   readonly subject = signal('');
   readonly name = signal('Guest');
   readonly staff = signal(false);
+  readonly child = signal(false);
+  readonly admin = signal(false);
   async initialize() {
     try {
       const restore = sessionStorage.getItem('restoreSession') === 'yes';
@@ -55,6 +57,13 @@ export class Session {
         );
         this.staff.set(
           ['admin', 'specialist'].some((r) => this.client.hasResourceRole(r, 'gateway')),
+        );
+        this.child.set(
+          this.client.hasResourceRole('child', 'gateway')
+        );
+
+        this.admin.set(
+          this.client.hasResourceRole('admin', 'gateway')
         );
         sessionStorage.setItem('restoreSession', 'yes');
       } else if (restore) sessionStorage.removeItem('restoreSession');

@@ -1,0 +1,106 @@
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports:
+      - "15672:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    networks: [autismcare-net]
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  eureka-server:
+    build: ./Backend/eureka-server
+    ports:
+      - "8761:8761"
+    volumes:
+      - eureka_logs:/app/logs
+    networks: [autismcare-net]
+
+  mongo-cours:
+    image: mongo:7
+    volumes:
+      - mongo_cours_data:/data/db
+    networks: [autismcare-net]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  cours-service-1:
+    image: dorraaaa/cours-service:1.0
+    depends_on:
+      mongo-cours:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+    environment:
+      SERVER_PORT: "8082"
+      MONGODB_URI: mongodb://mongo-cours:27017/coursdb
+      SPRING_RABBITMQ_HOST: rabbitmq
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+      EUREKA_INSTANCE_HOSTNAME: cours-service-1
+      EUREKA_INSTANCE_INSTANCE_ID: cours-service-1
+      EUREKA_INSTANCE_STATUS_PAGE_URL: http://localhost:8085/cours/course-assignments
+      JAVA_TOOL_OPTIONS: "-Xmx256m"
+    volumes:
+      - cours_logs_1:/app/logs
+    networks: [autismcare-net]
+    restart: on-failure
+
+  cours-service-2:
+    image: dorraaaa/cours-service:1.0
+    depends_on:
+      mongo-cours:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+    environment:
+      SERVER_PORT: "8082"
+      MONGODB_URI: mongodb://mongo-cours:27017/coursdb
+      SPRING_RABBITMQ_HOST: rabbitmq
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+      EUREKA_INSTANCE_HOSTNAME: cours-service-2
+      EUREKA_INSTANCE_INSTANCE_ID: cours-service-2
+      EUREKA_INSTANCE_STATUS_PAGE_URL: http://localhost:8085/cours/course-assignments
+      JAVA_TOOL_OPTIONS: "-Xmx256m"
+    volumes:
+      - cours_logs_2:/app/logs
+    networks: [autismcare-net]
+    restart: on-failure
+
+  gateway:
+    build: ./Backend/gateway
+    depends_on:
+      eureka-server:
+        condition: service_started
+    ports:
+      - "8085:8085"
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+      EUREKA_INSTANCE_HOSTNAME: gateway
+      EUREKA_INSTANCE_STATUS_PAGE_URL: http://localhost:8085/actuator/health
+      JAVA_TOOL_OPTIONS: "-Xmx256m"
+    volumes:
+      - gateway_logs:/app/logs
+    networks: [autismcare-net]
+    restart: on-failure
+
+networks:
+  autismcare-net:
+
+volumes:
+  rabbitmq_data:
+  eureka_logs:
+  mongo_cours_data:
+  cours_logs_1:
+  cours_logs_2:
+  gateway_logs:

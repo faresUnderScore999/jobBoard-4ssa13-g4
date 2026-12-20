@@ -1,12 +1,9 @@
-
 package tn.esprit.tic.ssa.resourceservice.service;
 
-import feign.FeignException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
-import tn.esprit.tic.ssa.resourceservice.client.AuthUserClient;
 import tn.esprit.tic.ssa.resourceservice.dto.RecommendationDto;
 import tn.esprit.tic.ssa.resourceservice.dto.UserProfileDto;
 import tn.esprit.tic.ssa.resourceservice.model.*;
@@ -21,12 +18,11 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class RecommendationService {
 
-    private final AuthUserClient authUserClient;
+    private final KeycloakUserService keycloakUserService;
     private final ResourceRepository resourceRepository;
     private final ResourceConsultationRepository consultationRepository;
 
-    public List<RecommendationDto> recommend(
-            String authorization, Integer age) {
+    public List<RecommendationDto> recommend(Integer age) {
 
         if (age != null && (age < 0 || age > 120)) {
             throw new ResponseStatusException(
@@ -34,34 +30,14 @@ public class RecommendationService {
                     "Age invalide");
         }
 
-        // 1. Communication synchrone avec Auth User Service
-        UserProfileDto user;
+        // 1. Recuperation du profil depuis Keycloak
+        UserProfileDto user = keycloakUserService.getCurrentUser();
 
-        try {
-            user = authUserClient.getCurrentUser(authorization);
-        } catch (FeignException e) {
-            if (e.status() == 401) {
-                throw new ResponseStatusException(
-                        HttpStatus.UNAUTHORIZED,
-                        "Authentification invalide");
-            }
-
-            if (e.status() == 403) {
-                throw new ResponseStatusException(
-                        HttpStatus.FORBIDDEN,
-                        "Acces refuse");
-            }
-
-            throw new ResponseStatusException(
-                    HttpStatus.SERVICE_UNAVAILABLE,
-                    "Auth User Service indisponible");
-        }
-
-        // 2. Verification du compte
+        // 2. Verification du profil
         if (user == null || !user.isActive()) {
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN,
-                    "Compte utilisateur inactif");
+                    "Profil utilisateur invalide");
         }
 
         String role = user.getRole();

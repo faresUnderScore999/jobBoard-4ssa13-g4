@@ -6,7 +6,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
-import tn.esprit.tic.ssa.resourceservice.client.*;
+import tn.esprit.tic.ssa.resourceservice.client.CourseClient;
+import tn.esprit.tic.ssa.resourceservice.client.GameClient;
 import tn.esprit.tic.ssa.resourceservice.dto.*;
 import tn.esprit.tic.ssa.resourceservice.repository.ResourceRepository;
 
@@ -16,13 +17,12 @@ import java.util.List;
 @RequiredArgsConstructor
 public class PedagogicalReportService {
 
-    private final AuthUserClient authUserClient;
+    private final KeycloakUserService keycloakUserService;
     private final CourseClient courseClient;
     private final GameClient gameClient;
     private final ResourceRepository resourceRepository;
 
-    public PedagogicalReportDto generateReport(
-            Long childId, String authorization) {
+    public PedagogicalReportDto generateReport(Long childId) {
 
         if (childId == null || childId <= 0) {
             throw new ResponseStatusException(
@@ -30,38 +30,26 @@ public class PedagogicalReportService {
                     "Identifiant enfant invalide");
         }
 
-        UserProfileDto user;
+        // 1. Recuperation du profil depuis Keycloak
+        UserProfileDto user = keycloakUserService.getCurrentUser();
 
-        try {
-            user = authUserClient.getCurrentUser(authorization);
-        } catch (FeignException e) {
-            if (e.status() == 401) {
-                throw new ResponseStatusException(
-                        HttpStatus.UNAUTHORIZED);
-            }
-
-            if (e.status() == 403) {
-                throw new ResponseStatusException(
-                        HttpStatus.FORBIDDEN);
-            }
-
-            throw new ResponseStatusException(
-                    HttpStatus.SERVICE_UNAVAILABLE,
-                    "Auth User Service indisponible");
-        }
-
-        if (user == null || !user.isActive()
+        // 2. Verification du role
+        if (user == null
+                || !user.isActive()
                 || !"ADMIN".equalsIgnoreCase(user.getRole())) {
+
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN,
                     "Acces reserve aux administrateurs");
         }
 
+        // 3. Communication synchrone avec Cours Service
         List<EvaluationResultDto> evaluations;
 
         try {
             evaluations =
                     courseClient.getEvaluationResultsByChild(childId);
+
         } catch (FeignException e) {
             throw new ResponseStatusException(
                     HttpStatus.SERVICE_UNAVAILABLE,
@@ -72,16 +60,22 @@ public class PedagogicalReportService {
             evaluations = List.of();
         }
 
+        // 4. Construction du rapport
         PedagogicalReportDto report =
                 new PedagogicalReportDto();
 
         report.setChildId(childId);
         report.setRequestedBy(user.getEmail());
         report.setTotalEvaluations(evaluations.size());
-
         report.setAverageEvaluationScore(null);
-        report.setAverageGameScore(null);
-        report.setGlobalScore(null);
+        report.setAverageEvaluationScore(
+                evaluations.isEmpty()
+                        ? null
+                        : evaluations.stream()
+                        .mapToInt(EvaluationResultDto::getScore)
+                        .average()
+                        .orElse(0)
+        );        report.setGlobalScore(null);
 
         report.setPerformanceLevel("EN_ATTENTE");
 

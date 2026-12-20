@@ -15,6 +15,7 @@ import {
   UserRound,
   Sun,
   CircleHelp,
+  BookOpen,
 } from 'lucide';
 const shapes = {
   overview: House,
@@ -31,6 +32,7 @@ const shapes = {
   user: UserRound,
   sun: Sun,
   help: CircleHelp,
+  resources: BookOpen,
 };
 @Component({ selector: 'ac-icon', template: '', host: { 'aria-hidden': 'true' } })
 export class Icon {

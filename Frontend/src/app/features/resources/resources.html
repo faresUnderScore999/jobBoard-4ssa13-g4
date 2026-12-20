@@ -1,0 +1,447 @@
+<div class="row">
+  <h1>Resources</h1>
+
+  <button class="plain" [disabled]="busy()" (click)="load()">
+    <ac-icon name="refresh" />
+    Refresh
+  </button>
+</div>
+
+<p>
+  Discover educational resources adapted to your needs.
+</p>
+
+@if (session.subject() && !editor()) {
+
+  <div class="tabs">
+
+    <button
+      [class.active]="tab() === 'library'"
+      [disabled]="busy()"
+      (click)="back(); tab.set('library')"
+    >
+      Library
+    </button>
+
+    <button
+      [class.active]="tab() === 'recommendations'"
+      [disabled]="busy()"
+      (click)="back(); tab.set('recommendations')"
+    >
+      Recommendations
+    </button>
+
+    @if (session.admin()) {
+
+      <button
+        [class.active]="tab() === 'learning'"
+        [disabled]="busy()"
+        (click)="back(); tab.set('learning')"
+      >
+        Learning tools
+      </button>
+    }
+
+    <button
+      [class.active]="tab() === 'games'"
+      [disabled]="busy()"
+      (click)="back(); tab.set('games')"
+    >
+      My game summary
+    </button>
+
+  </div>
+
+}
+
+<app-feedback [page]="this" />
+
+@if (!session.subject()) {
+
+  <ac-sign-in action="access educational resources" />
+
+} @else if (tab() === 'recommendations') {
+
+  <ac-resource-recommendations />
+
+} @else if (tab() === 'learning' && session.admin()) {
+
+  <ac-resource-learning />
+
+} @else if (tab() === 'games') {
+
+  <ac-resource-game-summary />
+
+} @else if (editor(); as draft) {
+  <section class="panel">
+
+    <h2>
+      {{ draft.id ? 'Edit resource' : 'Add resource' }}
+    </h2>
+
+    <form
+      #resourceForm="ngForm"
+      (ngSubmit)="save(draft)"
+    >
+
+      <label>
+        Title
+        <input
+          name="title"
+          required
+          [(ngModel)]="draft.title"
+        />
+      </label>
+
+      <label>
+        Description
+        <input
+          name="description"
+          [(ngModel)]="draft.description"
+        />
+      </label>
+
+      <label>
+        Type
+
+        <select
+          name="type"
+          required
+          [(ngModel)]="draft.type"
+        >
+          @for (type of types; track type) {
+            <option [value]="type">
+              {{ type }}
+            </option>
+          }
+        </select>
+
+      </label>
+
+      <label>
+        Level
+
+        <select
+          name="level"
+          required
+          [(ngModel)]="draft.level"
+        >
+          @for (level of levels; track level) {
+            <option [value]="level">
+              {{ level }}
+            </option>
+          }
+        </select>
+
+      </label>
+
+      <label>
+        Minimum age
+
+        <input
+          type="number"
+          name="ageMin"
+          min="0"
+          max="120"
+          required
+          [(ngModel)]="draft.ageMin"
+        />
+      </label>
+
+      <label>
+        Maximum age
+
+        <input
+          type="number"
+          name="ageMax"
+          min="0"
+          max="120"
+          required
+          [(ngModel)]="draft.ageMax"
+        />
+      </label>
+
+      <button
+        type="submit"
+        [disabled]="busy() || resourceForm.invalid"
+      >
+        Save resource
+      </button>
+
+      <button
+        type="button"
+        class="plain"
+        [disabled]="busy()"
+        (click)="back()"
+      >
+        Cancel
+      </button>
+
+    </form>
+
+  </section>
+
+} @else if (selected(); as resource) {
+
+  <section class="panel">
+
+    <div class="row">
+
+      <h2>{{ resource.title }}</h2>
+
+      <button
+        class="plain"
+        [disabled]="busy()"
+        (click)="back()"
+      >
+        Back to library
+      </button>
+
+    </div>
+
+    <p>{{ resource.description }}</p>
+
+    <div class="tools">
+
+      <span class="chip">
+        {{ resource.type }}
+      </span>
+
+      <span class="chip">
+        {{ resource.level }}
+      </span>
+
+      <span class="chip">
+        Age {{ resource.ageMin }} - {{ resource.ageMax }}
+      </span>
+
+    </div>
+
+    <!-- STATISTICS : ADMIN / SPECIALIST -->
+
+    @if (session.staff()) {
+
+      <button
+        class="plain"
+        [disabled]="busy()"
+        (click)="loadStatistics(resource)"
+      >
+        <ac-icon name="refresh" />
+        View statistics
+      </button>
+
+      @if (statistics(); as stats) {
+
+        <h3>Consultation statistics</h3>
+
+        <div class="grid">
+
+          <article>
+            <p>Total consultations</p>
+            <h2>{{ stats.totalConsultations }}</h2>
+          </article>
+
+          <article>
+            <p>Total duration</p>
+            <h2>{{ stats.totalDuration }}</h2>
+          </article>
+
+          <article>
+            <p>Average duration</p>
+            <h2>{{ stats.averageDuration }}</h2>
+          </article>
+
+        </div>
+
+        <p>
+          Last consultation:
+          {{ stats.lastConsultation || 'No consultations' }}
+        </p>
+
+      }
+
+    }
+
+    <!-- CONSULTATION : CHILD -->
+
+    @if (session.child()) {
+
+      <h3>Record consultation</h3>
+
+      <form
+        #consultForm="ngForm"
+        (ngSubmit)="consult(resource)"
+      >
+
+        <label>
+          Duration
+
+          <input
+            type="number"
+            name="duration"
+            min="1"
+            max="2147483647"
+            required
+            placeholder="120"
+            [(ngModel)]="duration"
+          />
+
+        </label>
+
+        <button
+          type="submit"
+          [disabled]="busy() || consultForm.invalid"
+        >
+          Save consultation
+        </button>
+
+      </form>
+
+    }
+
+    <!-- CRUD : ADMIN / SPECIALIST -->
+
+    @if (session.staff()) {
+
+      <div class="tools">
+
+        <button
+          [disabled]="busy()"
+          (click)="edit(resource)"
+        >
+          Edit resource
+        </button>
+
+        <button
+          class="danger"
+          [disabled]="busy()"
+          (click)="remove(resource)"
+        >
+          Delete
+        </button>
+
+      </div>
+
+    }
+
+  </section>
+
+} @else {
+
+  <div class="tools">
+
+    <input
+      placeholder="Search resources..."
+      aria-label="Search resources"
+      [ngModel]="search()"
+      (ngModelChange)="search.set($event)"
+    />
+
+    <select
+      aria-label="Resource type"
+      [ngModel]="filter()"
+      (ngModelChange)="filter.set($event)"
+    >
+
+      <option value="All">All types</option>
+
+      @for (type of types; track type) {
+        <option [value]="type">
+          {{ type }}
+        </option>
+      }
+
+    </select>
+
+    @if (session.staff()) {
+
+      <button
+        [disabled]="busy()"
+        (click)="edit()"
+      >
+        + Add resource
+      </button>
+
+    }
+
+  </div>
+
+  <div class="grid">
+
+    @for (resource of filtered(); track resource.id) {
+
+      <article class="resources">
+
+        <div class="row">
+
+          <span class="badge">
+            <ac-icon name="resources" />
+          </span>
+
+          <span class="chip">
+            {{ resource.type }}
+          </span>
+
+        </div>
+
+        <h3>{{ resource.title }}</h3>
+
+        <p>{{ resource.description }}</p>
+
+        <p>Level: {{ resource.level }}</p>
+
+        <p>
+          Age: {{ resource.ageMin }} -
+          {{ resource.ageMax }}
+        </p>
+
+        <div class="tools">
+
+          <button
+            class="plain"
+            [disabled]="busy()"
+            (click)="open(resource)"
+          >
+            View resource
+            <ac-icon name="arrow" />
+          </button>
+
+          @if (session.staff()) {
+
+            <button
+              class="plain"
+              [disabled]="busy()"
+              (click)="edit(resource)"
+            >
+              Edit
+            </button>
+
+            <button
+              class="danger"
+              [disabled]="busy()"
+              (click)="remove(resource)"
+            >
+              Delete
+            </button>
+
+          }
+
+        </div>
+
+      </article>
+
+    } @empty {
+
+      @if (!busy() && !error()) {
+
+        <p class="empty">
+          No resources found.
+        </p>
+
+      }
+
+    }
+
+  </div>
+
+}

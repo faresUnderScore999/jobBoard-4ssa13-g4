@@ -39,6 +39,35 @@ public class SecurityConfig {
                         .pathMatchers("/games/sessions", "/games/sessions/**", "/games/games/{id}/sessions")
                             .hasAnyRole("admin", "specialist")
                         .pathMatchers(HttpMethod.DELETE, "/games/games/{id}").hasAnyRole("admin", "specialist")
+
+                        .pathMatchers(HttpMethod.POST,
+                                "/api/resources/consultations")
+                        .hasRole("child")
+
+                        .pathMatchers(
+                                "/api/resources/learning-plan/**",
+                                "/api/resources/pedagogical-report/**",
+                                "/api/resources/evaluation-recommendations/**")
+                        .hasRole("admin")
+
+                        .pathMatchers(HttpMethod.GET,
+                                "/api/resources",
+                                "/api/resources/**",
+                                "/api/categories",
+                                "/api/categories/**",
+                                "/api/tags",
+                                "/api/tags/**")
+                        .hasAnyRole("admin", "specialist",
+                                "educator", "parent", "child")
+
+                        .pathMatchers(
+                                "/api/resources",
+                                "/api/resources/**",
+                                "/api/categories",
+                                "/api/categories/**",
+                                "/api/tags",
+                                "/api/tags/**")
+                        .hasAnyRole("admin", "specialist")
                         .anyExchange().permitAll()
                 )
                 .oauth2ResourceServer(oauth2 -> oauth2

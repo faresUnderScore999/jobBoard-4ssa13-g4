@@ -1,6 +1,7 @@
 package com.example.consultation_service.messaging;
 
 import com.example.consultation_service.config.RabbitConfig;
+import com.example.consultation_service.config.TokenRelay;
 import com.example.consultation_service.entity.Appointment;
 import com.example.consultation_service.entity.FollowUpNote;
 import org.slf4j.Logger;
@@ -66,7 +67,14 @@ public class ConsultationEventPublisher {
     // envoi asynchrone : si RabbitMQ est arrêté, le rendez-vous reste enregistré
     private void send(String queue, String message) {
         try {
-            rabbitTemplate.convertAndSend(queue, message);
+            String bearer = TokenRelay.currentBearer();
+            rabbitTemplate.convertAndSend(queue, message, m -> {
+                // propagation du jeton dans l'appel asynchrone (en-tête du message)
+                if (bearer != null) {
+                    m.getMessageProperties().setHeader("Authorization", bearer);
+                }
+                return m;
+            });
             log.info("Message envoyé dans {} : {}", queue, message);
         } catch (AmqpException e) {
             log.warn("RabbitMQ indisponible, message non envoyé dans {} : {}", queue, message);

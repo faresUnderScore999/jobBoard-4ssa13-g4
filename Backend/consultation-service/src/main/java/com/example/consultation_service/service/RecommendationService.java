@@ -12,7 +12,11 @@ import com.example.consultation_service.repository.SpecialistRepository;
 import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 import org.springframework.cloud.client.circuitbreaker.CircuitBreakerFactory;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.context.request.RequestAttributes;
+import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.*;
@@ -104,7 +108,23 @@ public class RecommendationService {
 
     // appel protégé par le circuit breaker : en cas d'échec -> liste vide + raison
     private <T> List<T> callWithBreaker(String service, Supplier<List<T>> call, List<String> unavailable) {
-        return circuitBreakerFactory.create(service).run(call, error -> {
+        // le circuit breaker exécute l'appel dans un autre thread :
+        // on y recopie l'utilisateur connecté et la requête (pour garder le jeton)
+        SecurityContext context = SecurityContextHolder.getContext();
+        RequestAttributes request = RequestContextHolder.getRequestAttributes();
+        Supplier<List<T>> withToken = () -> {
+            SecurityContext previousContext = SecurityContextHolder.getContext();
+            RequestAttributes previousRequest = RequestContextHolder.getRequestAttributes();
+            SecurityContextHolder.setContext(context);
+            RequestContextHolder.setRequestAttributes(request);
+            try {
+                return call.get();
+            } finally {
+                SecurityContextHolder.setContext(previousContext);
+                RequestContextHolder.setRequestAttributes(previousRequest);
+            }
+        };
+        return circuitBreakerFactory.create(service).run(withToken, error -> {
             String state = (error instanceof CallNotPermittedException)
                     ? "circuit OUVERT, appel non tenté"
                     : "service injoignable";

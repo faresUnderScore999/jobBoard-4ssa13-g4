@@ -51,9 +51,8 @@ public class DossierService {
                 .min(Comparator.naturalOrder())
                 .orElse(null);
 
-        int notes = appointments.stream()
-                .mapToInt(a -> noteRepository.findByAppointmentId(a.getId()).size())
-                .sum();
+        // nombre de notes de suivi de l'enfant : une seule requête
+        int notes = (int) noteRepository.countByAppointment_ChildId(childId);
 
         // 2. appel synchrone à cours-service : compétences
         List<CompetenceDto> competences = coursClient.getCompetencesByChild(toLong(childId));

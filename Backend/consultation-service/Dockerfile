@@ -15,7 +15,8 @@ ENV TZ=Africa/Tunis \
     SERVER_PORT=8080 \
     EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/ \
     EUREKA_INSTANCE_PREFERIPADDRESS=true \
-    SPRING_RABBITMQ_HOST=rabbitmq
+    SPRING_RABBITMQ_HOST=rabbitmq \
+    SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWKSETURI=http://keycloak:8080/realms/AutismCare/protocol/openid-connect/certs
 USER 10001:10001
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "/app/service.jar"]

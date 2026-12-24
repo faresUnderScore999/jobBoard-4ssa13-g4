@@ -17,11 +17,14 @@ import java.util.List;
 public class Resource {
     @Id
     private String id;
+    @jakarta.validation.constraints.NotBlank
     private String title;
     private String description;
     private ResourceType type;
     private Level level;
+    @jakarta.validation.constraints.PositiveOrZero
     private int ageMin;
+    @jakarta.validation.constraints.PositiveOrZero
     private int ageMax;
     private LocalDateTime createdAt = LocalDateTime.now();
 

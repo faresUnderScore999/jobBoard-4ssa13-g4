@@ -9,4 +9,7 @@ public interface FollowUpNoteRepository extends JpaRepository<FollowUpNote, UUID
 
     // notes de suivi d'un rendez-vous
     List<FollowUpNote> findByAppointmentId(UUID appointmentId);
+
+    // nombre total de notes d'un enfant, en une seule requête (pour le dossier S3)
+    long countByAppointment_ChildId(String childId);
 }

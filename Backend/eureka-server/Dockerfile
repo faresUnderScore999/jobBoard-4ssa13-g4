@@ -1,12 +1,13 @@
-FROM maven:3.9-eclipse-temurin-25 AS build
-WORKDIR /app
-COPY pom.xml .
-RUN mvn -q dependency:go-offline
-COPY src ./src
-RUN mvn -q clean package -DskipTests
+FROM maven:3-eclipse-temurin-25 AS build
+WORKDIR /build
+COPY pom.xml ./
+COPY src/main/ src/main/
+RUN --mount=type=cache,id=autismcare-maven,target=/root/.m2 mvn -B -ntp -Dmaven.test.skip=true package
 
 FROM eclipse-temurin:25-jre
 WORKDIR /app
-COPY --from=build /app/target/*.jar app.jar
-EXPOSE 8761
-ENTRYPOINT ["java","-jar","app.jar"]
+COPY --from=build /build/target/*.jar /app/service.jar
+ENV TZ=Africa/Tunis
+USER 10001:10001
+EXPOSE 8761 8762
+ENTRYPOINT ["java", "-jar", "/app/service.jar"]

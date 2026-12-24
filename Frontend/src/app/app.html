@@ -1,0 +1,71 @@
+@if (menu()) {
+  <button class="shade" aria-label="Close navigation" (click)="menu.set(false)"></button>
+}
+<aside [class.open]="menu()">
+  <a class="brand" routerLink="/" (click)="menu.set(false)"
+    ><img src="logo.svg" width="39" alt="" />Autism<span>Care</span></a
+  >
+  <small>Workspace</small>
+  <nav>
+    @for (link of links; track link[0]) {
+      <a
+        [routerLink]="link[2]"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+        [routerLinkActiveOptions]="{ exact: link[2] === '/' }"
+        (click)="menu.set(false)"
+      >
+        <ac-icon [name]="link[0]" />{{ link[1] }}</a
+      >
+    }
+  </nav>
+  <div class="bottom">
+    <button class="plain" (click)="help.showModal()">
+      <ac-icon name="help" />Help &amp; support
+    </button>
+    <div class="account">
+      <span class="avatar"><ac-icon name="user" /></span>
+      <div>
+        <strong>{{ session.name() }}</strong>
+        <p>{{ session.staff() ? 'Staff' : session.subject() ? 'Member' : 'Signed out' }}</p>
+      </div>
+    </div>
+  </div>
+</aside>
+<main>
+  <header>
+    <button class="plain mobile" aria-label="Toggle navigation" (click)="menu.set(!menu())">
+      <ac-icon name="menu" />
+    </button>
+    <span class="inline"><ac-icon name="schedule" />{{ today }}</span>
+    <button (click)="session.authenticate()" [disabled]="session.busy()">
+      <ac-icon [name]="session.subject() ? 'logout' : 'login'" />{{
+        session.subject() ? 'Sign out' : 'Sign in'
+      }}
+    </button>
+  </header>
+  <div class="content">
+    @if (unexpected.message() || session.warning()) {
+      <div class="alert" role="alert">
+        {{ unexpected.message() || session.warning() }} <button (click)="reload()">Reload</button>
+      </div>
+    }
+    <router-outlet />
+  </div>
+</main>
+<dialog #help>
+  <h2>Using AutismCare</h2>
+  <p>
+    Browse games as a guest. Sign in with your AutismCare account to register for events, record
+    scores and see your own schedule.
+  </p>
+  <p>
+    Personal records belong to the signed-in account. Schedule changes may take a few seconds.
+    Refresh before sending a request again.
+  </p>
+  <p>
+    If a service stays offline, ask the project team to check the gateway, Keycloak and the affected
+    service.
+  </p>
+  <button (click)="help.close()">Close</button>
+</dialog>

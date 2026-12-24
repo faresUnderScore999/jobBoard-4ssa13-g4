@@ -1,0 +1,22 @@
+<section class="hero">
+  <div>
+    <span class="kicker"><ac-icon name="sun" /> Your overview</span>
+    <h1>Welcome{{ session.subject() ? ', ' + session.name() : '' }}!</h1>
+    <p>Take a look at your day, one step at a time.</p>
+    <a class="button" routerLink="/schedule">View my schedule <ac-icon name="arrow" /></a>
+  </div>
+</section>
+<h2>Quick access</h2>
+<div class="grid shortcuts">
+  @for (card of cards; track card[0]) {
+    <a [routerLink]="'/' + card[0]" [class]="card[0]"
+      ><span class="badge"><ac-icon [name]="card[0]" /></span>
+      <div>
+        <h3>{{ card[1] }}</h3>
+        <p>{{ card[2] }}</p>
+      </div>
+      <ac-icon name="right"
+    /></a>
+  }
+</div>
+<ac-agenda [compact]="true" />

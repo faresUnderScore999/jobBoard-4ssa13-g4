@@ -1,0 +1,181 @@
+<div class="row">
+  <h1>Consultations</h1>
+  <button class="plain" [disabled]="busy()" (click)="load()">
+    <ac-icon name="refresh" />Refresh
+  </button>
+</div>
+<p>Book appointments with specialists and follow each child's progress.</p>
+
+@if (!session.subject()) {
+  <section class="panel"><ac-sign-in action="manage consultations" /></section>
+} @else {
+  <div class="tabs">
+    @for (t of tabs(); track t) {
+      <button [disabled]="busy()" [class.active]="tab() === t" (click)="change(t)">{{ t }}</button>
+    }
+  </div>
+  <app-feedback [page]="this" />
+
+  @if (tab() === 'Specialists') {
+    <div class="grid">
+      @for (s of specialists(); track s.id) {
+        <article>
+          <h3>{{ name(s) }}</h3>
+          <p>{{ s.specialty }}</p>
+          @for (m of s.modes; track m) {
+            <span class="chip">{{ m }}</span>
+          }
+        </article>
+      } @empty {
+        @if (!busy() && !error()) {
+          <p class="empty">No specialists yet.</p>
+        }
+      }
+    </div>
+  } @else if (tab() === 'Child follow-up') {
+    <section class="panel">
+      <form ngNativeValidate #childForm="ngForm" (ngSubmit)="followUp()">
+        <label>Child ID<input required pattern="\d+" name="child" [(ngModel)]="childId" /></label>
+        <button [disabled]="busy() || childForm.invalid">Show follow-up</button>
+      </form>
+    </section>
+
+    @if (recommendation(); as r) {
+      <section class="panel">
+        <h2>Recommended specialist</h2>
+        @if (r.recommendedSpecialty) {
+          <p>
+            <strong>{{ r.recommendedSpecialty }}</strong>
+            <span class="chip">Priority {{ r.priority }}</span>
+          </p>
+        } @else {
+          <p>{{ r.priority === 'AUCUNE' ? 'No specialist needed for now.' : 'Not enough data to decide.' }}</p>
+        }
+        @for (reason of r.reasons; track $index) {
+          <p>• {{ reason }}</p>
+        }
+        @for (s of r.availableSpecialists; track s.id) {
+          <span class="chip">{{ s.name }}</span>
+        }
+      </section>
+    }
+    @if (dossier(); as d) {
+      <section class="panel">
+        <h2>Child record</h2>
+        <p>
+          <span class="chip">{{ d.globalStatus }}</span>
+          {{ d.totalAppointments }} appointment(s) · attendance {{ d.attendanceRate }}%
+        </p>
+        <p>Next appointment: {{ d.nextAppointment ? (d.nextAppointment | date: 'medium') : 'none' }}</p>
+        <p>Average mastery {{ d.averageMastery }}/100 · {{ d.gameSessions }} game session(s), average score {{ d.averageGameScore }}</p>
+      </section>
+    }
+    @if (activity(); as a) {
+      <section class="panel">
+        <h2>Activity since last consultation</h2>
+        <p>
+          <span class="chip">{{ a.trend }}</span>
+          {{ a.sessionsCount }} session(s) · {{ a.distinctGames }} game(s) · average {{ a.averageScore }}
+        </p>
+        <p>{{ a.comment }}</p>
+      </section>
+    }
+  } @else if (draft(); as d) {
+    <section class="panel">
+      <h2>New appointment</h2>
+      <form ngNativeValidate #bookForm="ngForm" (ngSubmit)="book(d)">
+        <label
+        >Specialist<select required name="specialist" [(ngModel)]="d.specialistId">
+          @for (s of specialists(); track s.id) {
+            <option [value]="s.id">{{ name(s) }} · {{ s.specialty }}</option>
+          }
+        </select></label
+        >
+        <label>Child ID<input required name="child" [(ngModel)]="d.childId" /></label>
+        <label>Start<input required type="datetime-local" name="start" [(ngModel)]="d.startAt" /></label>
+        <label>End<input required type="datetime-local" name="end" [(ngModel)]="d.endAt" /></label>
+        <label
+        >Mode<select name="mode" [(ngModel)]="d.mode">
+          <option value="PRESENTIEL">In person</option>
+          <option value="EN_LIGNE">Online</option>
+        </select></label
+        >
+        <label>Reason<input required pattern=".*\S.*" name="reason" [(ngModel)]="d.reason" /></label>
+        <button [disabled]="busy() || bookForm.invalid">Book</button
+        ><button type="button" class="plain" [disabled]="busy()" (click)="draft.set(null)">Cancel</button>
+      </form>
+    </section>
+  } @else if (selected(); as a) {
+    <section class="panel">
+      <div class="row">
+        <h2>{{ name(a.specialist) }}</h2>
+        <button class="plain" [disabled]="busy()" (click)="selected.set(null)">Back to appointments</button>
+      </div>
+      <p>
+        <span class="chip">{{ a.status }}</span>
+        {{ a.startAt | date: 'medium' }} · {{ a.mode }} · child {{ a.childId }}
+      </p>
+      <p>{{ a.reason }}</p>
+
+      @if (a.status === 'EN_ATTENTE' || a.status === 'CONFIRME') {
+        <h3>Change status</h3>
+        @if (a.status === 'EN_ATTENTE') {
+          <button [disabled]="busy()" (click)="setStatus(a, 'CONFIRME')">Confirm</button>
+        } @else if (session.staff()) {
+          <button [disabled]="busy()" (click)="setStatus(a, 'TERMINE')">Mark as done</button>
+        }
+        <form ngNativeValidate #cancelForm="ngForm" (ngSubmit)="setStatus(a, 'ANNULE')">
+          <label
+          >Cancellation reason<input
+            required
+            pattern=".*\S.*"
+            name="cancelReason"
+            [(ngModel)]="cancelReason"
+          /></label>
+          <button class="danger" [disabled]="busy() || cancelForm.invalid">Cancel appointment</button>
+        </form>
+      }
+
+      <h3>Follow-up notes</h3>
+      @for (n of notes(); track n.id) {
+        <div class="entry">
+          <p>{{ n.content }}</p>
+          <span class="chip">{{ n.visibleToParent ? 'Shared with parent' : 'Private' }}</span>
+        </div>
+      } @empty {
+        @if (!busy() && !error()) {
+          <p>No notes yet.</p>
+        }
+      }
+      @if (session.staff() && (a.status === 'CONFIRME' || a.status === 'TERMINE')) {
+        <form ngNativeValidate #noteForm="ngForm" (ngSubmit)="addNote(a)">
+          <label>New note<input required pattern=".*\S.*" name="content" [(ngModel)]="noteContent" /></label>
+          <label
+          >Visible to parent<input type="checkbox" name="visible" [(ngModel)]="noteVisible"
+          /></label>
+          <button [disabled]="busy() || noteForm.invalid">Add note</button>
+        </form>
+      }
+    </section>
+  } @else {
+    <div class="tools">
+      <button [disabled]="busy() || !specialists().length" (click)="newAppointment()">
+        New appointment
+      </button>
+    </div>
+    @for (a of appointments(); track a.id) {
+      <section class="panel row">
+        <div>
+          <h3>{{ name(a.specialist) }}</h3>
+          <p>{{ a.startAt | date: 'medium' }} · child {{ a.childId }} · {{ a.reason }}</p>
+        </div>
+        <span class="chip">{{ a.status }}</span>
+        <button class="plain" [disabled]="busy()" (click)="open(a)">Open</button>
+      </section>
+    } @empty {
+      @if (!busy() && !error()) {
+        <p class="empty">No appointments yet.</p>
+      }
+    }
+  }
+}

@@ -1,0 +1,73 @@
+@if (!compact()) {
+  <div class="tabs">
+    @for (t of ['All', 'Events', 'Games']; track t) {
+      <button [disabled]="busy()" [class.active]="tab() === t" (click)="change(t)">
+        {{ t === 'All' ? 'Appointments & events' : t }}
+      </button>
+    }
+  </div>
+}
+<div class="agenda">
+  <section class="panel">
+    <div class="row">
+      <h2>
+        {{
+          selected().toDateString() === today.toDateString()
+            ? 'Today’s schedule'
+            : (selected() | date: 'EEEE, MMM d')
+        }}
+      </h2>
+      @if (session.subject()) {
+        <button class="plain" (click)="load()" [disabled]="busy()">
+          <ac-icon name="refresh" /> Refresh
+        </button>
+      }
+    </div>
+    <app-feedback [page]="this" />
+    @if (!session.subject()) {
+      <ac-sign-in action="see your schedule" />
+    } @else {
+      @for (item of visible(); track $index) {
+        <div class="row entry">
+          <strong>{{ item.start_at || item.played_at | date: 'shortTime' }}</strong>
+          <div>
+            <h3>{{ item.title || item.specialist || 'Game #' + item.game_id }}</h3>
+            <p>{{ item.location || item.mode || item.entry_type }}</p>
+          </div>
+          <span class="chip">{{ item.status || 'Score ' + item.score }}</span>
+        </div>
+      } @empty {
+        @if (!busy() && !error()) {
+          <p class="empty">Nothing scheduled for this day.</p>
+        }
+      }
+    }
+  </section>
+  <section class="panel calendar">
+    <div class="row">
+      <h3>{{ month() | date: 'MMMM yyyy' }}</h3>
+      <button class="plain" (click)="selected.set(today)">Today</button>
+      <button class="plain" aria-label="Previous month" (click)="move(-1)">
+        <ac-icon name="left" /></button
+      ><button class="plain" aria-label="Next month" (click)="move(1)">
+        <ac-icon name="right" />
+      </button>
+    </div>
+    <div class="dates">
+      @for (d of ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su']; track d) {
+        <strong>{{ d }}</strong>
+      }
+      @for (day of days(); track day.getTime()) {
+        <button
+          [attr.aria-label]="day.toDateString()"
+          [attr.aria-pressed]="day.toDateString() === selected().toDateString()"
+          [class.marked]="marked().has(day.toDateString())"
+          [class.dim]="day.getMonth() !== month().getMonth()"
+          (click)="selected.set(day)"
+        >
+          {{ day.getDate() }}
+        </button>
+      }
+    </div>
+  </section>
+</div>

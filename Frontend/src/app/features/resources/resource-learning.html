@@ -1,0 +1,404 @@
+<section class="panel">
+
+  <h2>Learning tools</h2>
+
+  <p>
+    Analyze learning progress and generate
+    personalized educational reports.
+  </p>
+
+  <div class="tabs">
+
+    <button
+      type="button"
+      [class.active]="mode() === 'plan'"
+      [disabled]="busy()"
+      (click)="changeMode('plan')"
+    >
+      Learning plan
+    </button>
+
+    <button
+      type="button"
+      [class.active]="mode() === 'report'"
+      [disabled]="busy()"
+      (click)="changeMode('report')"
+    >
+      Pedagogical report
+    </button>
+
+    <button
+      type="button"
+      [class.active]="mode() === 'evaluation'"
+      [disabled]="busy()"
+      (click)="changeMode('evaluation')"
+    >
+      Evaluation recommendations
+    </button>
+
+  </div>
+
+  <form
+    #form="ngForm"
+    (ngSubmit)="load()"
+  >
+
+    <label>
+      Child ID
+
+      <input
+        type="number"
+        name="childId"
+        min="1"
+        required
+        [(ngModel)]="childId"
+      />
+
+    </label>
+
+    <button
+      type="submit"
+      [disabled]="busy() || form.invalid"
+    >
+      Generate
+      <ac-icon name="arrow" />
+    </button>
+
+  </form>
+
+</section>
+
+<app-feedback [page]="this" />
+
+
+<!-- ========================================= -->
+<!-- F3 : LEARNING PLAN                        -->
+<!-- ========================================= -->
+
+@if (plan(); as result) {
+
+  <section class="panel">
+
+    <h2>Personalized learning plan</h2>
+
+    <p>Child ID: {{ result.childId }}</p>
+
+    <div class="grid">
+
+      <article>
+        <p>Average progress</p>
+        <h2>{{ result.averageProgress }}%</h2>
+      </article>
+
+      <article>
+        <p>Average mastery</p>
+        <h2>{{ result.averageMastery }}%</h2>
+      </article>
+
+    </div>
+
+    <h3>Competences to improve</h3>
+
+    @for (
+      competence of result.weakCompetences;
+      track competence.id
+      ) {
+
+      <div class="entry">
+
+        <strong>
+          {{ competence.name }}
+        </strong>
+
+        <p>
+          Mastery: {{ competence.mastery }}%
+        </p>
+
+      </div>
+
+    } @empty {
+
+      <p>No weak competences identified.</p>
+
+    }
+
+    <h3>Recommended learning activities</h3>
+
+    @for (
+      course of result.courses;
+      track course.courseId
+      ) {
+
+      <article>
+
+        <div class="row">
+
+          <h3>{{ course.courseTitle }}</h3>
+
+          <span class="chip">
+            {{ course.priority }}
+          </span>
+
+        </div>
+
+        <p>Progress: {{ course.progress }}%</p>
+
+        <h3>Recommended resources</h3>
+
+        @for (
+          item of course.resources;
+          track item.resource.id
+          ) {
+
+          <div class="entry">
+
+            <strong>
+              {{ item.resource.title }}
+            </strong>
+
+            <p>
+              Level: {{ item.resource.level }}
+              · Score: {{ item.score }}
+            </p>
+
+          </div>
+
+        } @empty {
+
+          <p>No resources available.</p>
+
+        }
+
+      </article>
+
+    } @empty {
+
+      <p>No assigned courses.</p>
+
+    }
+
+    <h3>Recommendation</h3>
+
+    <p>{{ result.recommendation }}</p>
+
+  </section>
+
+}
+
+
+<!-- ========================================= -->
+<!-- F4 : PEDAGOGICAL REPORT                   -->
+<!-- ========================================= -->
+
+@if (report(); as result) {
+
+  <section class="panel">
+
+    <h2>Pedagogical report</h2>
+
+    <p>Child ID: {{ result.childId }}</p>
+
+    <div class="grid">
+
+      <article>
+        <p>Evaluations</p>
+        <h2>{{ result.totalEvaluations }}</h2>
+      </article>
+
+      <article>
+
+        <p>Average evaluation score</p>
+
+        <h2>
+          {{ result.averageEvaluationScore ?? 'Unavailable' }}
+        </h2>
+
+      </article>
+
+      <article>
+
+        <p>Average game score</p>
+
+        <h2>
+          {{ result.averageGameScore ?? 'Unavailable' }}
+        </h2>
+
+      </article>
+
+      <article>
+
+        <p>Game sessions</p>
+
+        <h2>
+          {{ result.totalGameSessions ?? 'Unavailable' }}
+        </h2>
+
+      </article>
+
+      <article>
+
+        <p>Global score</p>
+
+        <h2>
+          {{ result.globalScore ?? 'Unavailable' }}
+        </h2>
+
+      </article>
+
+      <article>
+
+        <p>Performance</p>
+
+        <h2>{{ result.performanceLevel }}</h2>
+
+      </article>
+
+    </div>
+
+    <h3>Strengths</h3>
+
+    @for (
+      strength of result.strengths;
+      track $index
+      ) {
+
+      <p>{{ strength }}</p>
+
+    } @empty {
+
+      <p>No strengths identified.</p>
+
+    }
+
+    <h3>Difficulties</h3>
+
+    @for (
+      difficulty of result.difficulties;
+      track $index
+      ) {
+
+      <p>{{ difficulty }}</p>
+
+    } @empty {
+
+      <p>No difficulties identified.</p>
+
+    }
+
+    <h3>Recommended resources</h3>
+
+    @for (
+      item of result.recommendedResources;
+      track item.resource.id
+      ) {
+
+      <div class="entry">
+
+        <strong>
+          {{ item.resource.title }}
+        </strong>
+
+        <p>
+          Level: {{ item.resource.level }}
+          · Score: {{ item.score }}
+        </p>
+
+      </div>
+
+    } @empty {
+
+      <p>No recommendations available.</p>
+
+    }
+
+    <h3>Recommendation</h3>
+
+    <p>{{ result.recommendation }}</p>
+
+  </section>
+
+}
+
+
+<!-- ========================================= -->
+<!-- F6 : EVALUATION RECOMMENDATIONS - RABBITMQ -->
+<!-- ========================================= -->
+
+@if (evaluations(); as results) {
+
+  <section class="panel">
+
+    <h2>Evaluation recommendations</h2>
+
+    <p>
+      Personalized recommendations generated
+      after processing evaluation events.
+    </p>
+
+    <div class="grid">
+
+      @for (
+        item of results;
+        track item.id
+        ) {
+
+        <article>
+
+          <div class="row">
+
+            <span class="badge">
+              <ac-icon name="resources" />
+            </span>
+
+            <span class="chip">
+              {{ item.priority }}
+            </span>
+
+          </div>
+
+          <h3>
+            Evaluation #{{ item.evaluationId }}
+          </h3>
+
+          <p>Child ID: {{ item.childId }}</p>
+
+          <p>Course ID: {{ item.courseId }}</p>
+
+          <h2>
+            Score: {{ item.score }}/100
+          </h2>
+
+          <h3>Recommended resources</h3>
+
+          @for (
+            resourceId of item.resourceIds;
+            track resourceId
+            ) {
+
+            <div class="entry">
+              {{ resourceId }}
+            </div>
+
+          } @empty {
+
+            <p>No matching resources.</p>
+
+          }
+
+          <p>
+            Processed at: {{ item.createdAt }}
+          </p>
+
+        </article>
+
+      } @empty {
+
+        <p>No evaluation events processed yet.</p>
+
+      }
+
+    </div>
+
+  </section>
+
+}

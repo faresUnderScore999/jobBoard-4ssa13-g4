@@ -10,7 +10,7 @@ import java.net.URI;
 import java.util.List;
 
 @RestController
-@RequestMapping("/course-assignments")
+@RequestMapping("/cours/course-assignments")
 public class CourseAssignmentController {
 
     private final CourseAssignmentService courseAssignmentService;
@@ -42,7 +42,7 @@ public class CourseAssignmentController {
     @PostMapping
     public ResponseEntity<CourseAssignmentResponse> create(@Valid @RequestBody CourseAssignmentRequest request) {
         CourseAssignmentResponse created = courseAssignmentService.create(request);
-        return ResponseEntity.created(URI.create("/course-assignments/" + created.getId())).body(created);
+        return ResponseEntity.created(URI.create("/cours/course-assignments/" + created.getId())).body(created);
     }
 
     @PutMapping("/{id}")

@@ -1,0 +1,65 @@
+:host {
+  display: block;
+  border-bottom: 1px solid var(--line);
+  padding: 22px 0;
+}
+.filters,
+.result,
+.selection {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.filters,
+.selection {
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+.filters input {
+  flex: 2 1 240px;
+}
+.filters select {
+  flex: 1 1 160px;
+}
+.results {
+  max-height: 285px;
+  overflow: auto;
+  margin-top: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.results > p {
+  padding: 12px;
+}
+.result {
+  padding: 12px;
+}
+.result + .result {
+  border-top: 1px solid var(--line);
+}
+label {
+  flex: 1;
+  min-width: 0;
+  gap: 2px;
+}
+label[for],
+input[type='checkbox'] {
+  cursor: pointer;
+}
+input[type='checkbox'] {
+  flex: none;
+}
+small {
+  font-weight: 600;
+  color: var(--soft);
+}
+.chosen {
+  background: #f2faf7;
+}
+.chip:hover {
+  background: var(--mint);
+}
+.result button {
+  padding: 9px 12px;
+  font-size: 0.85rem;
+}

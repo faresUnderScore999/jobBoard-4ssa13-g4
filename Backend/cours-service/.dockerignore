@@ -1,7 +1,5 @@
-target
-.idea
-.git
-BOOT-INF
-jar_inspect
-*.log
-*.err
+**
+!pom.xml
+!src/
+!src/main/
+!src/main/**

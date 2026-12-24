@@ -27,12 +27,12 @@ public class CategoryController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Category create(@RequestBody Category category) {
+    public Category create(@jakarta.validation.Valid @RequestBody Category category) {
         return service.create(category);
     }
 
     @PutMapping("/{id}")
-    public Category update(@PathVariable String id, @RequestBody Category category) {
+    public Category update(@PathVariable String id, @jakarta.validation.Valid @RequestBody Category category) {
         return service.update(id, category);
     }
 

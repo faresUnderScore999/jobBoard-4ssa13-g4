@@ -1,14 +1,20 @@
-# Étape 1 : compiler le projet
-FROM maven:3.9-eclipse-temurin-25 AS build
-WORKDIR /app
-COPY pom.xml .
-RUN mvn -q dependency:go-offline
-COPY src ./src
-RUN mvn -q clean package -DskipTests
+FROM maven:3-eclipse-temurin-25 AS build
+WORKDIR /build
+COPY pom.xml ./
+# Les identifiants locaux ne doivent pas entrer dans le JAR.
+RUN --mount=type=bind,source=src/main,target=/sources \
+    --mount=type=cache,id=autismcare-maven,target=/root/.m2 \
+    mkdir -p src/main && cp -R /sources/. src/main/ && \
+    sed -i '/^spring\.\(data\.\)\?mongodb\.uri=/d' src/main/resources/application.properties && \
+    mvn -B -ntp -Dmaven.test.skip=true package
 
-# Étape 2 : exécuter
 FROM eclipse-temurin:25-jre
 WORKDIR /app
-COPY --from=build /app/target/*.jar app.jar
-EXPOSE 8082
-ENTRYPOINT ["java","-jar","app.jar"]
+COPY --from=build /build/target/*.jar /app/service.jar
+ENV TZ=Africa/Tunis \
+    SERVER_PORT=8080 \
+    EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/ \
+    EUREKA_INSTANCE_PREFERIPADDRESS=true
+USER 10001:10001
+EXPOSE 8080
+ENTRYPOINT ["java", "-jar", "/app/service.jar"]

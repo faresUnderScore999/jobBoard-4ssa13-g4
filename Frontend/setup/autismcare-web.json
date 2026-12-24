@@ -1,0 +1,25 @@
+{
+  "clientId": "autismcare-web",
+  "name": "AutismCare Angular",
+  "enabled": true,
+  "protocol": "openid-connect",
+  "publicClient": true,
+  "standardFlowEnabled": true,
+  "implicitFlowEnabled": false,
+  "directAccessGrantsEnabled": false,
+  "serviceAccountsEnabled": false,
+  "rootUrl": "http://localhost:4200",
+  "redirectUris": [
+  "http://localhost:4200/",
+  "http://localhost:4200/events",
+  "http://localhost:4200/games",
+  "http://localhost:4200/schedule",
+  "http://localhost:4200/resources",
+  "http://localhost:4200/silent-sso.html"
+],
+  "webOrigins": ["http://localhost:4200"],
+  "attributes": {
+    "pkce.code.challenge.method": "S256",
+    "post.logout.redirect.uris": "http://localhost:4200/"
+  }
+}

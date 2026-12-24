@@ -2,10 +2,15 @@ package com.example.event_server;
 
 import com.example.event_server.dto.EventDto;
 import com.example.event_server.dto.RegistrationDto;
+import com.example.event_server.producer.EventProducer;
 import com.example.event_server.entity.Event;
 import com.example.event_server.repository.EventRepository;
+import com.example.event_server.repository.EventTypeRepository;
+import com.example.event_server.repository.ScheduleChangeRepository;
+import com.example.event_server.entity.ScheduleChange;
 import com.example.event_server.repository.RegistrationRepository;
 import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
@@ -13,15 +18,24 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @RestController
-@RequestMapping("/api")
+@RequestMapping("/events")
 public class EventController {
 
     private final EventRepository eventRepository;
+    private final ScheduleChangeRepository changes;
+    private final EventTypeRepository eventTypes;
     private final RegistrationRepository registrationRepository;
+    private final EventProducer eventProducer;
 
-    public EventController(EventRepository eventRepository, RegistrationRepository registrationRepository) {
+    public EventController(EventRepository eventRepository,
+                           RegistrationRepository registrationRepository,
+                           EventProducer eventProducer, ScheduleChangeRepository changes,
+                           EventTypeRepository eventTypes) {
         this.eventRepository = eventRepository;
+        this.changes = changes;
+        this.eventTypes = eventTypes;
         this.registrationRepository = registrationRepository;
+        this.eventProducer = eventProducer;
     }
 
     @GetMapping("/ping")
@@ -31,30 +45,51 @@ public class EventController {
 
     @GetMapping("/events")
     public List<EventDto> listEvents() {
-        return eventRepository.findAll().stream()
-                .map(e -> new EventDto(e.getId(), e.getTitle(), e.getStartAt(), e.getLocation(), e.getCapacity(), e.getEventTypeId()))
+        return eventRepository.findAllWithLinkedGames().stream()
+                .map(e -> new EventDto(e.getId(), e.getTitle(), e.getStartAt(), e.getLocation(), e.getCapacity(), e.getEventTypeId(), e.getLinkedGameIds()))
                 .collect(Collectors.toList());
+    }
+
+    @GetMapping("/events/by-game/{gameId}")
+    public List<EventDto> eventsByGame(@PathVariable Long gameId) {
+        return eventRepository.findByGameId(gameId).stream()
+                .map(e -> new EventDto(e.getId(), e.getTitle(), e.getStartAt(), e.getLocation(),
+                        e.getCapacity(), e.getEventTypeId(), e.getLinkedGameIds()))
+                .toList();
+    }
+
+    public record GameLinkStatus(Long gameId, boolean linked) {}
+
+    @GetMapping("/events/by-game/{gameId}/exists")
+    public GameLinkStatus gameLinkStatus(@PathVariable Long gameId) {
+        return new GameLinkStatus(gameId, eventRepository.existsByGameId(gameId));
     }
 
     @GetMapping("/events/{id}")
     public ResponseEntity<EventDto> getEvent(@PathVariable Long id) {
-        return eventRepository.findById(id)
-                .map(e -> ResponseEntity.ok(new EventDto(e.getId(), e.getTitle(), e.getStartAt(), e.getLocation(), e.getCapacity(), e.getEventTypeId())))
+        return eventRepository.findByIdWithLinkedGames(id)
+                .map(e -> ResponseEntity.ok(new EventDto(e.getId(), e.getTitle(), e.getStartAt(), e.getLocation(), e.getCapacity(), e.getEventTypeId(), e.getLinkedGameIds())))
                 .orElse(ResponseEntity.notFound().build());
     }
 
     @PostMapping("/events")
     public ResponseEntity<EventDto> createEvent(@RequestBody EventDto dto) {
+        if (dto.eventTypeId() == null) return ResponseEntity.badRequest().build();
+        var type = eventTypes.findById(dto.eventTypeId());
+        if (type.isEmpty()) return ResponseEntity.notFound().build();
         Event e = new Event();
+        e.setEventType(type.get());
+        e.setEventTypeId(dto.eventTypeId());
         e.setTitle(dto.title());
         e.setStartAt(dto.startAt());
         e.setLocation(dto.location());
         e.setCapacity(dto.capacity());
         Event saved = eventRepository.save(e);
-        return ResponseEntity.created(URI.create("/api/events/" + saved.getId()))
-                .body(new EventDto(saved.getId(), saved.getTitle(), saved.getStartAt(), saved.getLocation(), saved.getCapacity(), saved.getEventTypeId()));
+        return ResponseEntity.created(URI.create("/events/events/" + saved.getId()))
+                .body(new EventDto(saved.getId(), saved.getTitle(), saved.getStartAt(), saved.getLocation(), saved.getCapacity(), saved.getEventTypeId(), saved.getLinkedGameIds()));
     }
 
+    @Transactional
     @PutMapping("/events/{id}")
     public ResponseEntity<EventDto> updateEvent(@PathVariable Long id, @RequestBody EventDto dto) {
         return eventRepository.findById(id)
@@ -64,18 +99,34 @@ public class EventController {
                     e.setLocation(dto.location());
                     e.setCapacity(dto.capacity());
                     Event saved = eventRepository.save(e);
-                    return ResponseEntity.ok(new EventDto(saved.getId(), saved.getTitle(), saved.getStartAt(), saved.getLocation(), saved.getCapacity(), saved.getEventTypeId()));
+                    saved.getRegistrations().forEach(r -> changes.save(new ScheduleChange(r, false)));
+                    return ResponseEntity.ok(new EventDto(saved.getId(), saved.getTitle(), saved.getStartAt(), saved.getLocation(), saved.getCapacity(), saved.getEventTypeId(), saved.getLinkedGameIds()));
                 })
                 .orElse(ResponseEntity.notFound().build());
     }
 
+    @Transactional
     @DeleteMapping("/events/{id}")
     public ResponseEntity<Void> deleteEvent(@PathVariable Long id) {
         if (!eventRepository.existsById(id)) {
             return ResponseEntity.notFound().build();
         }
+        registrationRepository.findByEventId(id).forEach(r -> changes.save(new ScheduleChange(r, true)));
         eventRepository.deleteById(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/events/{eventId}/games")
+    public ResponseEntity<Void> linkGamesToEvent(@PathVariable Long eventId,
+                                                  @RequestBody List<Long> gameIds) {
+        return eventRepository.findById(eventId)
+                .map(event -> {
+                    event.setLinkedGameIds(gameIds);
+                    eventRepository.save(event);
+                    eventProducer.sendGameActivation(eventId, gameIds);
+                    return ResponseEntity.ok().<Void>build();
+                })
+                .orElse(ResponseEntity.notFound().build());
     }
 
     @GetMapping("/events/{id}/registrations")

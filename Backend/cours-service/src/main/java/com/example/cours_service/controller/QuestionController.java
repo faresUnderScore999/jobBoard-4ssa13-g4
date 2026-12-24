@@ -10,7 +10,7 @@ import java.net.URI;
 import java.util.List;
 
 @RestController
-@RequestMapping("/questions")
+@RequestMapping("/cours/questions")
 public class QuestionController {
 
     private final QuestionService questionService;
@@ -37,7 +37,7 @@ public class QuestionController {
     @PostMapping
     public ResponseEntity<QuestionResponse> create(@Valid @RequestBody QuestionRequest request) {
         QuestionResponse created = questionService.create(request);
-        return ResponseEntity.created(URI.create("/questions/" + created.getId())).body(created);
+        return ResponseEntity.created(URI.create("/cours/questions/" + created.getId())).body(created);
     }
 
     @PutMapping("/{id}")

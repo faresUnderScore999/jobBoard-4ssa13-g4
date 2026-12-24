@@ -1,0 +1,148 @@
+<div class="row">
+  <h1>Games</h1>
+  <button class="plain" [disabled]="busy()" (click)="load()">
+    <ac-icon name="refresh" />Refresh
+  </button>
+</div>
+<p>Browse activities and keep track of your scores.</p>
+<div class="tabs">
+  @for (t of ['Library', 'My sessions', 'Rewards']; track t) {
+    <button [disabled]="busy()" [class.active]="tab() === t" (click)="change(t)">{{ t }}</button>
+  }
+</div>
+<app-feedback [page]="this" />
+@if (tab() === 'My sessions') {
+  @if (!session.subject()) {
+    <ac-sign-in action="see your sessions" />
+  } @else {
+    @for (play of plays(); track play.id) {
+      <section class="panel row">
+        <div>
+          <h3>{{ title(play.gameId) }}</h3>
+          <p>{{ play.playedAt | date: 'medium' }}</p>
+        </div>
+        <strong>Score {{ play.score }}</strong
+        ><button class="danger" [disabled]="busy()" (click)="remove(play)">Delete</button>
+      </section>
+    } @empty {
+      @if (!busy() && !error()) {
+        <p class="empty">No recorded sessions yet. Open a game to log your first score.</p>
+      }
+    }
+  }
+} @else if (tab() === 'Rewards') {
+  <div class="grid">
+    @for (reward of rewards(); track $index) {
+      <article>
+        <h3>{{ reward.label }}</h3>
+        <p>Threshold · {{ reward.threshold }} points</p>
+      </article>
+    } @empty {
+      @if (!busy() && !error()) {
+        <p>No rewards available.</p>
+      }
+    }
+  </div>
+} @else if (selected(); as game) {
+  <section class="panel">
+    <div class="row">
+      <h2>{{ game.title }}</h2>
+      <button class="plain" [disabled]="busy()" (click)="change('Library')">Back to library</button>
+    </div>
+    <p>{{ game.category }} · Minimum level {{ game.minLevel }}</p>
+    <h3>Levels</h3>
+    @for (level of levels(); track $index) {
+      <span class="chip">Difficulty {{ level.difficulty }}</span>
+    } @empty {
+      @if (!busy() && !error()) {
+        <p>No levels yet.</p>
+      }
+    }
+    <h3>Associated events</h3>
+    @for (link of links(); track $index) {
+      <p>{{ link.title }} · {{ link.startAt | date: 'medium' }}</p>
+    } @empty {
+      @if (!busy() && !error()) {
+        <p>No associated events.</p>
+      }
+    }
+    @if (game.active) {
+      @if (session.subject()) {
+        <form ngNativeValidate #playForm="ngForm" (ngSubmit)="record(game)">
+          <label
+            >Score<input
+              type="number"
+              name="score"
+              min="0"
+              max="2147483647"
+              step="1"
+              required
+              [(ngModel)]="score"
+          /></label>
+          <button [disabled]="busy() || playForm.invalid">Save session</button>
+        </form>
+      } @else {
+        <ac-sign-in action="log your score" />
+      }
+    }
+  </section>
+} @else if (editor(); as draft) {
+  <section class="panel">
+    <h2>{{ draft.id ? 'Edit' : 'Add' }} game</h2>
+    <form ngNativeValidate #form="ngForm" (ngSubmit)="save(draft)">
+      <label>Title<input required pattern=".*\S.*" name="title" [(ngModel)]="draft.title" /></label>
+      <label
+        >Category<input required pattern=".*\S.*" name="category" [(ngModel)]="draft.category"
+      /></label>
+      <label
+        >Minimum level<input required type="number" min="0" name="min" [(ngModel)]="draft.minLevel"
+      /></label>
+      <label>Active<input type="checkbox" name="active" [(ngModel)]="draft.active" /></label>
+      <button [disabled]="busy() || form.invalid">Save game</button
+      ><button type="button" class="plain" [disabled]="busy()" (click)="editor.set(null)">
+        Cancel
+      </button>
+    </form>
+  </section>
+} @else {
+  <div class="tools">
+    <input
+      aria-label="Search games"
+      placeholder="Search games or categories"
+      [(ngModel)]="search"
+    />
+    <select aria-label="Game status" [(ngModel)]="filter">
+      <option>Active</option>
+      <option>Inactive</option>
+      <option>All</option>
+    </select>
+    @if (session.staff()) {
+      <button (click)="edit()" [disabled]="busy()">Add game</button>
+    }
+  </div>
+  <div class="grid">
+    @for (game of filtered(); track game.id) {
+      <article class="games">
+        <div class="row">
+          <span class="badge"><ac-icon name="games" /></span
+          ><span class="chip">{{ game.active ? 'Active' : 'Inactive' }}</span>
+        </div>
+        <h3>{{ game.title }}</h3>
+        <p>{{ game.category }} · Level {{ game.minLevel }}+</p>
+        <div class="tools">
+          <button class="plain" [disabled]="busy()" (click)="open(game)">
+            Details <ac-icon name="arrow" />
+          </button>
+          @if (session.staff()) {
+            <button class="plain" [disabled]="busy()" (click)="edit(game)">Edit</button
+            ><button class="danger" [disabled]="busy()" (click)="deleteGame(game)">Delete</button>
+          }
+        </div>
+      </article>
+    } @empty {
+      @if (!busy() && !error()) {
+        <p>No games match these filters.</p>
+      }
+    }
+  </div>
+}

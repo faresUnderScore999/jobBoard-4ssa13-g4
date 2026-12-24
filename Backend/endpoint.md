@@ -201,35 +201,73 @@ Calendrier des événements communautaires et gestion des inscriptions.
 ```
 
 ## 6. Communication Service
-**Base URL :** `/api`
+**Base URL (via gateway :8085) :** `/communications`
 
-Gestion des pictogrammes (CAA) et des tableaux de communication.
+Pictogrammes CAA, tableaux de communication et demandes des enfants (MongoDB).
 
 | Méthode | Endpoint | Rôle | Codes |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/pictograms?category=` | Bibliothèque de pictogrammes | 200 |
-| `GET` | `/pictograms?ids=` | Pictogrammes par identifiants | 200, 400 |
-| `POST` | `/boards` | Créer un tableau | 201, 400, 403 |
-| `GET` | `/boards/{childId}` | Tableau de l'enfant | 200, 403, 404 |
-| `PUT` | `/boards/{id}/items` | Modifier les pictogrammes du tableau | 200, 400, 404 |
-| `POST` | `/boards/{id}/requests` | Envoyer une demande (enfant) | 201, 400, 403 |
-| `GET` | `/boards/{childId}/requests` | Historique des demandes | 200, 403, 404 |
+| `GET` | `/pictograms?category=` | Bibliothèque de pictogrammes (filtre catégorie) | 200 |
+| `GET` | `/pictograms?ids=a,b` | Pictogrammes par identifiants (ordre conservé) | 200, 404 |
+| `GET` | `/pictograms/{id}` | Détail d'un pictogramme | 200, 404 |
+| `POST` | `/pictograms` | Créer un pictogramme | 201, 400 |
+| `PUT` | `/pictograms/{id}` | Modifier un pictogramme | 200, 400, 404 |
+| `DELETE` | `/pictograms/{id}` | Supprimer (refusé s'il est utilisé dans un tableau) | 204, 404, 409 |
+| `POST` | `/boards` | Créer un tableau (8/16/32 cases selon le niveau 1/2/3) | 201, 400, 404 |
+| `GET` | `/boards/{id}` | Tableau avec ses pictogrammes | 200, 404 |
+| `GET` | `/boards/child/{childId}` | Tableaux de l'enfant | 200 |
+| `PUT` | `/boards/{id}/items` | Modifier les pictogrammes / leur ordre | 200, 400, 404 |
+| `DELETE` | `/boards/{id}` | Supprimer un tableau | 204, 404 |
+| `POST` | `/boards/{id}/requests` | Envoyer une demande (enfant) | 201, 400, 404 |
+| `GET` | `/requests/child/{childId}` | Historique des demandes | 200 |
+| `PATCH` | `/requests/{id}/status` | SENT → ACKNOWLEDGED → RESOLVED | 200, 400, 404 |
 
-**Exemple : Envoyer une demande (`POST /api/boards/10/requests`)**
+**Règles métier :** pas de doublon dans un tableau ; un pictogramme ne peut pas être plus complexe que le niveau du tableau ;
+la phrase de la demande est reconstruite à partir des libellés ; une demande contenant un pictogramme `URGENCE` est `URGENT` ;
+le statut avance d'une étape à la fois.
+
+**Exemple : Envoyer une demande (`POST /communications/boards/{boardId}/requests`)**
 ```json
 // Request Body
-{
-  "childId": "child123",
-  "text": "Je veux boire"
-}
+{ "childId": "child123", "pictogramIds": ["p-je-veux", "p-boire"] }
 
 // Response 201 Created
-{
-  "requestId": 55,
-  "sentAt": "2023-11-15T10:15:00",
-  "status": "SENT"
-}
+{ "id": "...", "sentence": "Je veux boire", "priority": "NORMAL", "status": "SENT", "sentAt": "2026-12-09T10:15:00" }
 ```
+
+### Communication synchrone (OpenFeign, appel par nom Eureka)
+
+| Méthode | Endpoint | Services appelés | Logique métier |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/pictograms/import/{resourceId}?category=` | resource-service | Seule une ressource `IMAGE` devient un pictogramme ; niveau FACILE/MOYEN/DIFFICILE → 1/2/3 ; doublon refusé (409) |
+| `POST` | `/boards/{id}/adapt-to-mastery` | cours-service | Maîtrise moyenne des compétences < 40 % → niveau 1, < 70 % → 2, sinon 3 ; retire les pictogrammes trop complexes |
+| `GET` | `/children/{childId}/report` | consultation-service + game-service | Bilan pour le spécialiste : stats des demandes, prochain RDV, tendance des jeux, alertes (ex. demandes urgentes sans RDV prévu) ; tolère un service indisponible |
+| `GET` | `/children/{childId}/schedule?date=` | consultation-service + event-server | Emploi du temps visuel du jour (RDV + événements inscrits), trié par heure, chaque élément avec son pictogramme |
+
+### Communication asynchrone (RabbitMQ)
+
+Exchange `communication.exchange` (topic), lancer RabbitMQ avec `docker compose -f Backend/RabbitMQ/docker-compose.yml up -d`.
+
+| Déclencheur (producteur) | Routing key → file | Traitement (consommateur) |
+| :--- | :--- | :--- |
+| Demande contenant un pictogramme `URGENCE` | `communication.request.urgent` → `communication.urgent-alerts` | Notification `DEMANDE_URGENTE` ; `ESCALADE` si ≥ 3 demandes urgentes non résolues en 1 h |
+| Toute demande envoyée | `communication.request.sent` → `communication.request-analytics` | Incrémente l'usage des pictogrammes et réordonne le tableau (les plus utilisés en premier) |
+| Tableau adapté au niveau de l'enfant | `communication.board.adapted` → `communication.board-notifications` | Historique du niveau + notification `TABLEAU_ADAPTE` (progrès ou simplification) |
+
+**Événements reçus des autres microservices** (communication asynchrone inter-services) :
+
+| Producteur | File | Traitement dans communication-service |
+| :--- | :--- | :--- |
+| consultation-service | `consultation.confirmed` | Notification `RDV_CONFIRME` + pictogramme « rendez-vous » ajouté aux tableaux de l'enfant (anticipation) |
+| consultation-service | `consultation.cancelled` | `CHANGEMENT_PROGRAMME` si annulation tardive (< 24 h), sinon `RDV_ANNULE` |
+| consultation-service | `consultation.note-shared` | Notification `NOTE_PARTAGEE` avec l'aperçu de la note |
+| game-service | `game.played` | 3 parties réussies d'affilée (score ≥ 80) → notification `PROGRESSION` |
+
+| Méthode | Endpoint | Rôle | Codes |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/notifications/child/{childId}?unreadOnly=` | Notifications produites par les consommateurs | 200 |
+| `PATCH` | `/notifications/{id}/read` | Marquer comme lue | 200, 404 |
+| `GET` | `/boards/{id}/history` | Historique des niveaux du tableau | 200 |
 
 ## 7. Resource Service
 **Base URL :** `/api/resources`

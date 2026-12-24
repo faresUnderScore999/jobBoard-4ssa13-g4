@@ -6,6 +6,7 @@ import com.example.event_server.entity.EventType;
 import com.example.event_server.repository.EventRepository;
 import com.example.event_server.repository.EventTypeRepository;
 import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
@@ -13,7 +14,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @RestController
-@RequestMapping("/api/event-types")
+@RequestMapping("/events/event-types")
 public class EventTypeController {
 
     private final EventTypeRepository eventTypeRepository;
@@ -68,12 +69,13 @@ public class EventTypeController {
     }
 
     @GetMapping("/{id}/events")
+    @Transactional(readOnly = true)
     public List<EventDto> getEvents(@PathVariable Long id) {
         if (!eventTypeRepository.existsById(id)) {
             throw new RuntimeException("EventType not found");
         }
-        return eventRepository.findByEventTypeId(id).stream()
-                .map(e -> new EventDto(e.getId(), e.getTitle(), e.getStartAt(), e.getLocation(), e.getCapacity(), e.getEventTypeId()))
+        return eventRepository.findByEventTypeIdWithLinkedGames(id).stream()
+                .map(e -> new EventDto(e.getId(), e.getTitle(), e.getStartAt(), e.getLocation(), e.getCapacity(), e.getEventTypeId(), e.getLinkedGameIds()))
                 .collect(Collectors.toList());
     }
 }

@@ -13,5 +13,6 @@ import org.springframework.data.mongodb.core.mapping.Document;
 public class Tag {
     @Id
     private String id;
+    @jakarta.validation.constraints.NotBlank
     private String name;
 }

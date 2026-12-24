@@ -239,6 +239,11 @@ services:
   communication-service:
     build: ./communication-service
     image: autismcare/communication-service:local
+    # Deux instances pour verifier le load balancing (round robin) de la gateway
+    deploy:
+      replicas: 2
+    volumes:
+      - communicationlogs:/app/logs
     depends_on:
       resource-service: *ready
       mongo: *ready
@@ -246,6 +251,9 @@ services:
       rabbitmq: *ready
     environment:
       <<: [*java, *rabbit]
+      # Chaque conteneur a son propre identifiant dans Eureka (sinon la 2e instance ecrase la 1re)
+      EUREKA_INSTANCE_INSTANCEID: "communication-service:$${HOSTNAME}"
+      LOGGING_FILE_NAME: /app/logs/$${HOSTNAME}.log
       HEALTH_PORT: "8087"
       SPRING_MONGODB_URI: mongodb://mongo:27017/communicationdb
     healthcheck: *http
@@ -266,3 +274,4 @@ services:
 volumes:
   mongodata:
   rabbitdata:
+  communicationlogs:

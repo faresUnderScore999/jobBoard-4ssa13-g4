@@ -9,18 +9,25 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 
 /**
- * Propagation du jeton : les appels Feign sont faits au nom de l'utilisateur connecté.
- * Sans lui, consultation, event, game et resource-service répondent 401.
+ * Propagation du jeton de l'utilisateur connecté :
+ * - synchrone : en-tête Authorization des appels Feign (sinon les autres services répondent 401) ;
+ * - asynchrone : en-tête Authorization des messages RabbitMQ (voir CommunicationEventPublisher).
  */
 @Configuration
 public class TokenRelay {
 
+    /** "Bearer <jeton>" de l'utilisateur connecté, ou null s'il n'y en a pas. */
+    public static String currentBearer() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        return auth instanceof JwtAuthenticationToken jwt ? "Bearer " + jwt.getToken().getTokenValue() : null;
+    }
+
     @Bean
     RequestInterceptor bearerTokenInterceptor() {
         return template -> {
-            Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-            if (auth instanceof JwtAuthenticationToken jwt) {
-                template.header(HttpHeaders.AUTHORIZATION, "Bearer " + jwt.getToken().getTokenValue());
+            String bearer = currentBearer();
+            if (bearer != null) {
+                template.header(HttpHeaders.AUTHORIZATION, bearer);
             }
         };
     }

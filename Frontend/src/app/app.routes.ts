@@ -34,5 +34,11 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./features/consultations/consultations').then((m) => m.Consultations),
   },
+  {
+    path: 'communication',
+    title: 'Communication · AutismCare',
+    loadComponent: () =>
+      import('./features/communication/communication').then((m) => m.Communication),
+  },
   { path: '**', redirectTo: '' },
 ];

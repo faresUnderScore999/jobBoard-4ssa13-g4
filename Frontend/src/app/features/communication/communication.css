@@ -1,0 +1,63 @@
+.board {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 14px;
+  margin-top: 18px;
+}
+.picto {
+  flex-direction: column;
+  gap: 8px;
+  min-height: 124px;
+  background: white;
+  color: var(--ink);
+  border: 2px solid var(--line);
+  font-size: 1.05rem;
+}
+.picto:hover:not(:disabled) {
+  background: var(--mint);
+  border-color: var(--green);
+}
+.picto.urgent {
+  border-color: #d9705f;
+  background: #fff0eb;
+}
+.picto img,
+.picto .letter {
+  width: 60px;
+  height: 60px;
+  object-fit: contain;
+}
+.letter {
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: var(--mint);
+  color: var(--green);
+  font-size: 1.7rem;
+  font-weight: 850;
+}
+.sentence {
+  min-height: 62px;
+  padding: 14px 18px;
+  border-radius: 12px;
+  background: var(--paper);
+  font-size: 1.3rem;
+  font-weight: 760;
+}
+.choice {
+  display: flex;
+  align-items: center;
+}
+fieldset {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 22px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+}
+.chip.urgent {
+  color: #97372d;
+  background: #fff0eb;
+}

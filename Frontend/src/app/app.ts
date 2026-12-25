@@ -20,6 +20,7 @@ export class App {
     ['schedule', 'Schedule', '/schedule'],
     ['resources', 'Resources', '/resources'],
     ['user', 'Consultations', '/consultations'],
+    ['resources', 'Courses', '/cours'],
   ];
   today = new Date().toLocaleDateString('en-US', {
     weekday: 'long',

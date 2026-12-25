@@ -1,0 +1,31 @@
+# Complète Backend/docker-compose.yml pour tester cours-service, sans modifier le fichier du groupe.
+# Depuis la racine du projet :
+#   docker compose -f Backend/docker-compose.yml -f docker-compose.cours-test.yml up -d --build cours-service game-service event-server resource-service frontend
+services:
+  cours-service:
+    image: dorraaaa/cours-service:2.0
+    depends_on:
+      mongo:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/coursdb
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_USERNAME: autismcare
+      SPRING_RABBITMQ_PASSWORD: local-rabbit
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUERURI: http://localhost:${KEYCLOAK_PORT:-8180}/realms/AutismCare
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWKSETURI: http://keycloak:8080/realms/AutismCare/protocol/openid-connect/certs
+      # voir plus vite les services qui viennent de démarrer (30 s par défaut)
+      EUREKA_CLIENT_REGISTRYFETCHINTERVALSECONDS: "5"
+      SPRING_CLOUD_LOADBALANCER_CACHE_TTL: 5s
+      # un fichier de log par instance
+      LOGGING_FILE_NAME: /app/logs/$${HOSTNAME}.log
+    volumes:
+      - cours_logs:/app/logs
+    # deux instances pour voir le load balancing
+    deploy:
+      replicas: 2
+
+volumes:
+  cours_logs:

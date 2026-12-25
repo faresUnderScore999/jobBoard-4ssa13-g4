@@ -505,3 +505,25 @@ MongoDB is configured via `spring.data.mongodb.uri` and database `coursdb` in `s
   "mastery": 85
 }
 ```
+
+
+## Communication avec les autres microservices
+
+### Appels synchrones (OpenFeign + Eureka)
+
+| Endpoint | Services appelés | Rôles |
+|---|---|---|
+| `GET /cours/children/{childId}/recommended-games` | game-service | admin, specialist, educator, parent |
+| `GET /cours/children/{childId}/recommended-events` | event-server | admin, specialist, educator, parent |
+| `GET /cours/courses/{courseId}/activity-pack` | game-service, event-server | public |
+| `POST /cours/course-assignments/{id}/validate` | game-service, event-server | admin, specialist |
+
+### Messages asynchrones (RabbitMQ)
+
+| Message | Exchange | Sens |
+|---|---|---|
+| `evaluation.completed` | `evaluation.exchange` | cours -> resource-service |
+| `competence.level.changed` | `autismcare.events` | cours -> abonnés |
+| `game-activation-queue` | exchange par défaut | cours -> game-service |
+| `course.assigned` | `autismcare.events` | cours -> abonnés (prévu pour event-server) |
+| `game.session.completed` | `autismcare.events` | -> cours (JSON : sessionId, childId, gameId, category, score) |

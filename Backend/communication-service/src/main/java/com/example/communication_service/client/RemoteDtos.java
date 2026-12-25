@@ -40,7 +40,7 @@ public final class RemoteDtos {
     public record RegistrationDto(Long id, Long eventId, String userId, String status) {
     }
 
-    /** event-server : GET /api/events/{id} */
+    /** event-server : GET /events/events/{id} */
     public record EventDto(Long id, String title, LocalDateTime startAt, String location, int capacity, Long eventTypeId) {
     }
 }

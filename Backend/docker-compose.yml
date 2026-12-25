@@ -248,6 +248,8 @@ services:
       <<: [*java, *rabbit]
       HEALTH_PORT: "8087"
       SPRING_MONGODB_URI: mongodb://mongo:27017/communicationdb
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUERURI: http://localhost:${KEYCLOAK_PORT:-8180}/realms/AutismCare
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWKSETURI: http://keycloak:8080/realms/AutismCare/protocol/openid-connect/certs
     healthcheck: *http
 
   # Frontend Angular + Nginx

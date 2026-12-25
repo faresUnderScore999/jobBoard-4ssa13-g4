@@ -1,0 +1,310 @@
+<div class="row">
+  <h1>Communication</h1>
+  <button class="plain" [disabled]="busy()" (click)="load()">
+    <ac-icon name="refresh" />Refresh
+  </button>
+</div>
+<p>Pictogram boards that help each child express a need, and alerts for the adults.</p>
+
+@if (!session.subject()) {
+  <section class="panel"><ac-sign-in action="use communication boards" /></section>
+} @else {
+  <div class="tabs">
+    @for (t of tabs(); track t) {
+      <button [disabled]="busy()" [class.active]="tab() === t" (click)="change(t)">{{ t }}</button>
+    }
+  </div>
+  @if (tab() !== 'Pictograms') {
+    <form ngNativeValidate #childForm="ngForm" (ngSubmit)="openChild()">
+      <label>Child ID<input required pattern=".*\S.*" name="child" [(ngModel)]="childId" /></label>
+      <button [disabled]="busy() || childForm.invalid">Open</button>
+    </form>
+  }
+  <app-feedback [page]="this" />
+
+  @switch (tab()) {
+    @case ('Board') {
+      @if (boardDraft(); as d) {
+        <section class="panel">
+          <h2>{{ d.id ? 'Edit ' + d.title : 'New board' }}</h2>
+          <form ngNativeValidate #boardForm="ngForm" (ngSubmit)="saveBoard(d)">
+            @if (!d.id) {
+              <label
+                >Title<input required pattern=".*\S.*" name="title" [(ngModel)]="d.title"
+              /></label>
+              <label
+                >Level<select
+                  name="level"
+                  [ngModel]="d.level"
+                  (ngModelChange)="setLevel(d, $event)"
+                >
+                  @for (l of [1, 2, 3]; track l) {
+                    <option [ngValue]="l">{{ l }} · up to {{ max(l) }} pictograms</option>
+                  }
+                </select></label
+              >
+            }
+            <fieldset>
+              <legend>Pictograms ({{ d.items.length }}/{{ max(d.level) }})</legend>
+              @for (p of choices(d); track p.id) {
+                <label class="choice"
+                  ><input
+                    type="checkbox"
+                    [checked]="d.items.includes(p.id)"
+                    [disabled]="!d.items.includes(p.id) && d.items.length >= max(d.level)"
+                    (change)="toggle(d, p.id)"
+                  />{{ p.label }}</label
+                >
+              } @empty {
+                <p>No pictogram for this level yet.</p>
+              }
+            </fieldset>
+            <button [disabled]="busy() || boardForm.invalid">Save board</button
+            ><button type="button" class="plain" [disabled]="busy()" (click)="boardDraft.set(null)">
+              Cancel
+            </button>
+          </form>
+        </section>
+      } @else {
+        <div class="tools">
+          @if (boards().length > 1) {
+            @for (b of boards(); track b.id) {
+              <button
+                class="plain"
+                [attr.aria-pressed]="board()?.id === b.id"
+                [disabled]="busy() || board()?.id === b.id"
+                (click)="pick(b)"
+              >
+                {{ b.title }}
+              </button>
+            }
+          }
+          @if (!session.child()) {
+            <button [disabled]="busy()" (click)="editBoard(null)">New board</button>
+          }
+        </div>
+        @if (board(); as b) {
+          <section class="panel">
+            <div class="row">
+              <h2>{{ b.title }}</h2>
+              <span class="chip">Level {{ b.level }}</span>
+              <span class="chip">{{ b.pictograms.length }}/{{ b.maxItems }}</span>
+            </div>
+            <p class="sentence" aria-live="polite">
+              {{ sentenceText() || 'Tap the pictograms to build a sentence.' }}
+            </p>
+            <div class="tools">
+              <button [disabled]="busy() || !sentence().length" (click)="send(b)">Send</button>
+              <button
+                class="plain"
+                [disabled]="busy() || !sentence().length"
+                (click)="removeLast()"
+              >
+                Undo
+              </button>
+            </div>
+            <div class="board">
+              @for (p of b.pictograms; track p.id) {
+                <button
+                  class="picto"
+                  [class.urgent]="p.category === 'URGENCE'"
+                  [disabled]="busy()"
+                  (click)="add(p)"
+                >
+                  @if (p.imageUrl) {
+                    <img [src]="p.imageUrl" alt="" />
+                  } @else {
+                    <span class="letter" aria-hidden="true">{{ p.label.charAt(0) }}</span>
+                  }
+                  {{ p.label }}
+                </button>
+              } @empty {
+                <p>This board has no pictogram yet.</p>
+              }
+            </div>
+            @if (!session.child()) {
+              <div class="tools">
+                <button class="plain" [disabled]="busy()" (click)="editBoard(b)">
+                  Edit pictograms
+                </button>
+                <button class="plain" [disabled]="busy()" (click)="adapt(b)">
+                  Adapt to mastery
+                </button>
+                <button class="danger" [disabled]="busy()" (click)="deleteBoard(b)">Delete</button>
+              </div>
+            }
+          </section>
+        } @else if (!busy() && !error()) {
+          <p class="empty">No board for this child yet.</p>
+        }
+      }
+    }
+    @case ('Requests') {
+      @for (r of requests(); track r.id) {
+        <section class="panel row">
+          <div>
+            <h3>{{ r.sentence }}</h3>
+            <p>{{ r.sentAt | date: 'medium' }}</p>
+          </div>
+          @if (r.priority === 'URGENT') {
+            <span class="chip urgent">URGENT</span>
+          }
+          <span class="chip">{{ r.status }}</span>
+          @if (!session.child() && r.status !== 'RESOLVED') {
+            <button class="plain" [disabled]="busy()" (click)="advance(r)">
+              {{ r.status === 'SENT' ? 'Acknowledge' : 'Resolve' }}
+            </button>
+          }
+        </section>
+      } @empty {
+        @if (!busy() && !error()) {
+          <p class="empty">No requests yet.</p>
+        }
+      }
+    }
+    @case ('Notifications') {
+      @for (n of notifications(); track n.id) {
+        <section class="panel row">
+          <div>
+            <h3>{{ n.message }}</h3>
+            <p>{{ n.createdAt | date: 'medium' }}</p>
+          </div>
+          <span
+            class="chip"
+            [class.urgent]="n.type === 'DEMANDE_URGENTE' || n.type === 'ESCALADE'"
+            >{{ n.type }}</span
+          >
+          @if (n.read) {
+            <span class="chip">Read</span>
+          } @else {
+            <button class="plain" [disabled]="busy()" (click)="markRead(n)">Mark as read</button>
+          }
+        </section>
+      } @empty {
+        @if (!busy() && !error()) {
+          <p class="empty">No notifications yet.</p>
+        }
+      }
+    }
+    @case ('Pictograms') {
+      @if (pictogramDraft(); as d) {
+        <section class="panel">
+          <h2>{{ d.id ? 'Edit pictogram' : 'New pictogram' }}</h2>
+          <form ngNativeValidate #pictoForm="ngForm" (ngSubmit)="savePictogram(d)">
+            <label
+              >Label<input required pattern=".*\S.*" name="label" [(ngModel)]="d.label"
+            /></label>
+            <label
+              >Category<select name="category" [(ngModel)]="d.category">
+                @for (c of categories; track c) {
+                  <option [value]="c">{{ c }}</option>
+                }
+              </select></label
+            >
+            <label
+              >Level<select name="level" [(ngModel)]="d.level">
+                @for (l of [1, 2, 3]; track l) {
+                  <option [ngValue]="l">{{ l }}</option>
+                }
+              </select></label
+            >
+            <label>Image URL<input type="url" name="imageUrl" [(ngModel)]="d.imageUrl" /></label>
+            <button [disabled]="busy() || pictoForm.invalid">Save pictogram</button
+            ><button
+              type="button"
+              class="plain"
+              [disabled]="busy()"
+              (click)="pictogramDraft.set(null)"
+            >
+              Cancel
+            </button>
+          </form>
+        </section>
+      } @else {
+        <div class="tools">
+          <button [disabled]="busy()" (click)="editPictogram(null)">New pictogram</button>
+        </div>
+        <div class="grid">
+          @for (p of pictograms(); track p.id) {
+            <article>
+              <h3>{{ p.label }}</h3>
+              <p>Used {{ p.usageCount }} time(s)</p>
+              <span class="chip" [class.urgent]="p.category === 'URGENCE'">{{ p.category }}</span>
+              <span class="chip">Level {{ p.level }}</span>
+              <div class="tools">
+                <button class="plain" [disabled]="busy()" (click)="editPictogram(p)">Edit</button>
+                <button class="danger" [disabled]="busy()" (click)="deletePictogram(p)">
+                  Delete
+                </button>
+              </div>
+            </article>
+          } @empty {
+            @if (!busy() && !error()) {
+              <p class="empty">No pictograms yet.</p>
+            }
+          }
+        </div>
+      }
+    }
+    @case ('Child report') {
+      @if (report(); as r) {
+        @for (a of r.alerts; track $index) {
+          <p class="alert">{{ a }}</p>
+        }
+        @if (r.unavailableSources.length) {
+          <p class="alert">Partial report. Unavailable: {{ r.unavailableSources.join(', ') }}</p>
+        }
+        <section class="panel">
+          <h2>Requests</h2>
+          <p>
+            {{ r.communication.totalRequests }} in total ·
+            {{ r.communication.urgentRequests }} urgent · {{ r.communication.pendingRequests }} not
+            resolved
+          </p>
+          @if (r.communication.averageAcknowledgeMinutes !== null) {
+            <p>Acknowledged in {{ r.communication.averageAcknowledgeMinutes }} min on average</p>
+          }
+          @for (p of r.communication.mostUsedPictograms; track p.pictogramId) {
+            <span class="chip">{{ p.label }} × {{ p.uses }}</span>
+          }
+        </section>
+        @if (r.consultations; as c) {
+          <section class="panel">
+            <h2>Consultations</h2>
+            <p>
+              {{ c.totalAppointments }} appointment(s) · next:
+              {{ c.nextAppointment ? (c.nextAppointment.startAt | date: 'medium') : 'none' }}
+            </p>
+          </section>
+        }
+        @if (r.games; as g) {
+          <section class="panel">
+            <h2>Games</h2>
+            <p>
+              {{ g.sessionsLast30Days }} session(s) in 30 days · average score
+              {{ g.averageScore ?? 'not available' }} · trend {{ g.trend }}
+            </p>
+          </section>
+        }
+      }
+      @if (schedule(); as s) {
+        <section class="panel">
+          <h2>Today</h2>
+          @for (i of s.items; track $index) {
+            <div class="entry">
+              <strong>{{ i.start | date: 'HH:mm' }} · {{ i.title }}</strong>
+              <p>
+                {{ i.place }}
+                @if (i.pictogram) {
+                  · pictogram “{{ i.pictogram.label }}”
+                }
+              </p>
+            </div>
+          } @empty {
+            <p>Nothing planned today.</p>
+          }
+        </section>
+      }
+    }
+  }
+}

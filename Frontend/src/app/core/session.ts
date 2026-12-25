@@ -29,6 +29,7 @@ export class Session {
   readonly subject = signal('');
   readonly name = signal('Guest');
   readonly staff = signal(false);
+  readonly professional = signal(false);
   readonly child = signal(false);
   readonly admin = signal(false);
   async initialize() {
@@ -57,6 +58,11 @@ export class Session {
         );
         this.staff.set(
           ['admin', 'specialist'].some((r) => this.client.hasResourceRole(r, 'gateway')),
+        );
+        this.professional.set(
+          ['admin', 'specialist', 'educator'].some((r) =>
+            this.client.hasResourceRole(r, 'gateway'),
+          ),
         );
         this.child.set(
           this.client.hasResourceRole('child', 'gateway')

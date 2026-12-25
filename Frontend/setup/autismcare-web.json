@@ -15,6 +15,8 @@
   "http://localhost:4200/games",
   "http://localhost:4200/schedule",
   "http://localhost:4200/resources",
+  "http://localhost:4200/consultations",
+  "http://localhost:4200/communication",
   "http://localhost:4200/silent-sso.html"
 ],
   "webOrigins": ["http://localhost:4200"],

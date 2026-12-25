@@ -6,9 +6,14 @@ import com.example.cours_service.dto.EvaluationResultRequest;
 import com.example.cours_service.dto.EvaluationResultResponse;
 import com.example.cours_service.exception.ResourceNotFoundException;
 import com.example.cours_service.repository.CompetenceRepository;
+import com.example.cours_service.messaging.EventPublisher;
+import com.example.cours_service.repository.EvaluationRepository;
 import com.example.cours_service.repository.EvaluationResultRepository;
+import com.example.cours_service.service.CompetenceProgressService;
 import com.example.cours_service.service.EvaluationResultService;
 import com.example.cours_service.service.IdGenerator;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,13 +24,24 @@ import java.util.stream.Collectors;
 @Transactional
 public class EvaluationResultServiceImpl implements EvaluationResultService {
 
+    private static final Logger log = LoggerFactory.getLogger(EvaluationResultServiceImpl.class);
+
     private final EvaluationResultRepository resultRepository;
     private final CompetenceRepository competenceRepository;
     private final IdGenerator idGenerator;
+    private final EvaluationRepository evaluationRepository;
+    private final CompetenceProgressService progressService;
+    private final EventPublisher eventPublisher;
 
     public EvaluationResultServiceImpl(EvaluationResultRepository resultRepository,
                                        CompetenceRepository competenceRepository,
-                                       IdGenerator idGenerator) {
+                                       IdGenerator idGenerator,
+                                       EvaluationRepository evaluationRepository,
+                                       CompetenceProgressService progressService,
+                                       EventPublisher eventPublisher) {
+        this.evaluationRepository = evaluationRepository;
+        this.progressService = progressService;
+        this.eventPublisher = eventPublisher;
         this.resultRepository = resultRepository;
         this.competenceRepository = competenceRepository;
         this.idGenerator = idGenerator;
@@ -67,6 +83,11 @@ public class EvaluationResultServiceImpl implements EvaluationResultService {
         // Business rule: EvaluationResult 1 -> 1 Competence : met à jour
         updateCompetenceMastery(saved);
 
+        // A1 : resource-service recommande des ressources selon le score
+        evaluationRepository.findById(saved.getEvaluationId()).ifPresentOrElse(
+                evaluation -> eventPublisher.publishEvaluationCompleted(saved, evaluation.getCourseId()),
+                () -> log.warn("Evaluation {} introuvable : evaluation.completed non publié", saved.getEvaluationId()));
+
         return toResponse(saved);
     }
 
@@ -105,15 +126,8 @@ public class EvaluationResultServiceImpl implements EvaluationResultService {
         Competence competence = competenceRepository.findById(result.getCompetenceId())
                 .orElseThrow(() -> new ResourceNotFoundException("Competence not found with id " + result.getCompetenceId()));
         competence.setChildId(result.getChildId());
-        competence.setName(competence.getName());
-        competence.setMastery(clamp(result.getScore()));
-        competenceRepository.save(competence);
-    }
-
-    private int clamp(int value) {
-        if (value < 0) return 0;
-        if (value > 100) return 100;
-        return value;
+        // enregistre la maîtrise et publie competence.level.changed si le palier change
+        progressService.changeMastery(competence, result.getScore());
     }
 
     private EvaluationResultResponse toResponse(EvaluationResult result) {

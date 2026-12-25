@@ -21,6 +21,7 @@ export class App {
     ['resources', 'Resources', '/resources'],
     ['user', 'Consultations', '/consultations'],
     ['communication', 'Communication', '/communication'],
+    ['resources', 'Courses', '/cours'],
   ];
   today = new Date().toLocaleDateString('en-US', {
     weekday: 'long',

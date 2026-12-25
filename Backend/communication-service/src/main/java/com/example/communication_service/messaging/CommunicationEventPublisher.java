@@ -1,5 +1,6 @@
 package com.example.communication_service.messaging;
 
+import com.example.communication_service.config.TokenRelay;
 import com.example.communication_service.messaging.CommunicationEvents.BoardAdaptedEvent;
 import com.example.communication_service.messaging.CommunicationEvents.RequestSentEvent;
 import com.example.communication_service.messaging.CommunicationEvents.RequestUrgentEvent;
@@ -7,6 +8,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.amqp.AmqpException;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Component;
 
 /**
@@ -38,8 +40,15 @@ public class CommunicationEventPublisher {
 
     private void publish(String routingKey, Object event) {
         try {
-            rabbitTemplate.convertAndSend(MessagingConfig.EXCHANGE, routingKey, event);
-            log.info("[RabbitMQ] {} publié : {}", routingKey, event);
+            // propagation du jeton Keycloak dans l'appel asynchrone (en-tête du message)
+            String bearer = TokenRelay.currentBearer();
+            rabbitTemplate.convertAndSend(MessagingConfig.EXCHANGE, routingKey, event, message -> {
+                if (bearer != null) {
+                    message.getMessageProperties().setHeader(HttpHeaders.AUTHORIZATION, bearer);
+                }
+                return message;
+            });
+            log.info("[RabbitMQ] {} publié (jeton propagé : {}) : {}", routingKey, bearer != null, event);
         } catch (AmqpException e) {
             log.warn("[RabbitMQ] échec de publication {} (broker indisponible ?) : {}", routingKey, e.getMessage());
         }

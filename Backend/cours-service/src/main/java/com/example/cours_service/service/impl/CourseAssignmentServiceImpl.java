@@ -4,6 +4,7 @@ import com.example.cours_service.domain.CourseAssignment;
 import com.example.cours_service.dto.CourseAssignmentRequest;
 import com.example.cours_service.dto.CourseAssignmentResponse;
 import com.example.cours_service.exception.ResourceNotFoundException;
+import com.example.cours_service.messaging.EventPublisher;
 import com.example.cours_service.repository.CourseAssignmentRepository;
 import com.example.cours_service.service.CourseAssignmentService;
 import com.example.cours_service.service.IdGenerator;
@@ -19,8 +20,11 @@ public class CourseAssignmentServiceImpl implements CourseAssignmentService {
 
     private final CourseAssignmentRepository repository;
     private final IdGenerator idGenerator;
+    private final EventPublisher eventPublisher;
 
-    public CourseAssignmentServiceImpl(CourseAssignmentRepository repository, IdGenerator idGenerator) {
+    public CourseAssignmentServiceImpl(CourseAssignmentRepository repository, IdGenerator idGenerator,
+                                       EventPublisher eventPublisher) {
+        this.eventPublisher = eventPublisher;
         this.repository = repository;
         this.idGenerator = idGenerator;
     }
@@ -55,7 +59,9 @@ public class CourseAssignmentServiceImpl implements CourseAssignmentService {
         assignment.setChildId(request.getChildId());
         assignment.setStatus(request.getStatus());
         assignment.setProgress(request.getProgress());
-        return toResponse(repository.save(assignment));
+        CourseAssignment saved = repository.save(assignment);
+        eventPublisher.publishCourseAssigned(saved);
+        return toResponse(saved);
     }
 
     @Override

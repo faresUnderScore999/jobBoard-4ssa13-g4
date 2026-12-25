@@ -87,6 +87,11 @@ class GatewayCircuitBreakerTests {
     }
 
     @Test
+    void forwardsToFallbackWhenCommunicationServiceIsUnavailable() {
+        assertFallback("/communications/pictograms");
+    }
+
+    @Test
     void forwardsToFallbackWhenCoursServiceIsUnavailable() {
         assertFallback("/cours/test");
     }

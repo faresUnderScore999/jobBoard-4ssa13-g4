@@ -13,6 +13,6 @@ public interface EventClient {
     @GetMapping("/events/registrations")
     List<RegistrationDto> allRegistrations();
 
-    @GetMapping("/api/events/{id}")
+    @GetMapping("/events/events/{id}")
     EventDto getEvent(@PathVariable("id") Long id);
 }

@@ -15,6 +15,8 @@ ENV TZ=Africa/Tunis \
     EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/ \
     EUREKA_INSTANCE_PREFERIPADDRESS=true \
     SPRING_RABBITMQ_HOST=rabbitmq
+# Dossier des journaux, monte sur un volume par docker compose
+RUN mkdir -p /app/logs && chown 10001:10001 /app/logs
 USER 10001:10001
 EXPOSE 8086
 ENTRYPOINT ["java", "-jar", "/app/service.jar"]

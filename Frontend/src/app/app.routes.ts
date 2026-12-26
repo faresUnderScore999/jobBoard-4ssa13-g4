@@ -38,7 +38,8 @@ export const routes: Routes = [
     path: 'communication',
     title: 'Communication · AutismCare',
     loadComponent: () =>
-      import('./features/communication/communication').then((m) => m.Communication),
+      import('./features/communication/communication').then((m) => m.Communication),},
+    {
     path: 'cours',
     title: 'Courses · AutismCare',
     loadComponent: () => import('./features/cours/cours').then((m) => m.Cours),

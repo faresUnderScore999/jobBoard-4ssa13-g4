@@ -1,0 +1,102 @@
+# Bases de données dans Docker : une base par microservice, chacune avec son volume.
+# A utiliser par-dessus docker-compose.yml, depuis le dossier Backend :
+#   docker compose -f docker-compose.yml -f docker-compose.db.yml up -d --build --wait --wait-timeout 480
+# Les bases démarrent vides ; ./import-demo-data.sh y copie les données des bases distantes.
+
+x-postgres: &postgres
+  image: postgres:18-alpine
+  healthcheck:
+    test: ["CMD-SHELL", "pg_isready -U autismcare -d $$POSTGRES_DB"]
+    interval: 5s
+    timeout: 5s
+    retries: 12
+
+x-login: &login
+  POSTGRES_USER: autismcare
+  POSTGRES_PASSWORD: local-postgres
+
+x-datasource: &datasource
+  SPRING_DATASOURCE_USERNAME: autismcare
+  SPRING_DATASOURCE_PASSWORD: local-postgres
+
+x-ready: &ready
+  condition: service_healthy
+
+services:
+
+  # Bases PostgreSQL
+
+  consultation-db:
+    <<: *postgres
+    environment:
+      <<: *login
+      POSTGRES_DB: consultation
+    volumes:
+      - consultationdata:/var/lib/postgresql
+
+  event-db:
+    <<: *postgres
+    environment:
+      <<: *login
+      POSTGRES_DB: event
+    volumes:
+      - eventdata:/var/lib/postgresql
+
+  game-db:
+    <<: *postgres
+    environment:
+      <<: *login
+      POSTGRES_DB: game
+    volumes:
+      - gamedata:/var/lib/postgresql
+
+  schedule-db:
+    <<: *postgres
+    environment:
+      <<: *login
+      POSTGRES_DB: schedule
+    volumes:
+      - scheduledata:/var/lib/postgresql
+
+  # Chaque microservice attend sa propre base
+
+  consultation-service:
+    depends_on:
+      consultation-db: *ready
+    environment:
+      <<: *datasource
+      SPRING_DATASOURCE_URL: jdbc:postgresql://consultation-db:5432/consultation
+
+  event-server:
+    depends_on:
+      event-db: *ready
+    environment:
+      <<: *datasource
+      SPRING_DATASOURCE_URL: jdbc:postgresql://event-db:5432/event
+
+  game-service:
+    depends_on:
+      game-db: *ready
+    environment:
+      <<: *datasource
+      SPRING_DATASOURCE_URL: jdbc:postgresql://game-db:5432/game
+
+  schedule-service:
+    depends_on:
+      schedule-db: *ready
+    environment:
+      DATABASE_URL: postgresql://autismcare:local-postgres@schedule-db:5432/schedule
+
+  # cours, resource et communication : une base chacun dans le conteneur mongo
+
+  cours-service:
+    depends_on:
+      mongo: *ready
+    environment:
+      SPRING_DATA_MONGODB_URI: mongodb://mongo:27017/coursdb
+
+volumes:
+  consultationdata:
+  eventdata:
+  gamedata:
+  scheduledata:

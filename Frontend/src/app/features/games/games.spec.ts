@@ -10,6 +10,39 @@ describe('games requests', () => {
     http = setupApi();
   });
   afterEach(() => http.verify());
+  it('loads courses and authenticated exercises when their tabs open', async () => {
+    const fixture = TestBed.createComponent(Games);
+    const page = fixture.componentInstance;
+    fixture.detectChanges();
+    await Promise.resolve();
+    http.expectOne('/backend/games/games').flush([]);
+    await vi.waitFor(() => expect(page.busy()).toBe(false));
+    const openTab = async (name: string) => {
+      fixture.detectChanges();
+      const buttons: HTMLButtonElement[] = Array.from(
+        fixture.nativeElement.querySelectorAll('.tabs button'),
+      );
+      buttons.find((button) => button.textContent.trim() === name)!.click();
+      await Promise.resolve();
+    };
+    const ages = { ageMin: 5, ageMax: 9 };
+    await openTab('Courses');
+    http
+      .expectOne('/backend/games/courses')
+      .flush([{ id: 1, title: 'Shapes', category: 'Geometry', level: 'Beginner', ...ages }]);
+    await vi.waitFor(() => expect(page.busy()).toBe(false));
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Geometry');
+    expect(fixture.nativeElement.textContent).toContain('Ages 5–9');
+    await openTab('Exercises');
+    const request = http.expectOne('/backend/games/exercises');
+    expect(request.request.headers.get('Authorization')).toBe('Bearer test-token');
+    request.flush([{ id: 'abc', title: 'Match', description: 'Pair the cards', ...ages }]);
+    await vi.waitFor(() => expect(page.busy()).toBe(false));
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Pair the cards');
+    expect(fixture.nativeElement.textContent).not.toContain('Geometry');
+  });
   it('allows retry after an outage', async () => {
     const fixture = TestBed.createComponent(Games);
     fixture.detectChanges();
@@ -40,6 +73,14 @@ describe('games requests', () => {
   });
 });
 describe('games screen', () => {
+  it('skips the exercise request for guests', async () => {
+    const api = { session: { subject: () => null }, list: vi.fn() };
+    TestBed.configureTestingModule({ providers: [{ provide: Api, useValue: api }] });
+    const page = TestBed.createComponent(Games).componentInstance;
+    page.change('Exercises');
+    await vi.waitFor(() => expect(page.busy()).toBe(false));
+    expect(api.list).not.toHaveBeenCalled();
+  });
   it('keeps levels visible when associated events fail', async () => {
     const api = {
       session: member,

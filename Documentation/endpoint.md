@@ -147,6 +147,21 @@ Gestion des mini-jeux, des sessions de jeu et des récompenses.
 }
 ```
 
+### Cours et exercices du service de jeux
+
+Les onglets **Courses** et **Exercises** de la page **Games** utilisent les chemins
+complets ci-dessous via la passerelle `http://localhost:8085`. Le service de jeux
+attend la réponse de chaque appel OpenFeign avant de renvoyer la liste au client.
+
+| Requête via la passerelle | Service appelé | Requête interne | Accès |
+|---|---|---|---|
+| `GET /games/courses` | `cours-service` | `GET /cours/courses` | Public |
+| `GET /games/exercises` | `resource-service` | `GET /api/resources?type=EXERCISE` | Jeton Bearer transmis au service de ressources |
+
+Les deux requêtes ne nécessitent aucun paramètre ni corps. Une réponse `200`
+contient un tableau JSON, vide (`[]`) si le catalogue ne contient aucun élément.
+Consultez les [exemples de requêtes, réponses et erreurs](../Backend/game-service/API_ENDPOINTS.md#courses-and-exercises).
+
 ## 5. Event Service
 **Base URL :** `/api/events`
 

@@ -22,9 +22,10 @@
 5. [Sessions (`/games/sessions`)](#sessions-gamessessions)
    - [My sessions](#my-sessions)
    - [Test session ownership in Postman](#test-session-ownership-in-postman)
-6. [Data Models](#data-models)
-7. [Status Codes](#status-codes)
-8. [Running the Service](#running-the-service)
+6. [Courses and exercises](#courses-and-exercises)
+7. [Data Models](#data-models)
+8. [Status Codes](#status-codes)
+9. [Running the Service](#running-the-service)
 
 ---
 
@@ -457,6 +458,78 @@ Response (`201`):
   "rewardId": 5
 }
 ```
+## Courses and exercises
+
+The **Games** page loads each tab on demand. Both requests are synchronous.
+Game-service uses OpenFeign and Eureka to call the service below and waits for
+its response. Neither request takes a body or query parameters. A successful
+request returns `200 OK` with a JSON array, including `[]` for an empty catalog.
+
+| Games tab | Gateway request | Upstream request | Access |
+|---|---|---|---|
+| Courses | `GET /games/courses` | `cours-service` → `GET /cours/courses` | Public |
+| Exercises | `GET /games/exercises` | `resource-service` → `GET /api/resources?type=EXERCISE` | Bearer JWT |
+
+### List courses
+
+```sh
+curl http://localhost:8085/games/courses
+```
+
+Example response
+
+```json
+[
+  {
+    "id": 1,
+    "title": "Shapes",
+    "category": "Geometry",
+    "level": "Beginner",
+    "ageMin": 5,
+    "ageMax": 9
+  }
+]
+```
+
+### List exercises
+
+Use a Keycloak access token with a `gateway` role of `admin`, `specialist`,
+`educator`, `parent`, or `child`. Game-service forwards the token to
+resource-service and applies the fixed `EXERCISE` filter. In Swagger UI,
+select **Authorize** and paste the token without the `Bearer` prefix.
+
+```sh
+curl -H "Authorization: Bearer $TOKEN" http://localhost:8085/games/exercises
+```
+
+Example response
+
+```json
+[
+  {
+    "id": "abc",
+    "title": "Match the shapes",
+    "description": "Pair each shape with its outline.",
+    "level": "FACILE",
+    "ageMin": 5,
+    "ageMax": 9
+  }
+]
+```
+
+Course IDs are numbers. Exercise IDs are strings. Both age limits are in years.
+
+### Catalog errors
+
+| Status | Cause |
+|---|---|
+| `401` | Missing or invalid exercise token, or upstream authentication rejected |
+| `403` | Missing exercise role or upstream access denied |
+| `502` | The upstream call returned no response body |
+| `503` | Other Feign failures, including timeouts and upstream server errors |
+
+---
+
 ## Data Models
 
 ### Game
@@ -508,7 +581,8 @@ Response (`201`):
 | `403` | Missing required role |
 | `404` | Missing resource or inaccessible personal session |
 | `409` | Conflict — an event still references the game |
-| `503` | Service Unavailable — event lookup or link verification failed |
+| `502` | Missing upstream catalog response body |
+| `503` | Event lookup, link verification, or catalog request failed |
 
 ## Running the Service
 

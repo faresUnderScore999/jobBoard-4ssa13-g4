@@ -33,11 +33,11 @@ public class SessionSecurityConfig {
                     .toList();
         });
 
-        return http.securityMatcher(SESSIONS, SESSIONS + "/**", "/games/games/{id}/sessions", "/games/games/{id}")
+        return http.securityMatcher("/games/exercises", SESSIONS, SESSIONS + "/**", "/games/games/{id}/sessions", "/games/games/{id}")
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(HttpMethod.GET, SESSIONS + "/me", SESSIONS + "/{id}")
+                        .requestMatchers(HttpMethod.GET, "/games/exercises", SESSIONS + "/me", SESSIONS + "/{id}")
                             .hasAnyRole(SELF_SERVICE_ROLES)
                         .requestMatchers(HttpMethod.POST, SESSIONS + "/me").hasAnyRole(SELF_SERVICE_ROLES)
                         .requestMatchers(HttpMethod.DELETE, SESSIONS + "/me/{id}").hasAnyRole(SELF_SERVICE_ROLES)

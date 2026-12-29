@@ -11,6 +11,15 @@ interface Game {
   minLevel: number;
   active: boolean;
 }
+interface LearningItem {
+  id: number | string;
+  title: string;
+  category?: string;
+  description?: string;
+  level: string | null;
+  ageMin: number;
+  ageMax: number;
+}
 interface Play {
   id: number;
   gameId: number;
@@ -40,6 +49,7 @@ const history = '/games/sessions/me';
 export class Games extends Page {
   tab = signal('Library');
   games = signal<Game[]>([]);
+  learning = signal<LearningItem[]>([]);
   plays = signal<Play[]>([]);
   rewards = signal<Reward[]>([]);
   links = signal<EventLink[]>([]);
@@ -71,7 +81,21 @@ export class Games extends Page {
     this.load();
   }
   private async refresh() {
-    if (this.tab() === 'My sessions') {
+    if (this.tab() === 'Courses' || this.tab() === 'Exercises') {
+      const exercises = this.tab() === 'Exercises';
+      this.learning.set([]);
+      if (exercises && !this.session.subject()) return;
+      this.learning.set(
+        await this.api.list<LearningItem>(
+          exercises ? '/games/exercises' : '/games/courses',
+          (item) =>
+            (exercises ? typeof item.id === 'string' : Number.isInteger(item.id)) &&
+            typeof item.title === 'string' &&
+            Number.isInteger(item.ageMin) &&
+            Number.isInteger(item.ageMax),
+        ),
+      );
+    } else if (this.tab() === 'My sessions') {
       if (this.session.subject())
         this.plays.set(
           await this.api.list<Play>(

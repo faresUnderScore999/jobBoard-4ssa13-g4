@@ -6,7 +6,7 @@
 </div>
 <p>Browse activities and keep track of your scores.</p>
 <div class="tabs">
-  @for (t of ['Library', 'My sessions', 'Rewards']; track t) {
+  @for (t of ['Library', 'My sessions', 'Rewards', 'Courses', 'Exercises']; track t) {
     <button [disabled]="busy()" [class.active]="tab() === t" (click)="change(t)">{{ t }}</button>
   }
 </div>
@@ -40,6 +40,32 @@
     } @empty {
       @if (!busy() && !error()) {
         <p>No rewards available.</p>
+      }
+    }
+  </div>
+} @else if (tab() === 'Exercises' && !session.subject()) {
+  <ac-sign-in action="browse exercises" />
+} @else if (tab() === 'Courses' || tab() === 'Exercises') {
+  <div class="grid">
+    @for (item of learning(); track item.id) {
+      <article>
+        @if (item.category) {
+          <span class="chip">{{ item.category }}</span>
+        }
+        <h3>{{ item.title }}</h3>
+        @if (item.description) {
+          <p>{{ item.description }}</p>
+        }
+        @if (item.level) {
+          <span class="chip">{{ item.level }}</span>
+        }
+        @if (item.ageMax > 0 && item.ageMax >= item.ageMin) {
+          <span class="chip">Ages {{ item.ageMin }}–{{ item.ageMax }}</span>
+        }
+      </article>
+    } @empty {
+      @if (!busy() && !error()) {
+        <p class="empty">No {{ tab().toLowerCase() }} available.</p>
       }
     }
   </div>

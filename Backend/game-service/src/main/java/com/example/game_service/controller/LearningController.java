@@ -21,9 +21,13 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 
 @RestController
 @RequestMapping("/games")
+@SecurityRequirement(name = "bearerAuth")
+@ApiResponse(responseCode = "401", description = "Missing or invalid bearer token", content = @Content)
+@ApiResponse(responseCode = "403", description = "Insufficient permissions", content = @Content)
 @Tag(name = "Learning", description = "Course and exercise catalogs for the Games page")
 @SecurityScheme(name = "bearerAuth", type = SecuritySchemeType.HTTP, scheme = "bearer", bearerFormat = "JWT")
 @ApiResponse(responseCode = "200", description = "Catalog entries, or an empty array", useReturnTypeSchema = true)
@@ -38,19 +42,43 @@ public class LearningController {
         this.resources = resources;
     }
 
+    public record CourseView(Long id, String title, String category, String level,
+                             int ageMin, int ageMax, List<String> suggestedExercises) {}
+    public record ExerciseView(String id, String title, String description, String level,
+                               int ageMin, int ageMax, List<String> suggestedCourses) {}
+
     @GetMapping("/courses")
-    @Operation(summary = "List courses", description = "Reads GET /cours/courses from cours-service synchronously. No token required.")
-    public List<CourseClient.Course> courses() {
-        return fetch(courses::courses);
+    @Operation(summary = "List courses with up to three exercise suggestions",
+            description = "Reads cours-service and resource-service synchronously and matches overlapping age ranges.")
+    public List<CourseView> courses(@Parameter(hidden = true) @AuthenticationPrincipal Jwt jwt) {
+        var courseList = fetch(courses::courses);
+        var exercises = loadExercises(jwt);
+        return courseList.stream().map(c -> new CourseView(c.id(), c.title(), c.category(),
+                c.level(), c.ageMin(), c.ageMax(), suggestions(exercises.stream()
+                .filter(e -> overlaps(c, e)).map(ResourceClient.Exercise::title)))).toList();
     }
 
     @GetMapping("/exercises")
-    @Operation(summary = "List exercises", description = "Forwards the bearer token to resource-service and requests only EXERCISE resources.",
-            security = @SecurityRequirement(name = "bearerAuth"))
-    @ApiResponse(responseCode = "401", description = "Missing or invalid bearer token", content = @Content)
-    @ApiResponse(responseCode = "403", description = "Insufficient permissions", content = @Content)
-    public List<ResourceClient.Exercise> exercises(@Parameter(hidden = true) @AuthenticationPrincipal Jwt jwt) {
+    @Operation(summary = "List exercises with up to three course suggestions",
+            description = "Reads EXERCISE resources from resource-service and courses from cours-service synchronously and matches overlapping age ranges.")
+    public List<ExerciseView> exercises(@Parameter(hidden = true) @AuthenticationPrincipal Jwt jwt) {
+        var exercises = loadExercises(jwt);
+        var courseList = fetch(courses::courses);
+        return exercises.stream().map(e -> new ExerciseView(e.id(), e.title(), e.description(),
+                e.level(), e.ageMin(), e.ageMax(), suggestions(courseList.stream()
+                .filter(c -> overlaps(c, e)).map(CourseClient.Course::title)))).toList();
+    }
+
+    private List<ResourceClient.Exercise> loadExercises(Jwt jwt) {
         return fetch(() -> resources.resources("EXERCISE", "Bearer " + jwt.getTokenValue()));
+    }
+
+    private static boolean overlaps(CourseClient.Course course, ResourceClient.Exercise exercise) {
+        return Math.max(course.ageMin(), exercise.ageMin()) <= Math.min(course.ageMax(), exercise.ageMax());
+    }
+
+    private static List<String> suggestions(Stream<String> titles) {
+        return titles.filter(title -> title != null && !title.isBlank()).distinct().limit(3).toList();
     }
 
     private static <T> List<T> fetch(Supplier<List<T>> request) {

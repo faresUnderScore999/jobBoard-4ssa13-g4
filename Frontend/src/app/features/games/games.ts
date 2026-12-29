@@ -19,6 +19,8 @@ interface LearningItem {
   level: string | null;
   ageMin: number;
   ageMax: number;
+  suggestedCourses?: string[];
+  suggestedExercises?: string[];
 }
 interface Play {
   id: number;
@@ -84,7 +86,8 @@ export class Games extends Page {
     if (this.tab() === 'Courses' || this.tab() === 'Exercises') {
       const exercises = this.tab() === 'Exercises';
       this.learning.set([]);
-      if (exercises && !this.session.subject()) return;
+      if (!this.session.subject()) return;
+      const suggestions = exercises ? 'suggestedCourses' : 'suggestedExercises';
       this.learning.set(
         await this.api.list<LearningItem>(
           exercises ? '/games/exercises' : '/games/courses',
@@ -92,7 +95,9 @@ export class Games extends Page {
             (exercises ? typeof item.id === 'string' : Number.isInteger(item.id)) &&
             typeof item.title === 'string' &&
             Number.isInteger(item.ageMin) &&
-            Number.isInteger(item.ageMax),
+            Number.isInteger(item.ageMax) &&
+            Array.isArray(item[suggestions]) &&
+            item[suggestions].every((title) => typeof title === 'string'),
         ),
       );
     } else if (this.tab() === 'My sessions') {

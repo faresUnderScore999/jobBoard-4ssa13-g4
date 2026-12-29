@@ -153,10 +153,17 @@ Les onglets **Courses** et **Exercises** de la page **Games** utilisent les chem
 complets ci-dessous via la passerelle `http://localhost:8085`. Le service de jeux
 attend la réponse de chaque appel OpenFeign avant de renvoyer la liste au client.
 
-| Requête via la passerelle | Service appelé | Requête interne | Accès |
+Chaque requête exige un jeton Bearer et appelle les deux microservices.
+Le jeton est transmis uniquement à `resource-service`.
+
+| Requête via la passerelle | Premier appel | Second appel | Suggestions |
 |---|---|---|---|
-| `GET /games/courses` | `cours-service` | `GET /cours/courses` | Public |
-| `GET /games/exercises` | `resource-service` | `GET /api/resources?type=EXERCISE` | Jeton Bearer transmis au service de ressources |
+| `GET /games/courses` | `cours-service` | `resource-service` | `suggestedExercises` |
+| `GET /games/exercises` | `resource-service` | `cours-service` | `suggestedCourses` |
+
+Les appels internes utilisent `GET /cours/courses` et `GET /api/resources?type=EXERCISE`.
+Chaque élément propose jusqu’à trois titres de l’autre catalogue dont les tranches
+d’âge se recoupent. Sans correspondance, la liste des suggestions est vide.
 
 Les deux requêtes ne nécessitent aucun paramètre ni corps. Une réponse `200`
 contient un tableau JSON, vide (`[]`) si le catalogue ne contient aucun élément.

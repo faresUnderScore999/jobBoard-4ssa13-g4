@@ -27,20 +27,39 @@ describe('games requests', () => {
     };
     const ages = { ageMin: 5, ageMax: 9 };
     await openTab('Courses');
-    http
-      .expectOne('/backend/games/courses')
-      .flush([{ id: 1, title: 'Shapes', category: 'Geometry', level: 'Beginner', ...ages }]);
+    const courses = http.expectOne('/backend/games/courses');
+    expect(courses.request.headers.get('Authorization')).toBe('Bearer test-token');
+    courses.flush([
+      {
+        id: 1,
+        title: 'Shapes',
+        category: 'Geometry',
+        level: 'Beginner',
+        suggestedExercises: ['Match'],
+        ...ages,
+      },
+    ]);
     await vi.waitFor(() => expect(page.busy()).toBe(false));
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('Geometry');
     expect(fixture.nativeElement.textContent).toContain('Ages 5–9');
+    expect(fixture.nativeElement.querySelector('article li').textContent).toContain('Match');
     await openTab('Exercises');
     const request = http.expectOne('/backend/games/exercises');
     expect(request.request.headers.get('Authorization')).toBe('Bearer test-token');
-    request.flush([{ id: 'abc', title: 'Match', description: 'Pair the cards', ...ages }]);
+    request.flush([
+      {
+        id: 'abc',
+        title: 'Match',
+        description: 'Pair the cards',
+        suggestedCourses: ['Shapes'],
+        ...ages,
+      },
+    ]);
     await vi.waitFor(() => expect(page.busy()).toBe(false));
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('Pair the cards');
+    expect(fixture.nativeElement.querySelector('article li').textContent).toContain('Shapes');
     expect(fixture.nativeElement.textContent).not.toContain('Geometry');
   });
   it('allows retry after an outage', async () => {
@@ -73,11 +92,11 @@ describe('games requests', () => {
   });
 });
 describe('games screen', () => {
-  it('skips the exercise request for guests', async () => {
+  it.each(['Courses', 'Exercises'])('skips the %s request for guests', async (tab) => {
     const api = { session: { subject: () => null }, list: vi.fn() };
     TestBed.configureTestingModule({ providers: [{ provide: Api, useValue: api }] });
     const page = TestBed.createComponent(Games).componentInstance;
-    page.change('Exercises');
+    page.change(tab);
     await vi.waitFor(() => expect(page.busy()).toBe(false));
     expect(api.list).not.toHaveBeenCalled();
   });

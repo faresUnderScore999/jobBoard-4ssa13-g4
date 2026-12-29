@@ -461,19 +461,31 @@ Response (`201`):
 ## Courses and exercises
 
 The **Games** page loads each tab on demand. Both requests are synchronous.
-Game-service uses OpenFeign and Eureka to call the service below and waits for
-its response. Neither request takes a body or query parameters. A successful
+For each request, game-service calls both services through OpenFeign and Eureka.
+Neither request takes a body or query parameters. A successful
 request returns `200 OK` with a JSON array, including `[]` for an empty catalog.
 
-| Games tab | Gateway request | Upstream request | Access |
+| Gateway request | First call | Second call | Added response field |
 |---|---|---|---|
-| Courses | `GET /games/courses` | `cours-service` → `GET /cours/courses` | Public |
-| Exercises | `GET /games/exercises` | `resource-service` → `GET /api/resources?type=EXERCISE` | Bearer JWT |
+| `GET /games/courses` | `cours-service` | `resource-service` | `suggestedExercises` |
+| `GET /games/exercises` | `resource-service` | `cours-service` | `suggestedCourses` |
+
+Both routes require a Keycloak access token with a `gateway` role of `admin`,
+`specialist`, `educator`, `parent`, or `child`. In Swagger UI, select **Authorize**
+and paste the token without the `Bearer` prefix.
+
+- `cours-service` receives `GET /cours/courses` without a token.
+- `resource-service` receives `GET /api/resources?type=EXERCISE` with the caller's bearer token.
+
+Each entry includes up to three distinct titles from the other catalog, in
+upstream order. Age ranges must share at least one year, including their endpoints.
+Entries without matches have an empty suggestions array. These suggestions are
+based on age alone. If either call fails, the request fails without partial results.
 
 ### List courses
 
 ```sh
-curl http://localhost:8085/games/courses
+curl -H "Authorization: Bearer $TOKEN" http://localhost:8085/games/courses
 ```
 
 Example response
@@ -486,17 +498,13 @@ Example response
     "category": "Geometry",
     "level": "Beginner",
     "ageMin": 5,
-    "ageMax": 9
+    "ageMax": 9,
+    "suggestedExercises": ["Match the shapes"]
   }
 ]
 ```
 
 ### List exercises
-
-Use a Keycloak access token with a `gateway` role of `admin`, `specialist`,
-`educator`, `parent`, or `child`. Game-service forwards the token to
-resource-service and applies the fixed `EXERCISE` filter. In Swagger UI,
-select **Authorize** and paste the token without the `Bearer` prefix.
 
 ```sh
 curl -H "Authorization: Bearer $TOKEN" http://localhost:8085/games/exercises
@@ -512,7 +520,8 @@ Example response
     "description": "Pair each shape with its outline.",
     "level": "FACILE",
     "ageMin": 5,
-    "ageMax": 9
+    "ageMax": 9,
+    "suggestedCourses": ["Shapes"]
   }
 ]
 ```
@@ -523,8 +532,8 @@ Course IDs are numbers. Exercise IDs are strings. Both age limits are in years.
 
 | Status | Cause |
 |---|---|
-| `401` | Missing or invalid exercise token, or upstream authentication rejected |
-| `403` | Missing exercise role or upstream access denied |
+| `401` | Missing or invalid token, or upstream authentication rejected |
+| `403` | Missing required role or upstream access denied |
 | `502` | The upstream call returned no response body |
 | `503` | Other Feign failures, including timeouts and upstream server errors |
 

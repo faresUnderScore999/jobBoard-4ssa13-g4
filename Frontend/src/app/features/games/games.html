@@ -43,8 +43,8 @@
       }
     }
   </div>
-} @else if (tab() === 'Exercises' && !session.subject()) {
-  <ac-sign-in action="browse exercises" />
+} @else if ((tab() === 'Courses' || tab() === 'Exercises') && !session.subject()) {
+  <ac-sign-in [action]="'browse ' + tab().toLowerCase()" />
 } @else if (tab() === 'Courses' || tab() === 'Exercises') {
   <div class="grid">
     @for (item of learning(); track item.id) {
@@ -61,6 +61,15 @@
         }
         @if (item.ageMax > 0 && item.ageMax >= item.ageMin) {
           <span class="chip">Ages {{ item.ageMin }}–{{ item.ageMax }}</span>
+        }
+        @let suggestions = item.suggestedExercises ?? item.suggestedCourses;
+        @if (suggestions?.length) {
+          <h4>{{ tab() === 'Courses' ? 'Exercises' : 'Courses' }} for similar ages</h4>
+          <ul>
+            @for (title of suggestions; track title) {
+              <li>{{ title }}</li>
+            }
+          </ul>
         }
       </article>
     } @empty {

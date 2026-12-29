@@ -11,6 +11,17 @@ interface Game {
   minLevel: number;
   active: boolean;
 }
+interface LearningItem {
+  id: number | string;
+  title: string;
+  category?: string;
+  description?: string;
+  level: string | null;
+  ageMin: number;
+  ageMax: number;
+  suggestedCourses?: string[];
+  suggestedExercises?: string[];
+}
 interface Play {
   id: number;
   gameId: number;
@@ -40,6 +51,12 @@ const history = '/games/sessions/me';
 export class Games extends Page {
   tab = signal('Library');
   games = signal<Game[]>([]);
+  learning = signal<LearningItem[]>([]);
+  suggestedTitle = signal('');
+  visibleLearning = computed(() => {
+    const title = this.suggestedTitle();
+    return title ? this.learning().filter((item) => item.title === title) : this.learning();
+  });
   plays = signal<Play[]>([]);
   rewards = signal<Reward[]>([]);
   links = signal<EventLink[]>([]);
@@ -62,7 +79,8 @@ export class Games extends Page {
   title(gameId: number) {
     return this.games().find((g) => g.id === gameId)?.title || 'Game #' + gameId;
   }
-  change(tab: string) {
+  change(tab: string, suggestedTitle = '') {
+    this.suggestedTitle.set(suggestedTitle);
     this.tab.set(tab);
     this.selected.set(null);
     this.editor.set(null);
@@ -71,7 +89,24 @@ export class Games extends Page {
     this.load();
   }
   private async refresh() {
-    if (this.tab() === 'My sessions') {
+    if (this.tab() === 'Courses' || this.tab() === 'Exercises') {
+      const exercises = this.tab() === 'Exercises';
+      this.learning.set([]);
+      if (!this.session.subject()) return;
+      const suggestions = exercises ? 'suggestedCourses' : 'suggestedExercises';
+      this.learning.set(
+        await this.api.list<LearningItem>(
+          exercises ? '/games/exercises' : '/games/courses',
+          (item) =>
+            (exercises ? typeof item.id === 'string' : Number.isInteger(item.id)) &&
+            typeof item.title === 'string' &&
+            Number.isInteger(item.ageMin) &&
+            Number.isInteger(item.ageMax) &&
+            Array.isArray(item[suggestions]) &&
+            item[suggestions].every((title) => typeof title === 'string'),
+        ),
+      );
+    } else if (this.tab() === 'My sessions') {
       if (this.session.subject())
         this.plays.set(
           await this.api.list<Play>(

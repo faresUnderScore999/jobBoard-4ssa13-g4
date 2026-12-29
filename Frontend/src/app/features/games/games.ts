@@ -52,6 +52,11 @@ export class Games extends Page {
   tab = signal('Library');
   games = signal<Game[]>([]);
   learning = signal<LearningItem[]>([]);
+  suggestedTitle = signal('');
+  visibleLearning = computed(() => {
+    const title = this.suggestedTitle();
+    return title ? this.learning().filter((item) => item.title === title) : this.learning();
+  });
   plays = signal<Play[]>([]);
   rewards = signal<Reward[]>([]);
   links = signal<EventLink[]>([]);
@@ -74,7 +79,8 @@ export class Games extends Page {
   title(gameId: number) {
     return this.games().find((g) => g.id === gameId)?.title || 'Game #' + gameId;
   }
-  change(tab: string) {
+  change(tab: string, suggestedTitle = '') {
+    this.suggestedTitle.set(suggestedTitle);
     this.tab.set(tab);
     this.selected.set(null);
     this.editor.set(null);

@@ -44,7 +44,8 @@ describe('games requests', () => {
     expect(fixture.nativeElement.textContent).toContain('Geometry');
     expect(fixture.nativeElement.textContent).toContain('Ages 5–9');
     expect(fixture.nativeElement.querySelector('article li').textContent).toContain('Match');
-    await openTab('Exercises');
+    fixture.nativeElement.querySelector('article li button').click();
+    await Promise.resolve();
     const request = http.expectOne('/backend/games/exercises');
     expect(request.request.headers.get('Authorization')).toBe('Bearer test-token');
     request.flush([
@@ -55,12 +56,23 @@ describe('games requests', () => {
         suggestedCourses: ['Shapes'],
         ...ages,
       },
+      { id: 'def', title: 'Counting', suggestedCourses: [], ...ages },
     ]);
     await vi.waitFor(() => expect(page.busy()).toBe(false));
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('Pair the cards');
     expect(fixture.nativeElement.querySelector('article li').textContent).toContain('Shapes');
     expect(fixture.nativeElement.textContent).not.toContain('Geometry');
+    expect(fixture.nativeElement.textContent).not.toContain('Counting');
+    fixture.nativeElement.querySelector('.tools button').click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Counting');
+    fixture.nativeElement.querySelector('article li button').click();
+    await Promise.resolve();
+    http.expectOne('/backend/games/courses').flush([]);
+    await vi.waitFor(() => expect(page.busy()).toBe(false));
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('This suggestion is no longer available.');
   });
   it('allows retry after an outage', async () => {
     const fixture = TestBed.createComponent(Games);

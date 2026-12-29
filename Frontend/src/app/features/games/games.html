@@ -7,7 +7,14 @@
 <p>Browse activities and keep track of your scores.</p>
 <div class="tabs">
   @for (t of ['Library', 'My sessions', 'Rewards', 'Courses', 'Exercises']; track t) {
-    <button [disabled]="busy()" [class.active]="tab() === t" (click)="change(t)">{{ t }}</button>
+    <button
+      [disabled]="busy()"
+      [class.active]="tab() === t"
+      [attr.aria-pressed]="tab() === t"
+      (click)="change(t)"
+    >
+      {{ t }}
+    </button>
   }
 </div>
 <app-feedback [page]="this" />
@@ -46,8 +53,17 @@
 } @else if ((tab() === 'Courses' || tab() === 'Exercises') && !session.subject()) {
   <ac-sign-in [action]="'browse ' + tab().toLowerCase()" />
 } @else if (tab() === 'Courses' || tab() === 'Exercises') {
+  @let otherTab = tab() === 'Courses' ? 'Exercises' : 'Courses';
+  @if (suggestedTitle()) {
+    <div class="tools">
+      <strong role="status">Showing “{{ suggestedTitle() }}”</strong>
+      <button class="plain" (click)="suggestedTitle.set('')">
+        Show all {{ tab().toLowerCase() }}
+      </button>
+    </div>
+  }
   <div class="grid">
-    @for (item of learning(); track item.id) {
+    @for (item of visibleLearning(); track item.id) {
       <article>
         @if (item.category) {
           <span class="chip">{{ item.category }}</span>
@@ -64,17 +80,27 @@
         }
         @let suggestions = item.suggestedExercises ?? item.suggestedCourses;
         @if (suggestions?.length) {
-          <h4>{{ tab() === 'Courses' ? 'Exercises' : 'Courses' }} for similar ages</h4>
+          <h4>{{ otherTab }} for similar ages</h4>
           <ul>
             @for (title of suggestions; track title) {
-              <li>{{ title }}</li>
+              <li>
+                <button class="plain" [disabled]="busy()" (click)="change(otherTab, title)">
+                  {{ title }} <ac-icon name="arrow" />
+                </button>
+              </li>
             }
           </ul>
         }
       </article>
     } @empty {
       @if (!busy() && !error()) {
-        <p class="empty">No {{ tab().toLowerCase() }} available.</p>
+        <p class="empty">
+          {{
+            suggestedTitle()
+              ? 'This suggestion is no longer available.'
+              : 'No ' + tab().toLowerCase() + ' available.'
+          }}
+        </p>
       }
     }
   </div>

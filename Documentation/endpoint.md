@@ -118,56 +118,63 @@ Gestion du catalogue de cours, du contenu pédagogique et des affectations aux e
 > (Codes spécifiques : 413 fichier trop lourd, 415 type non supporté, 422 âge hors cible).
 
 ## 4. Game Service
-**Base URL :** `/api/games`
 
-Gestion des mini-jeux, des sessions de jeu et des récompenses.
+La passerelle locale est accessible sur `http://localhost:8085`. Les chemins du
+tableau incluent déjà le préfixe `/games`. Le proxy Angular ajoute `/backend`
+dans le navigateur et le retire avant de transmettre la requête à la passerelle.
 
-| Méthode | Endpoint | Rôle | Codes |
-| :--- | :--- | :--- | :--- |
-| `GET` | `?category=` | Lister les jeux | 200 |
-| `GET` | `/{id}` | Détail d'un jeu | 200, 404 |
-| `POST` | `/` | Créer un jeu | 201, 400, 403 |
-| `POST` | `/{id}/sessions` | Enregistrer une partie et score | 201, 400, 404 |
-| `GET` | `/children/{id}/scores` | Scores de l'enfant | 200, 403, 404 |
-| `GET` | `/children/{id}/rewards` | Récompenses obtenues | 200, 403, 404 |
+| Méthode | Chemin | Fonction |
+|---|---|---|
+| GET | `/games/ping` | Vérifier la disponibilité du service |
+| GET, POST | `/games/games` | Lister ou créer des jeux |
+| GET, PUT, DELETE | `/games/games/{id}` | Consulter, modifier ou supprimer un jeu |
+| POST | `/games/games/activate` | Activer les jeux à partir d’une liste d’identifiants |
+| GET | `/games/games/{id}/events` | Lister les événements associés au jeu |
+| GET | `/games/games/{gameId}/levels` | Lister les niveaux du jeu |
+| GET | `/games/games/{gameId}/sessions` | Lister les parties du jeu pour les administrateurs et spécialistes |
+| GET, POST | `/games/levels`, `/games/rewards` | Lister ou créer des niveaux ou des récompenses |
+| GET, PUT, DELETE | `/games/levels/{id}`, `/games/rewards/{id}` | Consulter, modifier ou supprimer un élément |
+| GET, POST | `/games/sessions/me` | Consulter ou enregistrer ses propres parties |
+| DELETE | `/games/sessions/me/{id}` | Supprimer une de ses parties |
+| GET, POST | `/games/sessions` | Lister ou créer des parties pour les administrateurs et spécialistes |
+| GET, PUT, DELETE | `/games/sessions/{id}` | Consulter une partie accessible ou la gérer avec les droits requis |
 
-**Exemple : Enregistrer une session (`POST /api/games/5/sessions`)**
+Pour enregistrer une partie, envoyer `POST /games/sessions/me` avec un jeton
+Bearer et le corps JSON ci-dessous. Le serveur déduit le joueur du jeton et
+renvoie `201 Created` avec l’en-tête `Location` de la partie créée.
+
 ```json
-// Request Body
 {
-  "childId": "child123",
-  "score": 850,
-  "playedAt": "2023-11-15T16:30:00"
-}
-
-// Response 201 Created
-{
-  "sessionId": 987,
-  "rewardUnlocked": "Badge Niveau 2"
+  "gameId": 5,
+  "score": 850
 }
 ```
 
 ### Cours et exercices du service de jeux
 
-Les onglets **Courses** et **Exercises** de la page **Games** utilisent les chemins
-complets ci-dessous via la passerelle `http://localhost:8085`. Le service de jeux
-attend la réponse de chaque appel OpenFeign avant de renvoyer la liste au client.
+Les onglets **Courses** et **Exercises** exigent un jeton Bearer. Chaque requête
+déclenche deux appels synchrones OpenFeign. Le service transmet le jeton
+uniquement à `resource-service`.
 
-Chaque requête exige un jeton Bearer et appelle les deux microservices.
-Le jeton est transmis uniquement à `resource-service`.
-
-| Requête via la passerelle | Premier appel | Second appel | Suggestions |
+| Requête via la passerelle | Premier appel | Second appel | Champ de la réponse |
 |---|---|---|---|
 | `GET /games/courses` | `cours-service` | `resource-service` | `suggestedExercises` |
 | `GET /games/exercises` | `resource-service` | `cours-service` | `suggestedCourses` |
 
 Les appels internes utilisent `GET /cours/courses` et `GET /api/resources?type=EXERCISE`.
-Chaque élément propose jusqu’à trois titres de l’autre catalogue dont les tranches
-d’âge se recoupent. Sans correspondance, la liste des suggestions est vide.
+Les deux requêtes de la passerelle ne prennent ni paramètre ni corps.
+Chaque élément propose jusqu’à trois titres distincts de l’autre catalogue dont
+les tranches d’âge se recoupent. Un clic sur un titre ouvre l’autre onglet et
+affiche les éléments portant ce titre.
 
-Les deux requêtes ne nécessitent aucun paramètre ni corps. Une réponse `200`
-contient un tableau JSON, vide (`[]`) si le catalogue ne contient aucun élément.
-Consultez les [exemples de requêtes, réponses et erreurs](../Backend/game-service/API_ENDPOINTS.md#courses-and-exercises).
+| Code | Signification |
+|---|---|
+| 200 | Tableau JSON des résultats, ou `[]` si le catalogue est vide |
+| 401, 403 | Jeton manquant ou invalide, ou accès refusé |
+| 502 | Corps de réponse absent dans un service appelé |
+| 503 | Échec d’un appel au catalogue, sans résultat partiel |
+
+Consultez les [exemples de requêtes et de réponses](../Backend/game-service/API_ENDPOINTS.md#courses-and-exercises).
 
 ## 5. Event Service
 **Base URL :** `/api/events`

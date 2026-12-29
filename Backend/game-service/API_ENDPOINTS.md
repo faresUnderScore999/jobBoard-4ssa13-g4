@@ -482,6 +482,11 @@ upstream order. Age ranges must share at least one year, including their endpoin
 Entries without matches have an empty suggestions array. These suggestions are
 based on age alone. If either call fails, the request fails without partial results.
 
+In **Games**, selecting a suggestion loads the opposite tab and filters its
+entries by exact title. Suggestions contain titles only, so duplicate titles
+can produce multiple matches. **Show all** clears the filter without another
+request. If the title has disappeared, the tab displays an unavailable message.
+
 ### List courses
 
 ```sh

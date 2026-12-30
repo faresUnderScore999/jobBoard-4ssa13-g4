@@ -22,7 +22,7 @@ public class ConsultationEventPublisher {
         this.rabbitTemplate = rabbitTemplate;
     }
 
-    // A1 : rendez-vous confirmé -> prévenir le parent
+    // A1 : rendez-vous confirmé -> exchange fanout (communication-service + schedule-service)
     public void publishConfirmed(Appointment a) {
         String message = "EVENT=ConsultationConfirmed"
                 + "; appointmentId=" + a.getId()
@@ -31,10 +31,10 @@ public class ConsultationEventPublisher {
                 + "; specialist=" + specialistName(a)
                 + "; mode=" + a.getMode()
                 + "; startAt=" + a.getStartAt();
-        send(RabbitConfig.CONFIRMED_QUEUE, message);
+        send(RabbitConfig.CONFIRMED_EXCHANGE, "", message);
     }
 
-    // A2 : rendez-vous annulé -> prévenir le parent + libérer le créneau du spécialiste
+    // A2 : rendez-vous annulé -> exchange fanout (communication-service + schedule-service)
     public void publishCancelled(Appointment a, String cancelReason, boolean lateCancellation) {
         String message = "EVENT=ConsultationCancelled"
                 + "; appointmentId=" + a.getId()
@@ -45,10 +45,10 @@ public class ConsultationEventPublisher {
                 + "; cancelReason=" + cancelReason
                 + "; lateCancellation=" + lateCancellation
                 + "; slotReleased=true";
-        send(RabbitConfig.CANCELLED_QUEUE, message);
+        send(RabbitConfig.CANCELLED_EXCHANGE, "", message);
     }
 
-    // A3 : note de suivi partagée avec le parent
+    // A3 : note de suivi partagée -> une seule file (seul communication-service la lit)
     public void publishNoteShared(FollowUpNote note) {
         Appointment a = note.getAppointment();
         String content = note.getContent() == null ? "" : note.getContent();
@@ -61,23 +61,24 @@ public class ConsultationEventPublisher {
                 + "; childId=" + a.getChildId()
                 + "; authorId=" + note.getAuthorId()
                 + "; preview=" + preview;
-        send(RabbitConfig.NOTE_SHARED_QUEUE, message);
+        send("", RabbitConfig.NOTE_SHARED_QUEUE, message);
     }
 
     // envoi asynchrone : si RabbitMQ est arrêté, le rendez-vous reste enregistré
-    private void send(String queue, String message) {
+    private void send(String exchange, String routingKey, String message) {
         try {
             String bearer = TokenRelay.currentBearer();
-            rabbitTemplate.convertAndSend(queue, message, m -> {
+            rabbitTemplate.convertAndSend(exchange, routingKey, message, m -> {
                 // propagation du jeton dans l'appel asynchrone (en-tête du message)
                 if (bearer != null) {
                     m.getMessageProperties().setHeader("Authorization", bearer);
                 }
                 return m;
             });
-            log.info("Message envoyé dans {} : {}", queue, message);
+            log.info("Message envoyé (exchange='{}', clé='{}') : {}", exchange, routingKey, message);
         } catch (AmqpException e) {
-            log.warn("RabbitMQ indisponible, message non envoyé dans {} : {}", queue, message);
+            log.warn("RabbitMQ indisponible, message non envoyé (exchange='{}', clé='{}') : {}",
+                    exchange, routingKey, message);
         }
     }
 

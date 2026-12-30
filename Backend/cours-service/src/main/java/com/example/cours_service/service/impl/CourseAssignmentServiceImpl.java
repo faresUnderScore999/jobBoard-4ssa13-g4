@@ -60,8 +60,9 @@ public class CourseAssignmentServiceImpl implements CourseAssignmentService {
         assignment.setStatus(request.getStatus());
         assignment.setProgress(request.getProgress());
         CourseAssignment saved = repository.save(assignment);
-        eventPublisher.publishCourseAssigned(saved);
-        return toResponse(saved);
+        var response = toResponse(saved);
+        response.setPublication(eventPublisher.publishCourseAssigned(saved));
+        return response;
     }
 
     @Override

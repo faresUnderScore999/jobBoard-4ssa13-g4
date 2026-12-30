@@ -29,7 +29,8 @@ public class SecurityConfig {
                         .requestMatchers("/cours/children/**")
                         .hasAnyRole("admin", "specialist", "educator", "parent")
                         // valider un cours lit les sessions de jeu, réservées à admin et specialist
-                        .requestMatchers(HttpMethod.POST, "/cours/course-assignments/{id}/validate")
+                        .requestMatchers(HttpMethod.POST, "/cours/course-assignments/{id}/validate",
+                                "/cours/demo/game-unlock")
                         .hasAnyRole("admin", "specialist")
                         // public : catalogue, santé (healthcheck Docker), instance (load balancing)
                         .requestMatchers(HttpMethod.GET, "/cours/courses", "/cours/courses/**", "/cours/whoami",

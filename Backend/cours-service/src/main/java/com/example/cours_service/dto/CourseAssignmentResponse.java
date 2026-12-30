@@ -1,6 +1,13 @@
 package com.example.cours_service.dto;
 
+import com.example.cours_service.messaging.EventPublisher.Publication;
+
 public class CourseAssignmentResponse {
+    private Publication publication;
+
+    public Publication getPublication() { return publication; }
+    public void setPublication(Publication publication) { this.publication = publication; }
+
 
     private Long id;
     private Long courseId;

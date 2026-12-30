@@ -9,6 +9,20 @@ import java.util.Set;
 @Entity
 @Table(name = "events")
 public class Event {
+    @Column(name = "course_assignment_id", unique = true, updatable = false)
+    private Long courseAssignmentId;
+
+    @Column(name = "assigned_child_id", updatable = false)
+    private Long assignedChildId;
+
+    public Long getCourseAssignmentId() { return courseAssignmentId; }
+    public Long getAssignedChildId() { return assignedChildId; }
+
+    public void linkAssignment(Long assignmentId, Long childId, Long courseId) {
+        courseAssignmentId = assignmentId;
+        assignedChildId = childId;
+        linkedCourseIds.add(courseId);
+    }
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

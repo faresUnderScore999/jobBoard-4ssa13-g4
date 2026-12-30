@@ -28,8 +28,8 @@ public class PictogramController {
 
     private final PictogramService service;
 
-    @Value("${server.port}")
-    private String port;
+    @Value("${eureka.instance.instance-id}")
+    private String instanceId;
 
     public PictogramController(PictogramService service) {
         this.service = service;
@@ -69,8 +69,8 @@ public class PictogramController {
     }
 
     @GetMapping("/instance")
-    @Operation(summary = "Port de l'instance", description = "Test du load balancing via la gateway.")
+    @Operation(summary = "Identifiant de l'instance", description = "Test du load balancing via la gateway.")
     public String instance() {
-        return "communication-service:" + port;
+        return instanceId;
     }
 }

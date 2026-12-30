@@ -22,8 +22,14 @@ x-java: &java
   JAVA_TOOL_OPTIONS: "-XX:ActiveProcessorCount=2 -Xmx256m"
   EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-peer1:8761/eureka/,http://eureka-peer2:8762/eureka/
   EUREKA_INSTANCE_PREFERIPADDRESS: "true"
+  # Detection rapide d'une copie arretee : bail de 15 s, listes relues toutes les 5 s
+  EUREKA_INSTANCE_LEASERENEWALINTERVALINSECONDS: "5"
+  EUREKA_INSTANCE_LEASEEXPIRATIONDURATIONINSECONDS: "15"
+  EUREKA_CLIENT_REGISTRYFETCHINTERVALSECONDS: "5"
+  SPRING_CLOUD_LOADBALANCER_CACHE_TTL: 5s
   HEALTH_PORT: "8080"
   HEALTH_PATH: /actuator/health
+  LOGGING_FILE_NAME: /app/logs/$${spring.application.name}-$${HOSTNAME}.log
 
 x-rabbit: &rabbit
   SPRING_RABBITMQ_HOST: rabbitmq
@@ -37,6 +43,8 @@ x-jdbc: &jdbc
 x-peer: &peer
   build: ./eureka-server
   image: autismcare/eureka-server:local
+  volumes:
+    - servicelogs:/app/logs
   healthcheck: *http
 
 services:
@@ -97,9 +105,14 @@ services:
       SPRING_PROFILES_ACTIVE: peer1
       JAVA_TOOL_OPTIONS: "-XX:ActiveProcessorCount=2 -Xmx192m"
       EUREKA_INSTANCE_HOSTNAME: eureka-peer1
+      EUREKA_SERVER_EVICTIONINTERVALTIMERINMS: "5000"
+      EUREKA_SERVER_RESPONSECACHEUPDATEINTERVALMS: "3000"
+      EUREKA_SERVER_ENABLESELFPRESERVATION: "false"
+      EUREKA_SERVER_EXPECTEDCLIENTRENEWALINTERVALSECONDS: "5"
       EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-peer2:8762/eureka/
       HEALTH_PORT: "8761"
       HEALTH_PATH: /eureka/apps
+      LOGGING_FILE_NAME: /app/logs/eureka-$${HOSTNAME}.log
     ports:
       - "127.0.0.1:${EUREKA_PORT_1:-8761}:8761"
 
@@ -112,9 +125,14 @@ services:
       SPRING_PROFILES_ACTIVE: peer2
       JAVA_TOOL_OPTIONS: "-XX:ActiveProcessorCount=2 -Xmx192m"
       EUREKA_INSTANCE_HOSTNAME: eureka-peer2
+      EUREKA_SERVER_EVICTIONINTERVALTIMERINMS: "5000"
+      EUREKA_SERVER_RESPONSECACHEUPDATEINTERVALMS: "3000"
+      EUREKA_SERVER_ENABLESELFPRESERVATION: "false"
+      EUREKA_SERVER_EXPECTEDCLIENTRENEWALINTERVALSECONDS: "5"
       EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-peer1:8761/eureka/
       HEALTH_PORT: "8762"
       HEALTH_PATH: /eureka/apps
+      LOGGING_FILE_NAME: /app/logs/eureka-$${HOSTNAME}.log
     ports:
       - "127.0.0.1:${EUREKA_PORT_2:-8762}:8762"
 
@@ -123,6 +141,8 @@ services:
   gateway:
     build: ./gateway
     image: autismcare/gateway:local
+    volumes:
+      - servicelogs:/app/logs
     depends_on:
       eureka-peer1: *ready
       eureka-peer2: *ready
@@ -174,6 +194,7 @@ services:
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWKSETURI: http://keycloak:8080/realms/AutismCare/protocol/openid-connect/certs
     volumes:
       - ./cours-service/src/main/resources/application.properties:/app/config/application.properties:ro
+      - servicelogs:/app/logs
     healthcheck: *http
 
   # Consultation Service
@@ -188,6 +209,7 @@ services:
       <<: *jdbc
     volumes:
       - ./consultation-service/src/main/resources/application.properties:/app/config/application.properties:ro
+      - servicelogs:/app/logs
     healthcheck: *http
 
   # Event Server
@@ -205,6 +227,7 @@ services:
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWKSETURI: http://keycloak:8080/realms/AutismCare/protocol/openid-connect/certs
     volumes:
       - ./event-server/src/main/resources/application.properties:/app/config/application.properties:ro
+      - servicelogs:/app/logs
     healthcheck: *http
 
   # Game Service
@@ -221,6 +244,7 @@ services:
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWKSETURI: http://keycloak:8080/realms/AutismCare/protocol/openid-connect/certs
     volumes:
       - ./game-service/src/main/resources/application.properties:/app/config/application.properties:ro
+      - servicelogs:/app/logs
     healthcheck: *http
 
   # Resource Service
@@ -228,6 +252,8 @@ services:
   resource-service:
     build: ./resource-service
     image: autismcare/resource-service:local
+    volumes:
+      - servicelogs:/app/logs
     depends_on:
       game-service: *ready
       mongo: *ready
@@ -245,6 +271,11 @@ services:
   communication-service:
     build: ./communication-service
     image: autismcare/communication-service:local
+    # Deux instances pour verifier le load balancing (round robin) de la gateway
+    deploy:
+      replicas: 2
+    volumes:
+      - communicationlogs:/app/logs
     depends_on:
       resource-service: *ready
       mongo: *ready
@@ -252,6 +283,9 @@ services:
       rabbitmq: *ready
     environment:
       <<: [*java, *rabbit]
+      # Chaque conteneur a son propre identifiant dans Eureka (sinon la 2e instance ecrase la 1re)
+      EUREKA_INSTANCE_INSTANCEID: "communication-service:$${HOSTNAME}"
+      LOGGING_FILE_NAME: /app/logs/$${HOSTNAME}.log
       HEALTH_PORT: "8087"
       SPRING_MONGODB_URI: mongodb://mongo:27017/communicationdb
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUERURI: http://localhost:${KEYCLOAK_PORT:-8180}/realms/AutismCare
@@ -274,3 +308,5 @@ services:
 volumes:
   mongodata:
   rabbitdata:
+  communicationlogs:
+  servicelogs:

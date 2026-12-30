@@ -4,7 +4,8 @@ const databaseUrl = process.env.DATABASE_URL || 'postgresql://neondb_owner:npg_f
 
 const pool = new Pool({
   connectionString: databaseUrl,
-  ssl: { rejectUnauthorized: false },
+  // Neon exige SSL, le conteneur PostgreSQL local ne le propose pas
+  ssl: databaseUrl.includes('sslmode=require') ? { rejectUnauthorized: false } : false,
 });
 
 async function initDB() {

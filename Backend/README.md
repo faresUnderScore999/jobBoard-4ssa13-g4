@@ -50,6 +50,17 @@ docker compose up -d --build --wait --wait-timeout 480
 
 RabbitMQ utilise un volume Docker dédié. La console de développement est accessible avec `autismcare` et `local-rabbit`. Les ports publiés sont limités à la boucle locale.
 
+### Bases de données dans Docker
+
+[docker-compose.db.yml](docker-compose.db.yml) remplace les bases distantes des microservices par des conteneurs locaux : une base PostgreSQL pour `consultation-service`, `event-server`, `game-service` et `schedule-service`, et une base `coursdb` dans le conteneur `mongo`. Seul Keycloak garde sa base distante.
+
+```sh
+docker compose -f docker-compose.yml -f docker-compose.db.yml up -d --build --wait --wait-timeout 480
+./import-demo-data.sh
+```
+
+Les bases démarrent vides. Le script (à lancer dans Git Bash) y copie les données distantes sans les modifier, et remplace les données locales.
+
 ### Diagnostic et arrêt
 
 ```sh

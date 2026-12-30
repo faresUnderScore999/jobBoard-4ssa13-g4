@@ -32,6 +32,10 @@ public class MessagingConfig {
     public static final String RK_REQUEST_SENT = "communication.request.sent";
     public static final String RK_BOARD_ADAPTED = "communication.board.adapted";
 
+    /** Exchange de resource-service : communication-service y publie, resource-service consomme. */
+    public static final String RESOURCE_EXCHANGE = "resource.exchange";
+    public static final String RK_RESOURCE_CONSULTED = "resource.consulted";
+
     public static final String Q_URGENT_ALERTS = "communication.urgent-alerts";
     public static final String Q_REQUEST_ANALYTICS = "communication.request-analytics";
     public static final String Q_BOARD_NOTIFICATIONS = "communication.board-notifications";
@@ -96,6 +100,12 @@ public class MessagingConfig {
     @Bean
     TopicExchange communicationExchange() {
         return new TopicExchange(EXCHANGE, true, false);
+    }
+
+    /** Même déclaration que dans resource-service : l'ordre de démarrage n'a pas d'importance. */
+    @Bean
+    TopicExchange resourceExchange() {
+        return new TopicExchange(RESOURCE_EXCHANGE, true, false);
     }
 
     @Bean

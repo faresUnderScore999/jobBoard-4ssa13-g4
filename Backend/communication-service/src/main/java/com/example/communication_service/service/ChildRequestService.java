@@ -6,6 +6,7 @@ import com.example.communication_service.exception.NotFoundException;
 import com.example.communication_service.messaging.CommunicationEventPublisher;
 import com.example.communication_service.messaging.CommunicationEvents.RequestSentEvent;
 import com.example.communication_service.messaging.CommunicationEvents.RequestUrgentEvent;
+import com.example.communication_service.messaging.CommunicationEvents.ResourceUsedEvent;
 import com.example.communication_service.model.Board;
 import com.example.communication_service.model.ChildRequest;
 import com.example.communication_service.model.Pictogram;
@@ -15,6 +16,8 @@ import com.example.communication_service.model.RequestStatus;
 import com.example.communication_service.repository.ChildRequestRepository;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
+import java.util.UUID;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 
@@ -60,6 +63,10 @@ public class ChildRequestService {
             events.requestUrgent(new RequestUrgentEvent(saved.getId(), saved.getChildId(), boardId,
                     saved.getSentence(), saved.getSentAt()));
         }
+        // Vers resource-service : chaque pictogramme importé d'une ressource compte comme une utilisation
+        used.stream().map(Pictogram::getResourceId).filter(Objects::nonNull).distinct()
+                .forEach(resourceId -> events.resourceUsed(new ResourceUsedEvent(UUID.randomUUID().toString(),
+                        saved.getId() + "-" + resourceId, resourceId, saved.getChildId(), 1, saved.getSentAt())));
         return saved;
     }
 

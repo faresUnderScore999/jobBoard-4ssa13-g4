@@ -1,3 +1,4 @@
+import { AsyncDemo } from './async-demo';
 import { Component, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { Page, Feedback } from '../../shared/page';
@@ -27,13 +28,13 @@ type Follow = {
   events: { activeCourses: number; maxEvents: number; events: LinkedEvent[] };
 };
 type Pack = { title: string; games: Game[]; events: LinkedEvent[] };
-type Tab = 'courses' | 'competences' | 'assignments' | 'follow' | 'balance';
+type Tab = 'courses' | 'competences' | 'assignments' | 'follow' | 'balance' | 'demo';
 const API = '/cours';
 const hasId = (row: { id: number }) => Number.isInteger(row.id);
 
 @Component({
   selector: 'app-cours',
-  imports: [DatePipe, Feedback, SignIn],
+  imports: [DatePipe, Feedback, SignIn, AsyncDemo],
   template: `
     <div class="content">
       <p class="kicker">Learning</p>
@@ -42,6 +43,7 @@ const hasId = (row: { id: number }) => Number.isInteger(row.id);
 
       @if (!session.subject()) {
         <ac-sign-in action="see your courses" />
+        <app-async-demo [courses]="[]" />
       } @else {
         <app-feedback [page]="this" />
 
@@ -59,7 +61,10 @@ const hasId = (row: { id: number }) => Number.isInteger(row.id);
           <button [class.active]="tab() === 'balance'" (click)="tab.set('balance')">
             Load balancing
           </button>
+          <button [class.active]="tab() === 'demo'" (click)="tab.set('demo')">Async demo</button>
         </div>
+
+        <app-async-demo [hidden]="tab() !== 'demo'" [courses]="courses()" (changed)="load()" />
 
         @if (tab() === 'courses') {
           @if (session.staff()) {
@@ -236,7 +241,7 @@ const hasId = (row: { id: number }) => Number.isInteger(row.id);
   `,
 })
 export class Cours extends Page {
-  tab = signal<Tab>('courses');
+  tab = signal<Tab>(location.hash === '#demo' ? 'demo' : 'courses');
   courses = signal<Course[]>([]);
   competences = signal<Competence[]>([]);
   assignments = signal<Assignment[]>([]);

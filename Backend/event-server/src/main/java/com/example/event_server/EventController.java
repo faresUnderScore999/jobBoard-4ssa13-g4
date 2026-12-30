@@ -38,6 +38,17 @@ public class EventController {
         this.eventProducer = eventProducer;
     }
 
+    public record AssignmentResult(Long eventId, String title, Long assignmentId, Long childId,
+                                   java.util.Set<Long> courseIds, java.time.LocalDateTime startAt) {}
+
+    @GetMapping("/assignments/{assignmentId}")
+    public ResponseEntity<AssignmentResult> assignmentResult(@PathVariable Long assignmentId) {
+        return eventRepository.findByCourseAssignmentId(assignmentId)
+                .map(e -> ResponseEntity.ok(new AssignmentResult(e.getId(), e.getTitle(),
+                        e.getCourseAssignmentId(), e.getAssignedChildId(), e.getLinkedCourseIds(), e.getStartAt())))
+                .orElseGet(() -> ResponseEntity.noContent().build());
+    }
+
     @GetMapping("/ping")
     public String ping() {
         return "event-server is up";

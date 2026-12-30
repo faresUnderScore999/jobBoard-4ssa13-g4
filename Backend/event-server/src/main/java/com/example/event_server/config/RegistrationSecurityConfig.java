@@ -33,7 +33,7 @@ public class RegistrationSecurityConfig {
                     .toList();
         });
 
-        return http.securityMatcher(REGISTRATIONS, REGISTRATIONS + "/**", "/events/events/{id}/registrations")
+        return http.securityMatcher("/events/assignments/**", REGISTRATIONS, REGISTRATIONS + "/**", "/events/events/{id}/registrations")
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth

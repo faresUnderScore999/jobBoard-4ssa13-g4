@@ -1,0 +1,132 @@
+<div class="intro">
+  <div>
+    <p class="kicker">RabbitMQ · Async demo</p>
+    <h2>From course action to saved result</h2>
+    <p>Follow the message from Course Service, then check what the receiving service saved.</p>
+  </div>
+  @if (api.session.staff()) {
+    <strong>Demo child #{{ childId }}</strong>
+  }
+</div>
+@if (api.session.staff()) {
+  <p class="note">
+    Each run saves real records. A3 adds an assignment and event. A2 adds a separate skill and game.
+    Use “Check again” to read the same result.
+  </p>
+} @else {
+  <p class="note">
+    Recorded examples from an isolated RabbitMQ test with demo child #542. Sign in as an admin or
+    specialist to run the live demo.
+  </p>
+}
+@for (flow of flows; track flow.key) {
+  @let run = state[flow.key]();
+  @let example = api.session.staff() ? null : examples[flow.key];
+  <section
+    class="panel"
+    [class.games]="flow.key === 'games'"
+    [class.events]="flow.key === 'events'"
+  >
+    <div class="heading">
+      <span class="badge"><ac-icon [name]="flow.key" /></span>
+      <h3>{{ flow.code }} · {{ flow.name }}</h3>
+      <span
+        role="status"
+        class="status"
+        [class.done]="run.status === 'Verified'"
+        [class.failed]="run.status === 'Unconfirmed'"
+        >{{ example ? 'Recorded example' : run.status }}</span
+      >
+    </div>
+    <div class="steps">
+      <div>
+        <small>01 &nbsp; Producer <ac-icon name="arrow" /></small>
+        <b>cours-service</b>
+        <p>{{ flow.trigger }}</p>
+        @if (api.session.staff()) {
+          <select
+            #course
+            aria-label="Course for assignment"
+            [hidden]="flow.key !== 'events'"
+            [disabled]="running()"
+          >
+            @for (c of courses(); track c.id) {
+              <option [value]="c.id">{{ c.title }} · #{{ c.id }}</option>
+            }
+          </select>
+          @if (flow.key === 'events' && !courses().length) {
+            <p>Add a course in Courses first.</p>
+          }
+          <button
+            [disabled]="running() || (flow.key === 'events' && !courses().length)"
+            (click)="runDemo(flow.key, +course.value)"
+          >
+            {{ flow.action }}
+          </button>
+        }
+        @if (example) {
+          <p class="highlight">{{ example.trigger }}</p>
+        }
+        @if (run.trigger) {
+          <p class="highlight">{{ run.trigger }}</p>
+        }
+      </div>
+      <div>
+        <small>02 &nbsp; RabbitMQ <ac-icon name="arrow" /></small>
+        <b>autismcare.events</b>
+        <code>{{ flow.route }}</code>
+        @if (flow.key === 'games') {
+          <p>
+            The level change is announced separately. Eligible game IDs go through the default
+            exchange.
+          </p>
+        }
+        <span>Destination queue</span>
+        <code>{{ flow.queue }}</code>
+        @if (example) {
+          @for (payload of example.messages; track $index) {
+            <div class="message">
+              <strong>{{ $first ? flow.route : flow.queue }}</strong>
+              <pre>{{ payload | json }}</pre>
+            </div>
+          }
+        }
+        @for (message of run.messages; track message.routingKey) {
+          <div class="message">
+            <strong [class.failed]="!message.sent"
+              >{{ message.sent ? 'Sent' : 'Send failed' }} · {{ message.routingKey }}</strong
+            >
+            <pre>{{ payload(message) | json }}</pre>
+          </div>
+        }
+      </div>
+      <div>
+        <small>03 &nbsp; Consumer</small>
+        <b>{{ flow.receiver }}</b>
+        <p>{{ flow.outcome }}</p>
+        @if (run.source) {
+          <code>GET {{ run.source }}</code>
+        }
+        @if (run.status === 'Waiting') {
+          <p role="status">Checking saved data…</p>
+        }
+        @if (run.error) {
+          <p role="alert" class="failed">{{ run.error }}</p>
+        }
+        @if (example) {
+          <p class="highlight">{{ example.outcome }}</p>
+          <pre>{{ example.result | json }}</pre>
+        }
+        @if (run.result) {
+          <p class="highlight">{{ run.summary }}</p>
+          <pre>{{ run.result | json }}</pre>
+        }
+        @if (run.check) {
+          <button class="plain" [disabled]="running()" (click)="runDemo(flow.key, 0, true)">
+            <ac-icon name="refresh" /> Check again
+          </button>
+        }
+      </div>
+    </div>
+  </section>
+}

@@ -6,8 +6,15 @@
 </div>
 <p>Browse activities and keep track of your scores.</p>
 <div class="tabs">
-  @for (t of ['Library', 'My sessions', 'Rewards']; track t) {
-    <button [disabled]="busy()" [class.active]="tab() === t" (click)="change(t)">{{ t }}</button>
+  @for (t of ['Library', 'My sessions', 'Rewards', 'Courses', 'Exercises']; track t) {
+    <button
+      [disabled]="busy()"
+      [class.active]="tab() === t"
+      [attr.aria-pressed]="tab() === t"
+      (click)="change(t)"
+    >
+      {{ t }}
+    </button>
   }
 </div>
 <app-feedback [page]="this" />
@@ -40,6 +47,60 @@
     } @empty {
       @if (!busy() && !error()) {
         <p>No rewards available.</p>
+      }
+    }
+  </div>
+} @else if ((tab() === 'Courses' || tab() === 'Exercises') && !session.subject()) {
+  <ac-sign-in [action]="'browse ' + tab().toLowerCase()" />
+} @else if (tab() === 'Courses' || tab() === 'Exercises') {
+  @let otherTab = tab() === 'Courses' ? 'Exercises' : 'Courses';
+  @if (suggestedTitle()) {
+    <div class="tools">
+      <strong role="status">Showing “{{ suggestedTitle() }}”</strong>
+      <button class="plain" (click)="suggestedTitle.set('')">
+        Show all {{ tab().toLowerCase() }}
+      </button>
+    </div>
+  }
+  <div class="grid">
+    @for (item of visibleLearning(); track item.id) {
+      <article>
+        @if (item.category) {
+          <span class="chip">{{ item.category }}</span>
+        }
+        <h3>{{ item.title }}</h3>
+        @if (item.description) {
+          <p>{{ item.description }}</p>
+        }
+        @if (item.level) {
+          <span class="chip">{{ item.level }}</span>
+        }
+        @if (item.ageMax > 0 && item.ageMax >= item.ageMin) {
+          <span class="chip">Ages {{ item.ageMin }}–{{ item.ageMax }}</span>
+        }
+        @let suggestions = item.suggestedExercises ?? item.suggestedCourses;
+        @if (suggestions?.length) {
+          <h4>{{ otherTab }} for similar ages</h4>
+          <ul>
+            @for (title of suggestions; track title) {
+              <li>
+                <button class="plain" [disabled]="busy()" (click)="change(otherTab, title)">
+                  {{ title }} <ac-icon name="arrow" />
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      </article>
+    } @empty {
+      @if (!busy() && !error()) {
+        <p class="empty">
+          {{
+            suggestedTitle()
+              ? 'This suggestion is no longer available.'
+              : 'No ' + tab().toLowerCase() + ' available.'
+          }}
+        </p>
       }
     }
   </div>

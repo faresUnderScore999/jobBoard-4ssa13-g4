@@ -22,9 +22,10 @@
 5. [Sessions (`/games/sessions`)](#sessions-gamessessions)
    - [My sessions](#my-sessions)
    - [Test session ownership in Postman](#test-session-ownership-in-postman)
-6. [Data Models](#data-models)
-7. [Status Codes](#status-codes)
-8. [Running the Service](#running-the-service)
+6. [Courses and exercises](#courses-and-exercises)
+7. [Data Models](#data-models)
+8. [Status Codes](#status-codes)
+9. [Running the Service](#running-the-service)
 
 ---
 
@@ -457,6 +458,92 @@ Response (`201`):
   "rewardId": 5
 }
 ```
+## Courses and exercises
+
+The **Games** page loads each tab on demand. Both requests are synchronous.
+For each request, game-service calls both services through OpenFeign and Eureka.
+Neither request takes a body or query parameters. A successful
+request returns `200 OK` with a JSON array, including `[]` for an empty catalog.
+
+| Gateway request | First call | Second call | Added response field |
+|---|---|---|---|
+| `GET /games/courses` | `cours-service` | `resource-service` | `suggestedExercises` |
+| `GET /games/exercises` | `resource-service` | `cours-service` | `suggestedCourses` |
+
+Both routes require a Keycloak access token with a `gateway` role of `admin`,
+`specialist`, `educator`, `parent`, or `child`. In Swagger UI, select **Authorize**
+and paste the token without the `Bearer` prefix.
+
+- `cours-service` receives `GET /cours/courses` without a token.
+- `resource-service` receives `GET /api/resources?type=EXERCISE` with the caller's bearer token.
+
+Each entry includes up to three distinct titles from the other catalog, in
+upstream order. Age ranges must share at least one year, including their endpoints.
+Entries without matches have an empty suggestions array. These suggestions are
+based on age alone. If either call fails, the request fails without partial results.
+
+In **Games**, selecting a suggestion loads the opposite tab and filters its
+entries by exact title. Suggestions contain titles only, so duplicate titles
+can produce multiple matches. **Show all** clears the filter without another
+request. If the title has disappeared, the tab displays an unavailable message.
+
+### List courses
+
+```sh
+curl -H "Authorization: Bearer $TOKEN" http://localhost:8085/games/courses
+```
+
+Example response
+
+```json
+[
+  {
+    "id": 1,
+    "title": "Shapes",
+    "category": "Geometry",
+    "level": "Beginner",
+    "ageMin": 5,
+    "ageMax": 9,
+    "suggestedExercises": ["Match the shapes"]
+  }
+]
+```
+
+### List exercises
+
+```sh
+curl -H "Authorization: Bearer $TOKEN" http://localhost:8085/games/exercises
+```
+
+Example response
+
+```json
+[
+  {
+    "id": "abc",
+    "title": "Match the shapes",
+    "description": "Pair each shape with its outline.",
+    "level": "FACILE",
+    "ageMin": 5,
+    "ageMax": 9,
+    "suggestedCourses": ["Shapes"]
+  }
+]
+```
+
+Course IDs are numbers. Exercise IDs are strings. Both age limits are in years.
+
+### Catalog errors
+
+| Status | Cause |
+|---|---|
+| `401` | Missing or invalid token, or upstream authentication rejected |
+| `403` | Missing required role or upstream access denied |
+| `502` | The upstream call returned no response body |
+| `503` | Other Feign failures, including timeouts and upstream server errors |
+
+---
+
 ## Data Models
 
 ### Game
@@ -508,7 +595,8 @@ Response (`201`):
 | `403` | Missing required role |
 | `404` | Missing resource or inaccessible personal session |
 | `409` | Conflict — an event still references the game |
-| `503` | Service Unavailable — event lookup or link verification failed |
+| `502` | Missing upstream catalog response body |
+| `503` | Event lookup, link verification, or catalog request failed |
 
 ## Running the Service
 

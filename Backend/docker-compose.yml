@@ -171,8 +171,14 @@ services:
     image: autismcare/cours-service:local
     depends_on:
       gateway: *ready
+      mongo: *ready
+      rabbitmq: *ready
     environment:
-      <<: *java
+      <<: [*java, *rabbit]
+      MONGODB_URI: ${MONGODB_URI:-mongodb://mongo:27017/coursdb}
+      SPRING_MONGODB_URI: ${MONGODB_URI:-mongodb://mongo:27017/coursdb}
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUERURI: http://localhost:${KEYCLOAK_PORT:-8180}/realms/AutismCare
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWKSETURI: http://keycloak:8080/realms/AutismCare/protocol/openid-connect/certs
     volumes:
       - ./cours-service/src/main/resources/application.properties:/app/config/application.properties:ro
       - servicelogs:/app/logs

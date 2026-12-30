@@ -28,6 +28,7 @@ export class Session {
   readonly busy = signal(false);
   readonly subject = signal('');
   readonly name = signal('Guest');
+  readonly parent = signal(false);
   readonly staff = signal(false);
   readonly professional = signal(false);
   readonly child = signal(false);
@@ -56,6 +57,7 @@ export class Session {
             this.client.tokenParsed?.['preferred_username'] ||
             'Member',
         );
+        this.parent.set(this.client.hasResourceRole('parent', 'gateway'));
         this.staff.set(
           ['admin', 'specialist'].some((r) => this.client.hasResourceRole(r, 'gateway')),
         );

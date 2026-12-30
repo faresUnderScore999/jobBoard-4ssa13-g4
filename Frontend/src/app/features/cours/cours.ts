@@ -89,12 +89,17 @@ const hasId = (row: { id: number }) => Number.isInteger(row.id);
               </div>
             </div>
           }
-          <h2>All courses</h2>
+          @if (focusedCourse()) {
+            <h2>Follow-up course</h2>
+            <button class="plain" (click)="focusedCourse.set(0)">Show all courses</button>
+          } @else {
+            <h2>All courses</h2>
+          }
           @if (courses().length === 0) {
             <div class="panel empty"><p>No course yet.</p></div>
           }
           <div class="grid">
-            @for (x of courses(); track x.id) {
+            @for (x of visibleCourses(); track x.id) {
               <article>
                 <h3>{{ x.title }}</h3>
                 <p>
@@ -241,6 +246,7 @@ const hasId = (row: { id: number }) => Number.isInteger(row.id);
   `,
 })
 export class Cours extends Page {
+  focusedCourse = signal(Number(new URLSearchParams(location.search).get('courseId')) || 0);
   tab = signal<Tab>(location.hash === '#demo' ? 'demo' : 'courses');
   courses = signal<Course[]>([]);
   competences = signal<Competence[]>([]);
@@ -254,6 +260,10 @@ export class Cours extends Page {
     this.load();
   }
 
+  visibleCourses() {
+    return this.focusedCourse() ? this.courses().filter(c => c.id === this.focusedCourse()) : this.courses();
+  }
+
   names(games: Game[]) {
     return games.map((g) => g.title + (g.active ? '' : ' (locked)')).join(', ') || 'none';
   }
@@ -264,6 +274,10 @@ export class Cours extends Page {
 
   private async refresh() {
     this.courses.set(await this.api.list<Course>(API + '/courses', hasId));
+    if (this.focusedCourse() && !this.visibleCourses().length) {
+      this.focusedCourse.set(0);
+      this.notice.set('The linked course is unavailable. Showing the full catalog.');
+    }
     // cours-service only opens the catalog to the child role
     if (this.session.child()) return;
     this.competences.set(await this.api.list<Competence>(API + '/competences', hasId));

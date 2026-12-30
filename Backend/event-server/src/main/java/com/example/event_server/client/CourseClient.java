@@ -9,5 +9,5 @@ public interface CourseClient {
     @GetMapping("/cours/courses/{id}")
     Course findById(@PathVariable("id") Long id);
 
-    record Course(Long id) {}
+    record Course(Long id, String title) {}
 }

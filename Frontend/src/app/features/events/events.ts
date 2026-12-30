@@ -4,10 +4,17 @@ import { DatePipe } from '@angular/common';
 import { Page, Feedback } from '../../shared/page';
 import { Icon } from '../../shared/icon';
 import { SignIn } from '../../shared/sign-in';
+import { FollowUp } from './follow-up';
 import { LinkPicker } from './link-picker';
-import { id } from '../../core/api';
+import { id, problem, UserError } from '../../core/api';
 
+interface ActivityPack {
+  eventId: number;
+  course: { id: number; title: string };
+  game: { id: number; title: string; active: boolean };
+}
 interface Activity {
+  hasActivityPack?: boolean;
   id: number;
   title: string;
   startAt: string;
@@ -30,13 +37,41 @@ const events = '/events/events';
 const registrations = '/events/registrations';
 const mine = registrations + '/me';
 @Component({
-  imports: [FormsModule, Feedback, Icon, SignIn, DatePipe, LinkPicker],
+  imports: [FormsModule, Feedback, Icon, SignIn, DatePipe, LinkPicker, FollowUp],
   templateUrl: './events.html',
 })
 export class Events extends Page {
+  pack = signal<ActivityPack | null>(null);
+  packError = signal('');
+  openedId = signal<number | null>(null);
+
+  async togglePack(eventId: number) {
+    this.pack.set(null);
+    this.packError.set('');
+    if (this.openedId() === eventId) {
+      this.openedId.set(null);
+      return;
+    }
+    this.openedId.set(eventId);
+    try {
+      const data = await this.api.request<ActivityPack>('GET', events + '/' + eventId + '/activity-pack');
+      if (data?.eventId !== eventId || !data.course?.title || !data.game?.title ||
+          typeof data.game.active !== 'boolean') {
+        throw new UserError('Activity details are incomplete. Refresh the events and try again.');
+      }
+      if (this.openedId() === eventId) this.pack.set(data);
+    } catch (error) {
+      if (this.openedId() === eventId) this.packError.set(problem(error));
+    }
+  }
+
   tab = signal('Browse');
   activities = signal<Activity[]>([]);
   bookings = signal<Registration[]>([]);
+  followUpBookings = computed(() => this.bookings().filter(r => this.canFollowUp(r)));
+  canFollowUp(r: Registration) {
+    return !['CANCELLED', 'CANCELED', 'DELETED'].includes(r.status.trim().toUpperCase());
+  }
   roster = signal<Registration[]>([]);
   types = signal<EventType[]>([]);
   selected = signal<Activity | null>(null);
@@ -45,6 +80,7 @@ export class Events extends Page {
   typeName = '';
   filtered = computed(() =>
     this.activities().filter((a) =>
+      (this.tab() !== 'Activity Packs' || a.hasActivityPack) &&
       a.title.toLowerCase().includes(this.search().trim().toLowerCase()),
     ),
   );
@@ -75,6 +111,7 @@ export class Events extends Page {
     );
   }
   private async refresh() {
+    this.openedId.set(null);
     const a = this.selected();
     if (a) {
       this.roster.set(await this.getRegistrations(events + '/' + a.id + '/registrations'));

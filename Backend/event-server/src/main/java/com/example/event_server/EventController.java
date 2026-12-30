@@ -57,7 +57,7 @@ public class EventController {
     @GetMapping("/events")
     public List<EventDto> listEvents() {
         return eventRepository.findAllWithLinkedGames().stream()
-                .map(e -> new EventDto(e.getId(), e.getTitle(), e.getStartAt(), e.getLocation(), e.getCapacity(), e.getEventTypeId(), e.getLinkedGameIds()))
+                .map(e -> new EventDto(e.getId(), e.getTitle(), e.getStartAt(), e.getLocation(), e.getCapacity(), e.getEventTypeId(), e.getLinkedGameIds(), e.hasActivityPack()))
                 .collect(Collectors.toList());
     }
 
@@ -65,7 +65,7 @@ public class EventController {
     public List<EventDto> eventsByGame(@PathVariable Long gameId) {
         return eventRepository.findByGameId(gameId).stream()
                 .map(e -> new EventDto(e.getId(), e.getTitle(), e.getStartAt(), e.getLocation(),
-                        e.getCapacity(), e.getEventTypeId(), e.getLinkedGameIds()))
+                        e.getCapacity(), e.getEventTypeId(), e.getLinkedGameIds(), e.hasActivityPack()))
                 .toList();
     }
 
@@ -79,7 +79,7 @@ public class EventController {
     @GetMapping("/events/{id}")
     public ResponseEntity<EventDto> getEvent(@PathVariable Long id) {
         return eventRepository.findByIdWithLinkedGames(id)
-                .map(e -> ResponseEntity.ok(new EventDto(e.getId(), e.getTitle(), e.getStartAt(), e.getLocation(), e.getCapacity(), e.getEventTypeId(), e.getLinkedGameIds())))
+                .map(e -> ResponseEntity.ok(new EventDto(e.getId(), e.getTitle(), e.getStartAt(), e.getLocation(), e.getCapacity(), e.getEventTypeId(), e.getLinkedGameIds(), e.hasActivityPack())))
                 .orElse(ResponseEntity.notFound().build());
     }
 
@@ -97,7 +97,7 @@ public class EventController {
         e.setCapacity(dto.capacity());
         Event saved = eventRepository.save(e);
         return ResponseEntity.created(URI.create("/events/events/" + saved.getId()))
-                .body(new EventDto(saved.getId(), saved.getTitle(), saved.getStartAt(), saved.getLocation(), saved.getCapacity(), saved.getEventTypeId(), saved.getLinkedGameIds()));
+                .body(new EventDto(saved.getId(), saved.getTitle(), saved.getStartAt(), saved.getLocation(), saved.getCapacity(), saved.getEventTypeId(), saved.getLinkedGameIds(), saved.hasActivityPack()));
     }
 
     @Transactional
@@ -111,7 +111,7 @@ public class EventController {
                     e.setCapacity(dto.capacity());
                     Event saved = eventRepository.save(e);
                     saved.getRegistrations().forEach(r -> changes.save(new ScheduleChange(r, false)));
-                    return ResponseEntity.ok(new EventDto(saved.getId(), saved.getTitle(), saved.getStartAt(), saved.getLocation(), saved.getCapacity(), saved.getEventTypeId(), saved.getLinkedGameIds()));
+                    return ResponseEntity.ok(new EventDto(saved.getId(), saved.getTitle(), saved.getStartAt(), saved.getLocation(), saved.getCapacity(), saved.getEventTypeId(), saved.getLinkedGameIds(), saved.hasActivityPack()));
                 })
                 .orElse(ResponseEntity.notFound().build());
     }

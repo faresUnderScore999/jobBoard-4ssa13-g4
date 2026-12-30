@@ -94,6 +94,8 @@ export class Consultations extends Page {
       : ['Appointments', 'Specialists'];
   }
 
+  private requestedSpecialist = new URLSearchParams(location.search).get('specialistId');
+
   ngOnInit() {
     this.load();
   }
@@ -113,6 +115,15 @@ export class Consultations extends Page {
       this.specialists.set(
         await this.api.list<Specialist>(base + '/specialists', (s) => typeof s.id === 'string'),
       );
+      if (this.requestedSpecialist) {
+        const specialist = this.specialists().find(s => s.id === this.requestedSpecialist);
+        this.requestedSpecialist = null;
+        if (specialist) {
+          this.newAppointment(specialist);
+          return;
+        }
+        this.notice.set('This specialist is no longer listed. Choose another specialist.');
+      }
       if (this.tab() === 'Appointments') {
         this.appointments.set(
           await this.api.list<Appointment>(base + '/appointments', (a) => typeof a.id === 'string'),
@@ -128,14 +139,14 @@ export class Consultations extends Page {
   }
 
   // ---------- Prise de rendez-vous ----------
-  newAppointment() {
+  newAppointment(specialist?: Specialist) {
     this.selected.set(null);
     this.draft.set({
-      specialistId: this.specialists()[0]?.id || '',
-      childId: '1',
+      specialistId: specialist?.id || this.specialists()[0]?.id || '',
+      childId: specialist ? '' : '1',
       startAt: '',
       endAt: '',
-      mode: 'PRESENTIEL',
+      mode: specialist?.modes?.[0] || 'PRESENTIEL',
       reason: '',
     });
   }

@@ -43,34 +43,36 @@ public class EventPublisher {
     }
 
     // A2 : palier franchi
-    public void publishLevelChanged(Competence competence, int oldLevel, int newLevel) {
+    public Publication publishLevelChanged(Competence competence, int oldLevel, int newLevel) {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("childId", competence.getChildId());
         body.put("competenceId", competence.getId());
         body.put("name", competence.getName());
         body.put("oldLevel", oldLevel);
         body.put("newLevel", newLevel);
-        send(RabbitConfig.EXCHANGE, RabbitConfig.RK_LEVEL_CHANGED, body, "text/plain");
+        return send(RabbitConfig.EXCHANGE, RabbitConfig.RK_LEVEL_CHANGED, body, "text/plain");
     }
 
     // A2 (suite) : game-service active les jeux du nouveau palier
-    public void publishGameActivation(List<Long> gameIds) {
+    public Publication publishGameActivation(List<Long> gameIds) {
         // exchange "" = exchange par défaut : le message va directement dans la file du même nom
-        send("", RabbitConfig.Q_GAME_ACTIVATION, Map.of("gameIds", gameIds), "text/plain");
+        return send("", RabbitConfig.Q_GAME_ACTIVATION, Map.of("gameIds", gameIds), "text/plain");
     }
 
     // A3 : cours affecté à un enfant (prévu pour event-server)
-    public void publishCourseAssigned(CourseAssignment assignment) {
+    public Publication publishCourseAssigned(CourseAssignment assignment) {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("assignmentId", assignment.getId());
         body.put("courseId", assignment.getCourseId());
         body.put("childId", assignment.getChildId());
-        send(RabbitConfig.EXCHANGE, RabbitConfig.RK_COURSE_ASSIGNED, body, "text/plain");
+        return send(RabbitConfig.EXCHANGE, RabbitConfig.RK_COURSE_ASSIGNED, body, "text/plain");
     }
 
     // resource-service attend du application/json ; game-service lit une String (text/plain)
     // si RabbitMQ est arrêté, la donnée reste enregistrée et l'erreur est visible dans les logs
-    private void send(String exchange, String routingKey, Map<String, Object> body, String contentType) {
+    public record Publication(String exchange, String routingKey, String json, boolean sent) {}
+
+    private Publication send(String exchange, String routingKey, Map<String, Object> body, String contentType) {
         String json = mapper.writeValueAsString(body);
         try {
             rabbitTemplate.send(exchange, routingKey, MessageBuilder
@@ -79,8 +81,10 @@ public class EventPublisher {
                     .setContentEncoding("UTF-8")
                     .build());
             log.info("[cours] publié {} : {}", routingKey, json);
+            return new Publication(exchange, routingKey, json, true);
         } catch (AmqpException e) {
             log.warn("[cours] RabbitMQ indisponible, {} non publié : {}", routingKey, json);
+            return new Publication(exchange, routingKey, json, false);
         }
     }
 }

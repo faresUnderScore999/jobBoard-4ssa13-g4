@@ -1,0 +1,142 @@
+.intro,
+.heading,
+small {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.intro {
+  margin: 26px 0 14px;
+  justify-content: space-between;
+}
+h2,
+h3,
+p {
+  margin: 0;
+}
+p {
+  line-height: 1.5;
+  font-size: 0.95rem;
+}
+.intro strong,
+.highlight,
+.done {
+  color: var(--green);
+  font-weight: 800;
+}
+.note,
+.status {
+  background: #edf2f4;
+  padding: 10px 15px;
+  border-radius: 12px;
+}
+.status {
+  margin-left: auto;
+  font-size: 0.84rem;
+  padding: 6px 12px;
+  font-weight: 800;
+}
+.done {
+  background: var(--mint);
+}
+.failed {
+  color: #a32b20;
+}
+.heading {
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.badge {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+}
+.steps {
+  display: grid;
+  grid-template-columns: 0.88fr 1.1fr 1.12fr;
+  margin-top: 20px;
+}
+.steps > div {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 0 20px;
+}
+.steps > div + div {
+  border-left: 1px solid var(--line);
+}
+.steps > div:first-child {
+  padding-left: 0;
+}
+.steps > div:last-child {
+  padding-right: 0;
+}
+small {
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--green);
+  font-size: 0.75rem;
+  justify-content: space-between;
+  width: 100%;
+}
+b {
+  font-size: 1.05rem;
+}
+.steps span,
+.message {
+  font-size: 0.86rem;
+  color: var(--soft);
+}
+select,
+.message,
+pre {
+  width: 100%;
+  min-width: 0;
+}
+select {
+  max-width: 100%;
+  text-overflow: ellipsis;
+}
+[hidden] {
+  display: none;
+}
+code,
+pre {
+  font-size: 0.8rem;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+code {
+  color: #345669;
+  background: #eff5f8;
+  padding: 4px 6px;
+  border-radius: 5px;
+}
+pre {
+  white-space: pre-wrap;
+  background: #193740;
+  color: #e0fff6;
+  padding: 13px;
+  line-height: 1.52;
+  border-radius: 10px;
+  margin: 5px 0;
+}
+@media (max-width: 1000px) {
+  .steps {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .steps > div {
+    padding: 0;
+  }
+  .steps > div + div {
+    border: 0;
+    border-top: 1px solid var(--line);
+    padding-top: 16px;
+  }
+}

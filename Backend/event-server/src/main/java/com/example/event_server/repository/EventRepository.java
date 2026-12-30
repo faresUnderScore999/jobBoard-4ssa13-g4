@@ -15,6 +15,10 @@ import java.util.Optional;
 
 @Repository
 public interface EventRepository extends JpaRepository<Event, Long> {
+    boolean existsByCourseAssignmentId(Long assignmentId);
+    @org.springframework.data.jpa.repository.EntityGraph(attributePaths = "linkedCourseIds")
+    Optional<Event> findByCourseAssignmentId(Long assignmentId);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT e FROM Event e WHERE e.id = :id")
     Optional<Event> lockForRegistration(@Param("id") Long id);

@@ -6,4 +6,5 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface EventTypeRepository extends JpaRepository<EventType, Long> {
+    java.util.Optional<EventType> findFirstByNameOrderByIdAsc(String name);
 }

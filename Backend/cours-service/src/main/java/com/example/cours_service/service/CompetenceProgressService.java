@@ -31,29 +31,32 @@ public class CompetenceProgressService {
         return Math.min(3, mastery / 25);
     }
 
-    public void changeMastery(Competence competence, int mastery) {
+    public record ProgressMessages(EventPublisher.Publication level, EventPublisher.Publication activation) {}
+
+    public ProgressMessages changeMastery(Competence competence, int mastery) {
         int oldLevel = level(competence.getMastery());
         competence.setMastery(Math.max(0, Math.min(100, mastery)));
         competences.save(competence);
         int newLevel = level(competence.getMastery());
-        if (newLevel == oldLevel) return;
+        if (newLevel == oldLevel) return new ProgressMessages(null, null);
 
-        publisher.publishLevelChanged(competence, oldLevel, newLevel);
-        if (newLevel > oldLevel) unlockGames(competence, newLevel);
+        var levelMessage = publisher.publishLevelChanged(competence, oldLevel, newLevel);
+        return new ProgressMessages(levelMessage, newLevel > oldLevel ? unlockGames(competence, newLevel) : null);
     }
 
     // palier supérieur : les jeux inactifs de cette catégorie deviennent accessibles
-    private void unlockGames(Competence competence, int level) {
+    private EventPublisher.Publication unlockGames(Competence competence, int level) {
         try {
             List<Long> ids = games.games().stream()
                     .filter(g -> !g.active() && g.minLevel() <= level)
                     .filter(g -> g.category() != null && g.category().equalsIgnoreCase(competence.getName()))
                     .map(GameClient.Game::id)
                     .toList();
-            if (!ids.isEmpty()) publisher.publishGameActivation(ids);
+            if (!ids.isEmpty()) return publisher.publishGameActivation(ids);
         } catch (RuntimeException e) {
             // la progression est déjà enregistrée : elle ne doit pas échouer si game-service est arrêté
             log.warn("[cours] jeux non débloqués, game-service indisponible : {}", e.getMessage());
         }
+        return null;
     }
 }

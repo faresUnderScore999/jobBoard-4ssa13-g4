@@ -61,6 +61,18 @@ services:
       timeout: 10s
       retries: 10
 
+  # MongoDB de communication-service : son propre conteneur et son propre volume
+
+  communication-db:
+    image: mongo:7.0
+    volumes:
+      - communicationdata:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok || quit(1)"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+
   # RabbitMQ
 
   rabbitmq:
@@ -278,7 +290,7 @@ services:
       - communicationlogs:/app/logs
     depends_on:
       resource-service: *ready
-      mongo: *ready
+      communication-db: *ready
       consultation-service: *ready
       rabbitmq: *ready
     environment:
@@ -287,7 +299,7 @@ services:
       EUREKA_INSTANCE_INSTANCEID: "communication-service:$${HOSTNAME}"
       LOGGING_FILE_NAME: /app/logs/$${HOSTNAME}.log
       HEALTH_PORT: "8087"
-      SPRING_MONGODB_URI: mongodb://mongo:27017/communicationdb
+      SPRING_MONGODB_URI: mongodb://communication-db:27017/communicationdb
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUERURI: http://localhost:${KEYCLOAK_PORT:-8180}/realms/AutismCare
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWKSETURI: http://keycloak:8080/realms/AutismCare/protocol/openid-connect/certs
     healthcheck: *http
@@ -307,6 +319,7 @@ services:
 
 volumes:
   mongodata:
+  communicationdata:
   rabbitdata:
   communicationlogs:
   servicelogs:

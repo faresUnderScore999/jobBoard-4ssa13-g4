@@ -59,12 +59,12 @@ async function connectRabbitMQ() {
     await registrations.consume('event.registration',
       msg => consumeRegistration(registrations, msg), { noAck: false });
 
-    await channel.assertQueue('consultation.confirmed', { durable: true });
-    await channel.assertQueue('consultation.cancelled', { durable: true });
+      await channel.assertQueue('schedule.consultation.confirmed', { durable: true });
+      await channel.assertQueue('schedule.consultation.cancelled', { durable: true });
     await channel.assertQueue('game.played', { durable: true });
 
-    await channel.consume(
-      'consultation.confirmed',
+      await channel.consume(
+          'schedule.consultation.confirmed',
       (msg) => {
         if (!msg) return;
         const text = msg.content.toString();
@@ -80,8 +80,8 @@ async function connectRabbitMQ() {
       { noAck: false }
     );
 
-    await channel.consume(
-      'consultation.cancelled',
+      await channel.consume(
+          'schedule.consultation.cancelled',
       (msg) => {
         if (!msg) return;
         const text = msg.content.toString();

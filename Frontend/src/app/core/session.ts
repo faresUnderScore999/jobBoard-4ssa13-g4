@@ -91,7 +91,8 @@ export class Session {
       if (!response.ok) throw Error();
       sessionStorage.removeItem('restoreSession');
       if (this.subject()) await this.client.logout({ redirectUri: location.origin + '/' });
-      else await this.client.login({ redirectUri: location.origin + location.pathname });
+      // Keycloak n'accepte que la page d'accueil comme adresse de retour
+      else await this.client.login({ redirectUri: location.origin + '/' });
     } catch {
       this.warning.set('Cannot reach Keycloak. Check your connection and try again.');
     } finally {

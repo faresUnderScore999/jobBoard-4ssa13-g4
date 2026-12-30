@@ -4,6 +4,7 @@ import com.example.communication_service.config.TokenRelay;
 import com.example.communication_service.messaging.CommunicationEvents.BoardAdaptedEvent;
 import com.example.communication_service.messaging.CommunicationEvents.RequestSentEvent;
 import com.example.communication_service.messaging.CommunicationEvents.RequestUrgentEvent;
+import com.example.communication_service.messaging.CommunicationEvents.ResourceUsedEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.amqp.AmqpException;
@@ -27,22 +28,27 @@ public class CommunicationEventPublisher {
     }
 
     public void requestUrgent(RequestUrgentEvent event) {
-        publish(MessagingConfig.RK_REQUEST_URGENT, event);
+        publish(MessagingConfig.EXCHANGE, MessagingConfig.RK_REQUEST_URGENT, event);
     }
 
     public void requestSent(RequestSentEvent event) {
-        publish(MessagingConfig.RK_REQUEST_SENT, event);
+        publish(MessagingConfig.EXCHANGE, MessagingConfig.RK_REQUEST_SENT, event);
     }
 
     public void boardAdapted(BoardAdaptedEvent event) {
-        publish(MessagingConfig.RK_BOARD_ADAPTED, event);
+        publish(MessagingConfig.EXCHANGE, MessagingConfig.RK_BOARD_ADAPTED, event);
     }
 
-    private void publish(String routingKey, Object event) {
+    /** Vers un autre microservice : resource-service compte cette utilisation dans ses statistiques. */
+    public void resourceUsed(ResourceUsedEvent event) {
+        publish(MessagingConfig.RESOURCE_EXCHANGE, MessagingConfig.RK_RESOURCE_CONSULTED, event);
+    }
+
+    private void publish(String exchange, String routingKey, Object event) {
         try {
             // propagation du jeton Keycloak dans l'appel asynchrone (en-tête du message)
             String bearer = TokenRelay.currentBearer();
-            rabbitTemplate.convertAndSend(MessagingConfig.EXCHANGE, routingKey, event, message -> {
+            rabbitTemplate.convertAndSend(exchange, routingKey, event, message -> {
                 if (bearer != null) {
                     message.getMessageProperties().setHeader(HttpHeaders.AUTHORIZATION, bearer);
                 }

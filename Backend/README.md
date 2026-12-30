@@ -4,13 +4,13 @@ AutismCare est une application web microservices offrant des outils interactifs,
 
 ## Lancement simultané avec Docker Compose
 
-Le [fichier Compose](docker-compose.yml) lance 14 conteneurs avec Docker Compose v2.24.4 ou plus récent. PostgreSQL reste distant. Les services de cours, de ressources et de communication utilisent MongoDB en local par défaut.
+Le [fichier Compose](docker-compose.yml) lance 16 conteneurs avec Docker Compose v2.24.4 ou plus récent. PostgreSQL reste distant. Les services de cours, de ressources et de communication utilisent MongoDB en local par défaut.
 
 ### Préparer les connexions
 
 - `event-server`, `game-service`, `consultation-service` et `cours-service` utilisent leurs fichiers `application.properties` montés en lecture seule. Le planning utilise son fichier `db.js`. Vérifiez les connexions distantes dans ces fichiers avant le démarrage.
 - Keycloak reprend les paramètres de [sa configuration existante](Keycloak/docker-compose.yml). Sur un nouveau clone, vérifiez que les mots de passe de remplacement ont été renseignés. Le domaine `AutismCare` doit déjà exister sur la base distante.
-- Le conteneur `mongo` fournit les bases locales `coursdb`, `resource_db` et `communicationdb`. Son volume `mongodata` conserve les données entre les redémarrages. Il démarre vide et ne reprend pas automatiquement les données d’un MongoDB déjà installé sur la machine. Pour utiliser un autre serveur MongoDB pour les cours, définissez `MONGODB_URI` avant de lancer Compose.
+- Le conteneur `mongo` fournit les bases locales `coursdb` et `resource_db` (volume `mongodata`). `communication-service` a son propre conteneur MongoDB, `communication-db`, avec la base `communicationdb` (volume `communicationdata`). Les volumes conservent les données entre les redémarrages. Ces conteneurs démarrent vides et ne reprennent pas automatiquement les données d’un MongoDB déjà installé sur la machine. Pour utiliser un autre serveur MongoDB pour les cours, définissez `MONGODB_URI` avant de lancer Compose.
 
 ### Démarrer depuis la racine du dépôt
 

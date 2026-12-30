@@ -4,13 +4,13 @@ AutismCare est une application web microservices offrant des outils interactifs,
 
 ## Lancement simultané avec Docker Compose
 
-Le [fichier Compose](docker-compose.yml) lance 13 conteneurs avec Docker Compose v2.24.4 ou plus récent. PostgreSQL et le MongoDB des cours restent distants. Seuls les services de ressources et de communication utilisent MongoDB en local.
+Le [fichier Compose](docker-compose.yml) lance 14 conteneurs avec Docker Compose v2.24.4 ou plus récent. PostgreSQL reste distant. Les services de cours, de ressources et de communication utilisent MongoDB en local par défaut.
 
 ### Préparer les connexions
 
 - `event-server`, `game-service`, `consultation-service` et `cours-service` utilisent leurs fichiers `application.properties` montés en lecture seule. Le planning utilise son fichier `db.js`. Vérifiez les connexions distantes dans ces fichiers avant le démarrage.
 - Keycloak reprend les paramètres de [sa configuration existante](Keycloak/docker-compose.yml). Sur un nouveau clone, vérifiez que les mots de passe de remplacement ont été renseignés. Le domaine `AutismCare` doit déjà exister sur la base distante.
-- Le conteneur `mongo` fournit les bases locales `resource_db` et `communicationdb`. Son volume `mongodata` conserve les données entre les redémarrages. Il démarre vide et ne reprend pas automatiquement les données d’un MongoDB déjà installé sur la machine.
+- Le conteneur `mongo` fournit les bases locales `coursdb`, `resource_db` et `communicationdb`. Son volume `mongodata` conserve les données entre les redémarrages. Il démarre vide et ne reprend pas automatiquement les données d’un MongoDB déjà installé sur la machine. Pour utiliser un autre serveur MongoDB pour les cours, définissez `MONGODB_URI` avant de lancer Compose.
 
 ### Démarrer depuis la racine du dépôt
 
@@ -82,7 +82,7 @@ Chaque image porte le nom `autismcare/<dossier>:local`. La compilation Java 25 a
 | `gateway` | 8085 | Aucune pour la base de données |
 | `communication-service` | 8087 | `SPRING_MONGODB_URI` |
 | `consultation-service` | 8080 | `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD` |
-| `cours-service` | 8080 | `SPRING_DATA_MONGODB_URI` |
+| `cours-service` | 8080 | `SPRING_MONGODB_URI` |
 | `event-server` | 8080 | `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD` |
 | `game-service` | 8080 | `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD` |
 | `resource-service` | 8086 | `MONGODB_URI` |

@@ -75,7 +75,7 @@ public class EventTypeController {
             throw new RuntimeException("EventType not found");
         }
         return eventRepository.findByEventTypeIdWithLinkedGames(id).stream()
-                .map(e -> new EventDto(e.getId(), e.getTitle(), e.getStartAt(), e.getLocation(), e.getCapacity(), e.getEventTypeId(), e.getLinkedGameIds()))
+                .map(e -> new EventDto(e.getId(), e.getTitle(), e.getStartAt(), e.getLocation(), e.getCapacity(), e.getEventTypeId(), e.getLinkedGameIds(), e.hasActivityPack()))
                 .collect(Collectors.toList());
     }
 }

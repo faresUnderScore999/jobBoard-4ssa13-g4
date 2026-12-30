@@ -8,6 +8,7 @@ export const member = {
   name: signal('Member'),
   subject: signal('child/1'),
   staff: signal(false),
+  parent: signal(false),
   token: async () => 'test-token',
 };
 export function setupApi() {

@@ -53,11 +53,16 @@ public class Event {
     @Column(name = "game_id")
     private List<Long> linkedGameIds;
 
-    @ElementCollection
+    @ElementCollection(fetch = FetchType.EAGER)
+    @org.hibernate.annotations.Fetch(org.hibernate.annotations.FetchMode.SUBSELECT)
     @CollectionTable(name = "event_linked_courses", joinColumns = @JoinColumn(name = "event_id"),
             uniqueConstraints = @UniqueConstraint(columnNames = {"event_id", "course_id"}))
     @Column(name = "course_id", nullable = false)
     private Set<Long> linkedCourseIds = new LinkedHashSet<>();
+
+    public boolean hasActivityPack() {
+        return linkedGameIds != null && !linkedGameIds.isEmpty() && !linkedCourseIds.isEmpty();
+    }
 
     public Set<Long> getLinkedCourseIds() {
         return linkedCourseIds;

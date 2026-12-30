@@ -102,7 +102,7 @@
         >
         <label>Reason<input required pattern=".*\S.*" name="reason" [(ngModel)]="d.reason" /></label>
         <button [disabled]="busy() || bookForm.invalid">Book</button
-        ><button type="button" class="plain" [disabled]="busy()" (click)="draft.set(null)">Cancel</button>
+        ><button type="button" class="plain" [disabled]="busy()" (click)="change('Appointments')">Cancel</button>
       </form>
     </section>
   } @else if (selected(); as a) {

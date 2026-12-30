@@ -48,6 +48,9 @@ class EventIntegrationTests {
                 case "/schedule/child" -> "[{\"start_at\":\"2099-01-01T09:00:00.000Z\",\"entry_type\":\"appointment\"}]";
                 case "/cours/courses/5" -> "{\"id\":5,\"title\":\"Drawing\"}";
                 case "/cours/courses/8" -> "{\"id\":8}";
+                case "/games/games/2" -> "{\"id\":2,\"title\":\"Colors\",\"active\":false}";
+                case "/consultations/specialists" -> "Bearer test".equals(exchange.getRequestHeaders().getFirst("Authorization"))
+                        ? "[{\"id\":\"00000000-0000-0000-0000-000000000001\",\"firstName\":\"Sam\",\"modes\":[\"EN_LIGNE\"]}]" : "{}";
                 default -> "{}";
             };
             int code = path.equals("/cours/courses/99") ? 404 : json.equals("{}") ? 503 : 200;
@@ -58,7 +61,7 @@ class EventIntegrationTests {
             exchange.close();
         });
         server.start();
-        for (String name : List.of("cours-service", "schedule-service")) {
+        for (String name : List.of("cours-service", "schedule-service", "game-service", "consultation-service")) {
             properties.add("spring.cloud.openfeign.client.config." + name + ".url",
                     () -> "http://127.0.0.1:" + server.getAddress().getPort());
         }
@@ -92,6 +95,38 @@ class EventIntegrationTests {
         r.setUserId(child);
         r.setStatus(status);
         registrations.save(r);
+    }
+
+    @Test
+    void followUpForwardsCredentialsAndWorksWithoutGames() {
+        Event e = event("2020-01-01T10:00");
+        assertEquals(409, assertThrows(ResponseStatusException.class,
+                () -> service.followUp(e.getId(), "Bearer test")).getStatusCode().value());
+        e.getLinkedCourseIds().addAll(List.of(8L, 5L));
+        entityManager.flush();
+        entityManager.clear();
+        var result = service.followUp(e.getId(), "Bearer test");
+        assertEquals("Drawing", result.course().title());
+        assertEquals("Sam", result.specialists().getFirst().firstName());
+        assertEquals(List.of("EN_LIGNE"), result.specialists().getFirst().modes());
+    }
+
+    @Test
+    void activityPackRequiresBothLinksAndUsesLowestIds() {
+        Event e = event("2099-01-01T10:00");
+        Long id = e.getId();
+        e.getLinkedCourseIds().addAll(List.of(8L, 5L));
+        entityManager.flush();
+        assertEquals(404, assertThrows(ResponseStatusException.class,
+                () -> service.activityPack(id)).getStatusCode().value());
+        e.setLinkedGameIds(new java.util.ArrayList<>(List.of(7L, 2L)));
+        entityManager.flush();
+        entityManager.clear();
+        var pack = service.activityPack(id);
+        assertEquals("Drawing", pack.course().title());
+        assertEquals("Colors", pack.game().title());
+        assertFalse(pack.game().active());
+        assertEquals(2, events.findByIdWithLinkedGames(id).orElseThrow().getLinkedGameIds().size());
     }
 
     @Test
